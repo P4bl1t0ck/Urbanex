@@ -700,3 +700,53 @@ def register_reservation(*, opportunity_id, user, amount, paid_on, method, refer
         property_obj.save(update_fields=['status', 'updated_at'])
     return opportunity
 
+
+# ---------------------------------------------------------------------------------------------
+# Lote 7 (DS-53): HU-36 documentos de la transaccion (seccion de I-06A)
+# ---------------------------------------------------------------------------------------------
+
+class TransactionDocumentNotFound(Exception):
+    '''Oportunidad inexistente o ajena: la API responde 404, como el detalle (DS-50).'''
+
+
+def visible_opportunities(user):
+    '''El asesor asignado ve las suyas y el admin todas (HU-34); lo ajeno es 404.'''
+    queryset = Opportunity.objects.all()
+    if getattr(user, 'role', None) != 'admin':
+        queryset = queryset.filter(assigned_agent=user)
+    return queryset
+
+
+def upload_transaction_document(*, opportunity_id, user, doc_type, file, issue_date,
+                                expiration_date, is_critical=False, mime_type=None):
+    '''
+    HU-36 (RF-10, DS-53). Carga o reemplaza un documento de la transaccion y lo devuelve.
+    - Solo el asesor asignado o el admin; oportunidad ajena o inexistente:
+      TransactionDocumentNotFound (404). El asesor captador del inmueble no los ve.
+    - Solo desde Reservada (Reservada, Evaluacion documental, Pendiente de cierre); si no, 400.
+    - Tipos: todos menos el contrato de corretaje, mas el comprobante de abono (opcional).
+    - Reutiliza el versionado de HU-03 (Document.upload_new_version): version n + 1 por
+      oportunidad y tipo, la anterior deja de ser la vigente y nada se borra.
+    Sin aprobar ni rechazar (HU-37) y sin URL firmada (HU-38).
+    '''
+    from apps.documents.models import TRANSACTION_DOC_TYPES, Document
+
+    with transaction.atomic():
+        opportunity = (visible_opportunities(user).select_for_update()
+                       .filter(pk=opportunity_id).first())
+        if opportunity is None or not is_internal_user(user):
+            raise TransactionDocumentNotFound()
+        if not accepts_transaction_documents(opportunity):
+            raise ValidationError({'opportunity': (
+                f'La oportunidad está en "{opportunity.get_status_display()}": los documentos '
+                'de la transacción se cargan desde "Reservada".'
+            )})
+        if doc_type not in TRANSACTION_DOC_TYPES:
+            raise ValidationError({'doc_type': (
+                'Ese tipo de documento no corresponde a la transacción.'
+            )})
+        return Document.upload_new_version(
+            opportunity=opportunity, doc_type=doc_type, file=file, uploaded_by=user,
+            issue_date=issue_date, expiration_date=expiration_date, is_critical=is_critical,
+            mime_type=mime_type,
+        )

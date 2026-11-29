@@ -1,8 +1,14 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.exceptions import NotFound
 
+from apps.opportunities.services import (
+    TransactionDocumentNotFound,
+    upload_transaction_document,
+    visible_opportunities,
+)
 from apps.users.models import Property
-from .models import MAX_FILE_SIZE_BYTES, Document
+from .models import MAX_FILE_SIZE_BYTES, PROPERTY_DOC_TYPES, Document
 
 # Firmas binarias (magic bytes). El content_type lo envia el navegador y se puede
 # falsificar, por eso el tipo real se deduce de los primeros bytes del archivo.
@@ -41,7 +47,7 @@ class DocumentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Document
         fields = [
-            'id', 'property', 'doc_type', 'doc_type_display', 'is_critical',
+            'id', 'property', 'opportunity', 'doc_type', 'doc_type_display', 'is_critical',
             'original_filename', 'file_size_bytes', 'mime_type',
             'version', 'is_current_version', 'issue_date', 'expiration_date',
             'is_expired', 'is_expiring_soon', 'days_to_expiration',
@@ -56,8 +62,14 @@ class DocumentSerializer(serializers.ModelSerializer):
 
 
 class DocumentUploadSerializer(serializers.Serializer):
-    '''HU-03: carga de un documento. Cada carga crea una nueva version (nunca sobrescribe).'''
-    property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.all())
+    '''
+    HU-03: carga de un documento. Cada carga crea una nueva version (nunca sobrescribe).
+    HU-36 (DS-53): property (expediente de la propiedad) u opportunity (documentos de la
+    transaccion), exactamente uno. Una oportunidad ajena o inexistente responde 404.
+    '''
+    property = serializers.PrimaryKeyRelatedField(queryset=Property.objects.all(), required=False,
+                                                  allow_null=True, default=None)
+    opportunity = serializers.IntegerField(required=False, allow_null=True, default=None)
     doc_type = serializers.ChoiceField(choices=Document.DocType.choices)
     file = serializers.FileField()
     issue_date = serializers.DateField()
@@ -65,6 +77,8 @@ class DocumentUploadSerializer(serializers.Serializer):
     is_critical = serializers.BooleanField(default=False)
 
     def validate_property(self, property_obj):
+        if property_obj is None:
+            return None
         if not user_can_access_property(self.context['request'].user, property_obj):
             raise serializers.ValidationError('No tienes permiso sobre el expediente de esta propiedad.')
         return property_obj
@@ -78,7 +92,23 @@ class DocumentUploadSerializer(serializers.Serializer):
         self._detected_mime_type = mime_type
         return uploaded_file
 
+    def validate_opportunity(self, opportunity_id):
+        if opportunity_id is None:
+            return None
+        user = self.context['request'].user
+        if not visible_opportunities(user).filter(pk=opportunity_id).exists():
+            raise NotFound('No encontrado.')
+        return opportunity_id
+
     def validate(self, attrs):
+        if (attrs['property'] is None) == (attrs['opportunity'] is None):
+            raise serializers.ValidationError(
+                {'property': 'Indica la propiedad o la oportunidad del documento (solo una).'}
+            )
+        if attrs['property'] is not None and attrs['doc_type'] not in PROPERTY_DOC_TYPES:
+            raise serializers.ValidationError(
+                {'doc_type': 'Ese tipo de documento no corresponde al expediente de la propiedad.'}
+            )
         if attrs['expiration_date'] < attrs['issue_date']:
             raise serializers.ValidationError(
                 {'expiration_date': 'La fecha de vigencia no puede ser anterior a la de emisión.'}
@@ -86,12 +116,22 @@ class DocumentUploadSerializer(serializers.Serializer):
         return attrs
 
     def create(self, validated_data):
+        user = self.context['request'].user
+        opportunity_id = validated_data.pop('opportunity')
         try:
+            if opportunity_id is not None:
+                validated_data.pop('property')
+                return upload_transaction_document(
+                    opportunity_id=opportunity_id, user=user,
+                    mime_type=self._detected_mime_type, **validated_data,
+                )
             return Document.upload_new_version(
-                uploaded_by=self.context['request'].user,
+                uploaded_by=user,
                 mime_type=self._detected_mime_type,
                 **validated_data,
             )
+        except TransactionDocumentNotFound:
+            raise NotFound('No encontrado.')
         except DjangoValidationError as error:
             raise serializers.ValidationError(
                 error.message_dict if hasattr(error, 'error_dict') else error.messages
