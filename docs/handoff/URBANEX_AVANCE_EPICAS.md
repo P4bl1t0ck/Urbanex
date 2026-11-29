@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva §5E (EP-6, HU-35 y HU-36; DS-53): **4/4 criterios implementados y verificados, 0/4 validados** (V-104 a V-108 Pendiente); **0/2 HU · 0/6 pts** completas (Pruebas). HU-29 sigue Listo; la repetición de V-91 a V-93 (V-110 a V-112) se registra en §5E |
 | Última actualización lotes 5 y 6 · Ronda 9 y auditoría del PR #26 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: correcciones C-1 a C-3 de la auditoría §11 del PR #26; EP-5 validado (lotes 5 y 6) **14/20 = 70 %** (V-96 a V-99) y EP-4 §5D 2/2 validados (V-100 a V-103); HU-21, HU-23, HU-31 y HU-33 siguen en Pruebas hasta el merge |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: EP-2, HU-09 en **Listo** tras el merge del PR #24: **1/10 HU · 2/33 pts (6,1 %)** completas en `develop` (nota aditiva bajo la actualización EP-2/HU-09) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §5 (EP-5), HU-31 y HU-33 implementadas y verificadas: **14/20 implementado y verificado**, validado sin cambio (10/20; V-96 a V-99 Pendiente); nueva §5D (HU-21 y HU-23 de EP-4, V-100 a V-103 Pendiente). HU completas y puntos sin cambio: las cuatro en **Pruebas** (DS-52) |
@@ -337,6 +338,24 @@ Composición: HU-33 (3 pts) y HU-31 (2 pts) de EP-5, más HU-21 (3 pts) y HU-23 
 |---|---|
 | Criterios de los lotes 5 y 6 (EP-4) | 2/2 implementados y verificados; ~~0/2 validados~~ **(2026-11-25, nota añadida) 2/2 validados** (V-100 a V-103, Pablo) |
 | HU completas / puntos del lote | **0/4 HU · 0/11 pts**: en **Pruebas** hasta la validación de Pablo (V-96 a V-103), la auditoría (§11) y el merge. **(2026-11-25, nota añadida)** Validación hecha (V-96 a V-103 aprobadas por Pablo) y auditoría §11 apta con correcciones de documentación (aplicadas); sigue 0/4 HU · 0/11 pts hasta el merge del PR #26 |
+
+## 5E. EP-6 — Reserva y documentos de la transacción: lote 7 (2026-11-28)
+
+Composición: HU-35 (3 pts, URB-39) y HU-36 (3 pts, URB-40) de EP-6 (contexto maestro §10, 44 pts en la épica); decisiones en DS-53. Criterios del Anexo 2 de la tesis (`ProyectoCapstoneV4 (3).md`, HU-35 y HU-36), con las reglas de RF-06 y RF-10. EP-6 no tenía sección propia: esta es la primera, aditiva.
+
+| HU | Criterio (Anexo 2) | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-35 | Cambia el inmueble a estado Reservado | ✔ | ✔ (SQLite) | Pendiente | `ReservationApiTests` (9), `ReservationDepositModelTests` (5); V-104 Pendiente |
+| HU-35 | Bloquea nuevas reservas y el contacto directo desde el portal | ✔ | ✔ (SQLite) | Pendiente | `FrozenOpportunityTests` (5), `ReservedPropertyVisitTests` (4), `test_second_reservation_on_the_same_property_returns_409`; V-105 Pendiente. La ficha pública (Sebas) aún no lee el 409: DT-167 |
+| HU-36 | Los documentos se versionan, no se eliminan | ✔ | ✔ (SQLite) | Pendiente | `TransactionDocumentApiTests` (11); V-107 Pendiente |
+| HU-36 | La versión vigente es la más reciente | ✔ | ✔ (SQLite) | Pendiente | `test_replacement_creates_a_new_version_and_keeps_the_previous_one`, `npm test` (`groupDocumentVersions`); V-107 y V-108 Pendiente |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 7 (EP-6) | 4/4 implementados y verificados; 0/4 validados (V-104 a V-108 Pendiente) |
+| HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta la validación de Pablo (Ronda 10), la auditoría (§11) y el merge |
+| Relacionados (sin puntos nuevos) | DT-158 y DT-163 resueltos en código (HU-31; V-106 y V-109 Pendiente). HU-29 cambia de secuencia (DS-53): repetición de V-91 a V-93 como V-110 a V-112, Pendiente; HU-29 no cambia de estado (Listo) |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68); la concurrencia real de dos reservas simultáneas no se prueba con SQLite |
 
 ## 6. Bloqueos y dependencias que afectan al avance
 

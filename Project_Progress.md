@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · Ronda 9 cerrada: V-96 a V-103 **Aprobado** por Pablo; observaciones e ideas de la ronda (sin IDs); HU-33, HU-31, HU-21 y HU-23 siguen en Pruebas hasta la auditoría §11 y el merge del PR #26 |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-33, HU-31, HU-21 y HU-23 implementadas (DS-52); **Ronda 9** (V-96 a V-103) redactada en Pendiente; DT-158; suite 374 OK en SQLite; nota de cierre. Commits por HU con orden de Pablo: `744f062` (HU-33), `8cc4bd4` (HU-31), `eafc49d` (HU-21), `5b6a451` (HU-23) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -76,6 +77,13 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (lote 7, desde `develop` `0b846fa`)
+- **Entorno:** worktree `C:\Users\Pablo\Desktop\Urbanex-lote7`; `backend/.env` copiado de la carpeta principal (`DB_ENGINE=sqlite`, correo `console`); base SQLite nueva con `migrate` y los datos de prueba; entorno Python ya instalado (mismo `Pipfile.lock`).
+- **Hecho:** Fase 0 aprobada por Pablo con sus decisiones (DS-53). HU-35: `ReservationDeposit` (migración `opportunities.0004`), `register_reservation()` y `POST /api/opportunities/<id>/reservation/` (abono, oportunidad Reservada e inmueble Reservado en una transacción; 409 `property_reserved`), congeladas calculadas, 409 en las franjas, la solicitud y la visita coordinada, y la secuencia completa de RF-06 sin el atajo (C-09). HU-36: `Document.opportunity` con la regla "exactamente uno" (migración `documents.0003`), tipo "Comprobante de abono", `GET/POST /api/documents/?opportunity=` (ajeno 404), sección en I-06A. DT-158 (Perdida bloqueada con reserva) y DT-163 (correo al asesor de la visita) resueltos en código. Comando `setup_reservation_demo`. Nuevos DT-164 a DT-167.
+- **Commits (orden de Pablo, 2026-11-28):** `b51f516` modelos y migraciones · `c3ed9c7` API y pruebas de HU-35, DT-158 y DT-163 · `1249ba8` API y pruebas de HU-36 · `2f4a8ae` comando `setup_reservation_demo` · `9ab5f37` I-06A · más este commit de documentación; push solo de esta rama (`git push -u origin feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`). Antes de los commits, el historial del abono dejó de mostrar el código de HU (observación 7 de la Ronda 9). El PR lo abre Pablo después de la Ronda 10.
+- **Falta:** Ronda 10 de Pablo (V-104 a V-112, Pendiente); auditoría §11 del PR; suite contra PostgreSQL (Nivel 1: No ejecutado, DT-68).
+- **Siguiente paso:** Ronda 10 (30-nov o 1-dic); luego la auditoría §11 y el PR, que abre Pablo.
 
 ### 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6` (PR #26) · Ronda 9 e integración de develop
 - **Hecho:** Fase 0 aprobada por Pablo. Ronda 9 transcrita: V-96 a V-103 **Aprobado** por Pablo (2026-11-25, ~12:50–13:59), con la subsección de observaciones e ideas (sin IDs); notas aditivas en Estado de procesos (commit `acbd2f4`). Fusión de `origin/develop` `6e0caca` (PR #27, HU-10 de Sebas, DT-92): conflictos solo en 6 documentos (10 bloques, todos inserciones de ambos lados con base vacía); se conservaron ambas partes, sin reescribir filas de Sebas; el código se fusionó sin conflictos; sin IDs repetidos.
@@ -1603,6 +1611,118 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 6. En el **correo de cancelación por el asesor**, añadir el enlace a la ficha para reagendar.
 7. El **historial muestra códigos internos** (RF04, HU31) al usuario.
 8. Los **asuntos con tildes salen codificados** en la consola (normal en modo `console`; no es fallo).
+
+### Ronda 10 — Lote 7: HU-35 (abono de reserva), HU-36 (documentos de la transacción), DT-158 y DT-163, más la repetición de V-91 a V-93 (rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`)
+
+> **Estado (2026-11-28): las 9 pruebas Pendiente.** Redactadas por Claude Code; las llena solo Pablo (quién, fecha, hora, qué vio y ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo). Una por criterio (DS-35). Fechas previstas: lunes 30-nov o martes 1-dic.
+>
+> **Preparación** (worktree `C:\Users\Pablo\Desktop\Urbanex-lote7`; `backend/.env` con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER`, que vale `console`; nunca Supabase ni Resend). La base del worktree ya tiene `migrate` (incluidas `opportunities.0004` y `documents.0003`) y los datos de `setup_demo_data`, `setup_catalog_demo --agent-id 2`, `setup_comparables_demo` y `setup_reservation_demo --agent-id 2` (2026-11-28). Arranque: en `backend/`, `pipenv run python manage.py runserver` (los correos salen en esta consola); en `frontend/`, `npm run dev`.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí): admin `admin.demo@urbanex.test` (id 1) y asesor A `asesor.demo@urbanex.test` (id 2). Para V-108 y V-109 hace falta un **asesor B**: créalo como admin en A-01 (`/dashboard/users`), actívalo con el enlace que sale en la consola del backend y luego corre `pipenv run python manage.py setup_reservation_demo --agent-id 2 --other-agent-id <id del asesor B>` (crea solo el escenario F; lo demás ya existe).
+>
+> **Datos** (todos del asesor A salvo F; contactos ficticios; los ids son los de la base del worktree al 2026-11-28):
+>
+> | Oportunidad | Contacto | Inmueble | Estado inicial | Para |
+> |---|---|---|---|---|
+> | #1 | Demo Reserva Ana | #40 Casa para reservar | En negociación | V-104, V-106, V-107 |
+> | #2 | Demo Reserva Bruno | #40 | Visita programada (visita en 7 días) | V-105 (congelada, visita se mantiene) |
+> | #3 | Demo Reserva Carla | #40 | En negociación | V-105 (segunda reserva bloqueada) |
+> | #4 | Demo Flujo Diego | #41 Departamento flujo completo | En negociación | V-108, V-112 |
+> | #5 | Demo Secuencia Elena | #42 Casa repetir V-91 a V-93 | Contacto inicial (visita de ayer a las 09:00, Programada) | V-110, V-111 |
+> | #6 (tras crear el asesor B) | Demo Aviso Fabián | #43 Local aviso al asesor de la visita | Visita programada, asignada al asesor B; la visita la atiende el asesor A | V-109 |
+>
+> Orden sugerido: V-110 → V-111 → V-104 → V-105 → V-106 → V-107 → V-112 → V-108 → V-109. Los inmuebles #40 a #43 cuestan $180.000 (precio público).
+
+### V-104 · HU-35 — El abono cambia el inmueble a Reservado (criterio 1)
+
+**Pasos:** como asesor A, abre I-06A de **#1 (Ana)**. En "Siguiente paso: Reservada (registro del abono)" prueba primero monto `0` y una fecha de mañana (el formulario debe marcar los errores y no abrir la confirmación). Luego: monto `5000`, fecha de hoy, método Transferencia, referencia `TRX-001` → "Registrar abono y reservar" → confirma en el modal.
+
+**Resultado esperado:** ¿La oportunidad queda en "Reservada" (la barra de 6 etapas marca Reservada como actual), aparece el recuadro "Abono de reserva" con $5.000,00, la fecha, Transferencia, TRX-001, tu nombre y la hora, sin botones para editarlo? ¿El historial muestra "En negociación → Reservada" con el texto del abono? ¿En `/dashboard` (lista de propiedades) el inmueble #40 aparece como "Reservado" y en el catálogo público su tarjeta muestra "Reservado"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-105 · HU-35 — Bloquea nuevas reservas y el contacto directo desde el portal (criterio 2)
+
+**Pasos:** después de V-104, abre I-06A de **#3 (Carla)** y de **#2 (Bruno)**. Luego, sin sesión, abre en el navegador `http://localhost:8000/api/visits/properties/40/free-slots/`.
+
+**Resultado esperado:** ¿Carla muestra el aviso amarillo "Congelada…" y en lugar del formulario del abono dice que el inmueble está reservado por otra oportunidad (no hay forma de registrar un segundo abono)? ¿Bruno también aparece congelado, sin botón de avance habilitado, y su visita sigue "Programada" en la lista de visitas? ¿La dirección de franjas libres responde con `"code": "property_reserved"` (409) en vez de mostrar horas? (La ficha pública `/properties/40` es de Sebas y todavía no lee ese código, DT-167: anota lo que veas, pero no cuenta para este resultado.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-106 · DT-158 — Perdida bloqueada con la reserva; la congelada sí se marca
+
+**Pasos:** en I-06A de **#1 (Ana, Reservada)** busca "Marcar como perdida". Luego, en **#3 (Carla, congelada)**, registra una nota y márcala como perdida con el motivo "Eligió otra propiedad".
+
+**Resultado esperado:** ¿En Ana no aparece el botón y se lee "La oportunidad está en "Reservada": requiere la reversión de la reserva por el admin (HU-42)."? ¿Carla acepta la nota y queda "Perdida" con su motivo? ¿El inmueble #40 sigue Reservado?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-107 · HU-36 — Los documentos se versionan, no se eliminan, y la vigente es la más reciente
+
+**Pasos:** en I-06A de **#1 (Ana, Reservada)**, sección "Documentos de la transacción". Abre la lista "Tipo" (no debe estar "Contrato de corretaje"; sí "Comprobante de abono"). Sube un PDF como **Escrituras** (emisión hoy, vigencia dentro de un año). Vuelve a subir otro PDF como **Escrituras**. Intenta subir un `.docx` o un archivo de más de 20 MB. Descarga la versión vigente y la anterior. Opcional: sube el comprobante como "Comprobante de abono".
+
+**Resultado esperado:** ¿Escrituras muestra "Vigente: versión 2 · Pendiente" y "Versiones anteriores (1)" con la versión 1 "(reemplazada)"; nada se borra y las dos se descargan con su archivo? ¿El archivo no permitido muestra el error y no se guarda? ¿La línea de tiempo suma "Documento de la transacción" para cada carga? ¿No hay botones de aprobar o rechazar (HU-37)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-108 · HU-36 — Privacidad y estado de carga
+
+**Pasos:** (a) en I-06A de **#4 (Diego, En negociación)** comprueba que no aparece la sección de documentos. (b) Como **admin**, abre I-06A de **#1** y descarga un documento. (c) Como **asesor B**, abre `/dashboard/opportunities/1`.
+
+**Resultado esperado:** ¿(a) Diego no tiene la sección (se carga desde Reservada)? ¿(b) el admin ve los documentos de Ana y los descarga? ¿(c) el asesor B ve "Oportunidad no encontrada", sin ningún dato de Ana ni de sus documentos?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-109 · DT-163 — Aviso al asesor de la visita al marcar Perdida
+
+**Pasos:** con el escenario F creado (ver Preparación), entra como **asesor B**, abre I-06A de **#6 (Fabián)** y márcala como perdida (motivo "Desistió"). Mira la consola del backend. Luego entra como asesor A y abre la agenda (`/dashboard/agenda`).
+
+**Resultado esperado:** ¿La consola muestra **un** correo "Urbanex: se canceló una visita de tu agenda" dirigido a `asesor.demo@urbanex.test`, con la propiedad, la hora, el cliente, el asesor de la oportunidad y "Marcada por" el asesor B, y **ningún** correo para el asesor B? ¿En la agenda del asesor A esa visita aparece "Cancelada"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-110 · HU-29 (repetición de V-91, DS-53) — Barra de 6 etapas y avance de un paso
+
+**Pasos:** como asesor A, abre I-06A de **#5 (Elena, Contacto inicial)** → "Avanzar a Visita programada" → confirma.
+
+**Resultado esperado:** ¿La barra tiene 6 etapas (Contacto inicial, Visita programada, En negociación, Reservada, Evaluación documental, Pendiente de cierre); el avance pide confirmación y al aceptar el historial muestra el cambio con tu usuario, fecha y hora? ¿No hay forma de volver atrás?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-111 · HU-29 (repetición de V-92, DS-53) — Avance bloqueado si falta la visita; a Reservada solo con el abono
+
+**Pasos:** en **#5 (Elena, Visita programada)** mira "Avanzar a En negociación". Ve a la agenda y registra el resultado **Realizada** de la visita de ayer a las 09:00. Vuelve a I-06A y avanza a En negociación.
+
+**Resultado esperado:** ¿Antes del resultado el botón está deshabilitado con el mensaje de que falta una visita realizada y el enlace a la agenda? ¿Después avanza a En negociación y el siguiente paso ya no es un botón de avance sino el formulario del abono ("Siguiente paso: Reservada (registro del abono)")? (No hace falta registrar el abono aquí.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-112 · HU-29 (repetición de V-93, DS-53) — Reservada → Evaluación documental → Pendiente de cierre con precio final
+
+**Pasos:** en **#4 (Diego, En negociación)** registra un abono (por ejemplo `3000`, hoy, Efectivo, sin referencia). Luego "Avanzar a Evaluación documental" → confirma. En "Precio final acordado (USD)" prueba `0` y `abc`, y luego `142500` → confirma.
+
+**Resultado esperado:** ¿Tras el abono queda Reservada (sin referencia se muestra "—")? ¿Avanza a Evaluación documental sin pedir documentos? ¿Con 0 o "abc" el botón sigue deshabilitado; con 142500 el modal muestra el precio y queda en "Pendiente de cierre" con "Precio final acordado: $142.500,00", sin botón de avance y con el aviso de que el cierre lo confirma el administrador? ¿La nota dice que la comprobación de documentos críticos llega con HU-37? ¿El precio público del inmueble #41 sigue en $180.000?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
 
 ## Estado actual (2026-11-02)
 

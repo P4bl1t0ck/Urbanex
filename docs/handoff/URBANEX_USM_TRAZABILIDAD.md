@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: PROC-06 pasos 1 (HU-35) y 2 (HU-36) con su código; en Pruebas (DS-53); paso 2 en I-06A (I-13 queda para HU-38) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: notas aditivas en PROC-04 (pasos 5 y 6) y PROC-05 (pasos 2 y 5) con la validación visual aprobada (V-96 a V-103); corrección C-4 de la auditoría §11 del PR #26 |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-01 paso 10 (HU-09) en **Listo** (nota aditiva) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-04 pasos 5 y 6 (HU-21, HU-23) y PROC-05 pasos 2 y 5 (HU-33, HU-31) con su código; en Pruebas (DS-52) |
@@ -240,8 +241,8 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 
 | # | Paso | HU | Pantalla | Código | Estado |
 |---|---|---|---|---|---|
-| 1 | Registra el abono → inmueble Reservado | HU-35 | I-06A | No implementado | — |
-| 2 | Carga y reemplaza documentos (versionados) | HU-36 | I-13 | **Parcial:** se reutiliza el versionado de HU-03, `documents/models.py` (`Document.upload_new_version`) · `POST documents/`; sin vínculo con la oportunidad | — |
+| 1 | Registra el abono → inmueble Reservado | HU-35 | I-06A | ~~No implementado~~ **(2026-11-28, lote 7)** `opportunities/models.py` (`ReservationDeposit`), `opportunities/services.py` (`register_reservation`, `is_frozen`) · `POST opportunities/<id>/reservation/`; 409 `property_reserved` también en `visits/views.py` (franjas, solicitud y visita coordinada); formulario en `frontend/app/dashboard/opportunities/[id]/page.tsx` | [HU-35](URBANEX_ESTADO_PROCESOS.md#hu-35) |
+| 2 | Carga y reemplaza documentos (versionados) | HU-36 | I-13 | ~~**Parcial:** se reutiliza el versionado de HU-03, `documents/models.py` (`Document.upload_new_version`) · `POST documents/`; sin vínculo con la oportunidad~~ **(2026-11-28, lote 7)** `documents/models.py` (`Document.opportunity`, regla "exactamente uno"), `opportunities/services.py` (`upload_transaction_document`) · `GET/POST documents/?opportunity=<id>`, `GET documents/<id>/file/`; sección "Documentos de la transacción" en I-06A (DS-53; I-13 queda para HU-38) | [HU-36](URBANEX_ESTADO_PROCESOS.md#hu-36) |
 | 3 | El admin aprueba o rechaza (bloquea el avance) | HU-37 | I-13 | **Parcial:** solo el modelo, `documents/models.py` (`Document.validate_document`); sin endpoint ni pantalla | [HU-37](URBANEX_ESTADO_PROCESOS.md#hu-37) |
 | 4 | Consulta documentos por tipo (URL firmada) | HU-38 | I-13 | **Parcial:** descarga protegida provisional, `documents/views.py` (`DocumentViewSet.file`) · `GET documents/<id>/file/`; sin URL firmada | — |
 | 5 | Recibe alertas de faltantes o por vencer (≤ 30 días) | HU-39 | I-13, I-03 | **Parcial:** `documents/models.py` (`EXPIRATION_ALERT_DAYS`, `expiring_soon`, `is_expiring_soon`); sin alertas ni pantalla | — |
