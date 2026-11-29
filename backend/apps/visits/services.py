@@ -17,7 +17,14 @@ from apps.opportunities.models import (
     OriginChannel,
     Opportunity,
 )
-from apps.opportunities.services import assignable_agents, change_status, get_or_create_contact
+from apps.opportunities.services import (
+    RESERVED_PROPERTY_STATUS,
+    PropertyReserved,
+    assignable_agents,
+    change_status,
+    get_or_create_contact,
+)
+from apps.users.models import Property
 from apps.opportunities.validators import normalize_phone
 from .models import ECUADOR_TZ, AgentAvailability, AvailabilityException, Visit
 
@@ -194,7 +201,9 @@ def request_visit(*, property_obj, start, full_name, phone, email='', email_opt_
     registered_by (usuario del historial; None = cliente desde el portal), origin_channel del
     contacto nuevo (WHATSAPP) y lead_time (30 min para el asesor; None = la del cliente, DS-37).
 
-    - La propiedad debe estar Disponible (la vista responde 404 si no lo esta).
+    - La propiedad debe estar Disponible (la vista responde 404 si no lo esta). Reservada:
+      PropertyReserved (409 property_reserved, HU-35, DS-53), comprobado otra vez dentro de la
+      transaccion con el inmueble bloqueado, por si se reservo mientras tanto.
     - La franja debe ser exactamente una de free_slots() del asesor de la propiedad, recalculada
       dentro de la transaccion con el asesor bloqueado (DS-39 punto 3). Si no: SlotUnavailable.
     - Contacto: get_or_create_contact() con canal CATALOGO_WEB; uno existente no se modifica.
@@ -212,6 +221,8 @@ def request_visit(*, property_obj, start, full_name, phone, email='', email_opt_
     if timezone.is_naive(start):
         start = start.replace(tzinfo=ECUADOR_TZ)
     agent = property_obj.agent
+    if property_obj.status == RESERVED_PROPERTY_STATUS:
+        raise PropertyReserved()
     if property_obj.status not in SCHEDULABLE_PROPERTY_STATUSES or not is_schedulable_agent(agent):
         raise SlotUnavailable()
 
@@ -220,6 +231,12 @@ def request_visit(*, property_obj, start, full_name, phone, email='', email_opt_
         # Serializa las solicitudes sobre el mismo asesor (PostgreSQL); SQLite ya serializa las
         # escrituras. La restriccion de exclusion en PostgreSQL queda para DT-143.
         User.objects.select_for_update().filter(pk=agent.pk).first()
+        current_status = (Property.objects.select_for_update().filter(pk=property_obj.pk)
+                          .values_list('status', flat=True).first())
+        if current_status == RESERVED_PROPERTY_STATUS:
+            raise PropertyReserved()
+        if current_status not in SCHEDULABLE_PROPERTY_STATUSES:
+            raise SlotUnavailable()
         day = start.astimezone(ECUADOR_TZ).date()
         slot = next((s for s in free_slots(agent, day, day, now=now, lead_time=lead_time)
                      if s.start == start), None)
@@ -514,6 +531,43 @@ def send_cancellation_notifications(visit_id, by_client):
             send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient])
         except Exception:  # pylint: disable=broad-except
             logger.exception('No se pudo avisar la cancelación de la visita #%s.', visit.pk)
+
+
+LOST_CANCELLATION_SUBJECT = 'Urbanex: se canceló una visita de tu agenda'
+
+
+def send_lost_cancellation_notice(visit_id):
+    '''
+    DT-163 (DS-53). Al marcar la oportunidad como Perdida (HU-31), mark_lost() cancela sus
+    visitas Programadas y llama a esta funcion con transaction.on_commit por cada visita que
+    atiende un asesor distinto del de la oportunidad. Un correo al asesor de la visita; el de la
+    oportunidad no recibe ninguno (fue quien la marco, o el admin lo hizo por el). Un fallo del
+    correo solo se loguea.
+    '''
+    visit = (Visit.objects.select_related('property', 'agent', 'outcome_recorded_by',
+                                          'opportunity__contact', 'opportunity__assigned_agent')
+             .filter(pk=visit_id).first())
+    if visit is None or visit.agent is None or not visit.agent.email:
+        return
+    if visit.agent_id == visit.opportunity.assigned_agent_id:
+        return
+    contact = visit.opportunity.contact
+    marked_by = (display_name(visit.outcome_recorded_by) if visit.outcome_recorded_by
+                 else display_name(visit.opportunity.assigned_agent))
+    body = (
+        f'Hola {display_name(visit.agent)}:\n\n'
+        f'La visita del {format_local(visit.scheduled_start)} (hora de Ecuador) a '
+        f'"{visit.property.title}" ({visit.property.location}) se canceló porque la '
+        'oportunidad se marcó como perdida.\n\n'
+        f'Cliente: {contact.full_name}\n'
+        f'Asesor de la oportunidad: {display_name(visit.opportunity.assigned_agent)}\n'
+        f'Marcada por: {marked_by}\n\n'
+        'La franja quedó libre en tu agenda. No hace falta que avises al cliente.\n\nUrbanex'
+    )
+    try:
+        send_mail(LOST_CANCELLATION_SUBJECT, body, settings.DEFAULT_FROM_EMAIL, [visit.agent.email])
+    except Exception:  # pylint: disable=broad-except
+        logger.exception('No se pudo avisar la cancelación de la visita #%s.', visit.pk)
 
 
 # ---------------------------------------------------------------------------------------------

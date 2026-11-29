@@ -4,6 +4,7 @@ from unittest import mock
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -19,12 +20,21 @@ from apps.users.models import Property, PropertyImage
 from apps.visits.models import Visit
 from .models import (
     Contact, OriginChannel, Opportunity, OpportunityInteraction, OpportunityStatusHistory,
+    ReservationDeposit,
 )
-from .services import WEB_FORM_EMPTY_NOTE, WEB_FORM_NOTE_PREFIX, WEB_FORM_OPENING_REASON
+from .services import (
+    RESERVATION_HOLDING_STATUSES,
+    WEB_FORM_EMPTY_NOTE,
+    WEB_FORM_NOTE_PREFIX,
+    WEB_FORM_OPENING_REASON,
+    local_today,
+    register_reservation,
+)
 from .validators import normalize_phone
 from .views import INTEREST_OK_MESSAGE, WebInterestBurstThrottle
 
 OPPORTUNITIES_URL = '/api/opportunities/'
+ECUADOR = ZoneInfo('America/Guayaquil')
 ELIGIBLE_URL = '/api/opportunities/eligible-properties/'
 AGENTS_URL = '/api/opportunities/agents/'
 
@@ -807,6 +817,17 @@ def interactions_url(opportunity_id):
     return f'{OPPORTUNITIES_URL}{opportunity_id}/interactions/'
 
 
+def reservation_url(opportunity_id):
+    return f'{OPPORTUNITIES_URL}{opportunity_id}/reservation/'
+
+
+def reservation_payload(**overrides):
+    data = {'amount': '5000.00', 'paid_on': timezone.now().astimezone(ECUADOR).date().isoformat(),
+            'method': 'TRANSFERENCIA', 'reference': 'TRX-123'}
+    data.update(overrides)
+    return data
+
+
 class I06AMixin(OpportunityApiMixin):
     def setUp(self):
         super().setUp()
@@ -849,6 +870,21 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         self.assertEqual(self.advance(Opportunity.Status.EN_NEGOCIACION).status_code,
                          status.HTTP_200_OK)
 
+        # Lote 7 (DS-53): sin el atajo del lote 4. A Reservada solo con el abono (HU-35); luego
+        # Evaluacion documental y Pendiente de cierre con el precio, sin comprobacion documental.
+        response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
+                                agreed_final_price='142500.00')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        response = self.advance(Opportunity.Status.RESERVADA)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('abono', str(response.data['status']))
+        response = self.client.post(reservation_url(self.opp.pk), reservation_payload(),
+                                    format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(response.data['next_status'], Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertEqual(self.advance(Opportunity.Status.EVALUACION_DOCUMENTAL).status_code,
+                         status.HTTP_200_OK)
+
         response = self.advance(Opportunity.Status.PENDIENTE_CIERRE)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('agreed_final_price', response.data)
@@ -865,7 +901,9 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         self.assertEqual([row[:2] for row in history], [
             (Opportunity.Status.CONTACTO_INICIAL, Opportunity.Status.VISITA_PROGRAMADA),
             (Opportunity.Status.VISITA_PROGRAMADA, Opportunity.Status.EN_NEGOCIACION),
-            (Opportunity.Status.EN_NEGOCIACION, Opportunity.Status.PENDIENTE_CIERRE),
+            (Opportunity.Status.EN_NEGOCIACION, Opportunity.Status.RESERVADA),
+            (Opportunity.Status.RESERVADA, Opportunity.Status.EVALUACION_DOCUMENTAL),
+            (Opportunity.Status.EVALUACION_DOCUMENTAL, Opportunity.Status.PENDIENTE_CIERRE),
         ])
         self.assertTrue(all(row[2] == self.agent.pk and row[3] for row in history))
         self.property.refresh_from_db()
@@ -902,8 +940,10 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         self.assertFalse(self.opp.status_history.exists())
 
     def test_states_outside_the_cut_do_not_advance(self):
+        # Lote 7 (DS-53): Reservada ya avanza a Evaluacion documental; Pendiente de comision es
+        # del admin (RF-07).
         for current in (Opportunity.Status.PENDIENTE_CIERRE, Opportunity.Status.LISTA_INTERESADOS,
-                        Opportunity.Status.RESERVADA, Opportunity.Status.CIERRE,
+                        Opportunity.Status.PENDIENTE_COMISION, Opportunity.Status.CIERRE,
                         Opportunity.Status.PERDIDA):
             with self.subTest(current=current):
                 self.set_status(current)
@@ -916,7 +956,7 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         response = self.advance(Opportunity.Status.VISITA_PROGRAMADA, agreed_final_price='5000')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('agreed_final_price', response.data)
-        self.set_status(Opportunity.Status.EN_NEGOCIACION)
+        self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL)  # Lote 7 (DS-53)
         for price in ('0', '-10', 'abc'):
             with self.subTest(price=price):
                 response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
@@ -1148,8 +1188,10 @@ class MarkLostApiTests(I06AMixin, TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_can_be_marked_from_every_active_status(self):
+        # Lote 7 (DS-53, DT-158): salvo de Reservada en adelante (ver ReservationLossRuleTests).
         active = [value for value in Opportunity.Status.values
-                  if value not in (Opportunity.Status.CIERRE, Opportunity.Status.PERDIDA)]
+                  if value not in (Opportunity.Status.CIERRE, Opportunity.Status.PERDIDA,
+                                   *RESERVATION_HOLDING_STATUSES)]
         for current in active:
             with self.subTest(current=current):
                 opp = Opportunity.objects.create(
@@ -1275,3 +1317,345 @@ class OpportunityFollowUpApiTests(I06AMixin, TestCase):
                          status.HTTP_404_NOT_FOUND)
         self.client.force_authenticate(self.admin)
         self.assertEqual(len(self.client.get(detail_url(self.opp.pk)).data['documents']), 1)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 7 (DS-53): HU-35 abono de reserva, DT-158 Perdida con reserva y DT-163 aviso al asesor
+# ---------------------------------------------------------------------------------------------
+
+class ReservationTestMixin(I06AMixin):
+    def setUp(self):
+        super().setUp()
+        self.set_status(Opportunity.Status.EN_NEGOCIACION)
+
+    def other_opportunity(self, phone='+593987650001',
+                          opp_status=Opportunity.Status.CONTACTO_INICIAL, agent=None):
+        return Opportunity.objects.create(
+            contact=Contact.objects.create(full_name='Otro Interesado', phone=phone,
+                                           origin_channel=OriginChannel.MANUAL),
+            property=self.property, assigned_agent=agent or self.agent,
+            origin_channel=OriginChannel.MANUAL, status=opp_status,
+        )
+
+    def reserve(self, opportunity=None, **overrides):
+        opportunity = opportunity or self.opp
+        return self.client.post(reservation_url(opportunity.pk), reservation_payload(**overrides),
+                                format='json')
+
+
+class ReservationApiTests(ReservationTestMixin, TestCase):
+    '''HU-35 (RF-06, DS-53): abono, oportunidad Reservada e inmueble Reservado, atomico.'''
+
+    # Criterio (Anexo 2): cambia el inmueble a estado Reservado.
+    def test_deposit_reserves_opportunity_and_property_in_one_step(self):
+        response = self.reserve()
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual(response.data['status'], Opportunity.Status.RESERVADA)
+        self.assertEqual(response.data['property_status'], 'reservador')
+        reservation = response.data['reservation']
+        self.assertEqual((reservation['amount'], reservation['method'], reservation['reference'],
+                          reservation['registered_by']['id']),
+                         ('5000.00', 'TRANSFERENCIA', 'TRX-123', self.agent.pk))
+        self.assertTrue(reservation['created_at'])
+
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertEqual(self.property.status, 'reservador')
+        self.assertEqual(self.property.price, 150000)  # El precio publico no cambia
+        self.assertEqual(self.opp.reservation_amount, Decimal('5000.00'))  # Copia del abono
+        deposit = ReservationDeposit.objects.get()
+        self.assertEqual((deposit.opportunity, deposit.registered_by, deposit.is_current),
+                         (self.opp, self.agent, True))
+        entry = self.opp.status_history.get()
+        self.assertEqual((entry.previous_status, entry.new_status, entry.changed_by),
+                         (Opportunity.Status.EN_NEGOCIACION, Opportunity.Status.RESERVADA,
+                          self.agent))
+        self.assertIn('Abono de reserva registrado: $5,000.00', entry.reason)
+        self.assertNotIn('HU-', entry.reason)  # Sin codigos internos (observacion 7, Ronda 9)
+        self.assertIn('transferencia, referencia TRX-123', entry.reason)
+
+    def test_required_fields_and_their_rules(self):
+        tomorrow = (timezone.now().astimezone(ECUADOR).date() + timedelta(days=1)).isoformat()
+        cases = (({'amount': '0'}, 'amount'), ({'amount': '-1'}, 'amount'),
+                 ({'amount': ''}, 'amount'), ({'paid_on': tomorrow}, 'paid_on'),
+                 ({'paid_on': ''}, 'paid_on'), ({'method': 'BITCOIN'}, 'method'),
+                 ({'method': ''}, 'method'), ({'reference': 'x' * 101}, 'reference'))
+        for overrides, field in cases:
+            with self.subTest(overrides=overrides):
+                response = self.reserve(**overrides)
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn(field, response.data)
+        self.assertFalse(ReservationDeposit.objects.exists())
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.EN_NEGOCIACION, 'disponible'))
+
+    def test_reference_is_optional_and_today_in_ecuador_is_accepted(self):
+        response = self.reserve(reference='', method='EFECTIVO')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertNotIn('referencia', self.opp.status_history.get().reason)
+
+    def test_only_from_en_negociacion(self):
+        for current in (Opportunity.Status.CONTACTO_INICIAL, Opportunity.Status.VISITA_PROGRAMADA,
+                        Opportunity.Status.LISTA_INTERESADOS, Opportunity.Status.CIERRE,
+                        Opportunity.Status.PERDIDA):
+            with self.subTest(current=current):
+                self.set_status(current)
+                response = self.reserve()
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('status', response.data)
+        self.assertFalse(ReservationDeposit.objects.exists())
+
+    # Criterio (Anexo 2): bloquea nuevas reservas.
+    def test_second_reservation_on_the_same_property_returns_409(self):
+        other = self.other_opportunity(opp_status=Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+        response = self.reserve(other)
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data['code'], 'property_reserved')
+        self.assertEqual(ReservationDeposit.objects.count(), 1)
+        other.refresh_from_db()
+        self.assertEqual(other.status, Opportunity.Status.EN_NEGOCIACION)
+        # La misma oportunidad tampoco registra un segundo abono.
+        self.assertEqual(self.reserve().status_code, status.HTTP_409_CONFLICT)
+
+    def test_property_that_is_not_available_cannot_be_reserved(self):
+        Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
+        response = self.reserve()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('property', response.data)
+        self.assertFalse(ReservationDeposit.objects.exists())
+
+    def test_it_is_atomic_if_a_step_fails_nothing_is_saved(self):
+        with mock.patch('apps.opportunities.services.change_status',
+                        side_effect=RuntimeError('fallo simulado')):
+            with self.assertRaises(RuntimeError):
+                register_reservation(opportunity_id=self.opp.pk, user=self.agent,
+                                     amount=Decimal('5000'), paid_on=local_today(),
+                                     method='DEPOSITO')
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertFalse(ReservationDeposit.objects.exists())
+        self.assertEqual((self.opp.status, self.opp.reservation_amount, self.property.status),
+                         (Opportunity.Status.EN_NEGOCIACION, None, 'disponible'))
+
+    def test_admin_can_register_and_other_agent_gets_404(self):
+        self.client.force_authenticate(self.other_agent)
+        self.assertEqual(self.reserve().status_code, status.HTTP_404_NOT_FOUND)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.reserve().status_code, status.HTTP_401_UNAUTHORIZED)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+        self.assertEqual(ReservationDeposit.objects.get().registered_by, self.admin)
+
+    def test_detail_shows_what_the_opportunity_allows(self):
+        data = self.client.get(detail_url(self.opp.pk)).data
+        self.assertEqual((data['next_status'], data['advance_blocked_reason'],
+                          data['can_register_reservation'], data['reservation'],
+                          data['accepts_transaction_documents'], data['is_frozen']),
+                         (Opportunity.Status.RESERVADA, '', True, None, False, False))
+        self.reserve()
+        data = self.client.get(detail_url(self.opp.pk)).data
+        self.assertEqual((data['next_status'], data['can_register_reservation'],
+                          data['accepts_transaction_documents'], data['can_mark_lost']),
+                         (Opportunity.Status.EVALUACION_DOCUMENTAL, False, True, False))
+        self.assertIn('HU-42', data['mark_lost_blocked_reason'])
+        self.assertEqual(data['reservation']['method_display'], 'Transferencia')
+
+
+class ReservationDepositModelTests(ReservationTestMixin, TestCase):
+    '''HU-35 (DS-53): el abono es inmutable y hay como maximo uno vigente por oportunidad.'''
+
+    def deposit(self, **overrides):
+        data = {'opportunity': self.opp, 'amount': Decimal('1000'),
+                'paid_on': local_today(), 'method': ReservationDeposit.Method.CHEQUE,
+                'registered_by': self.agent}
+        data.update(overrides)
+        return ReservationDeposit.objects.create(**data)
+
+    def test_deposit_cannot_be_modified_or_deleted(self):
+        deposit = self.deposit()
+        deposit.amount = Decimal('1')
+        with self.assertRaises(ValidationError):
+            deposit.save()
+        with self.assertRaises(ValidationError):
+            ReservationDeposit.objects.filter(pk=deposit.pk).update(amount=Decimal('2'))
+        with self.assertRaises(ValidationError):
+            deposit.delete()
+        with self.assertRaises(ValidationError):
+            ReservationDeposit.objects.all().delete()
+        deposit.refresh_from_db()
+        self.assertEqual(deposit.amount, Decimal('1000.00'))
+
+    def test_only_is_current_can_change_for_the_future_reversion(self):
+        # Preparado para HU-42 (no implementada): retirar el abono sin borrarlo.
+        deposit = self.deposit()
+        ReservationDeposit.objects.filter(pk=deposit.pk).update(is_current=False)
+        deposit.refresh_from_db()
+        self.assertFalse(deposit.is_current)
+        self.deposit()  # Un nuevo abono vigente ya es posible
+
+    def test_database_allows_a_single_current_deposit_and_a_positive_amount(self):
+        self.deposit()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.deposit()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.deposit(opportunity=self.other_opportunity(), amount=Decimal('0'))
+
+    def test_clean_rejects_future_dates(self):
+        deposit = ReservationDeposit(opportunity=self.opp, amount=Decimal('10'),
+                                     paid_on=local_today() + timedelta(days=1),
+                                     method='EFECTIVO', registered_by=self.agent)
+        with self.assertRaises(ValidationError):
+            deposit.full_clean()
+
+    def test_opportunity_with_a_deposit_cannot_be_deleted(self):
+        self.deposit()
+        with self.assertRaises(ProtectedError):
+            Opportunity.objects.filter(pk=self.opp.pk).delete()
+
+
+class FrozenOpportunityTests(ReservationTestMixin, TestCase):
+    '''HU-35 (RF-06, DS-53): las demas oportunidades activas del inmueble quedan congeladas.'''
+
+    def setUp(self):
+        super().setUp()
+        self.frozen = self.other_opportunity(opp_status=Opportunity.Status.CONTACTO_INICIAL)
+        self.frozen_visit = self.add_visit(opportunity=self.frozen)
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+
+    def test_frozen_cannot_advance_nor_receive_a_deposit(self):
+        response = self.client.post(status_url(self.frozen.pk),
+                                    {'status': Opportunity.Status.VISITA_PROGRAMADA},
+                                    format='json')
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data['code'], 'property_reserved')
+        self.set_status(Opportunity.Status.EN_NEGOCIACION, opportunity=self.frozen)
+        self.assertEqual(self.reserve(self.frozen).status_code, status.HTTP_409_CONFLICT)
+        self.frozen.refresh_from_db()
+        self.assertEqual(self.frozen.status, Opportunity.Status.EN_NEGOCIACION)
+        self.assertFalse(self.frozen.status_history.exists())
+
+    def test_detail_says_it_is_frozen(self):
+        data = self.client.get(detail_url(self.frozen.pk)).data
+        self.assertTrue(data['is_frozen'])
+        self.assertIn('congelada', data['advance_blocked_reason'])
+        self.assertFalse(data['can_register_reservation'])
+        # La que reservo no esta congelada.
+        self.assertFalse(self.client.get(detail_url(self.opp.pk)).data['is_frozen'])
+
+    def test_frozen_accepts_notes_and_can_be_marked_as_lost(self):
+        response = self.client.post(interactions_url(self.frozen.pk),
+                                    {'interaction_type': 'NOTA', 'notes': 'Sigue interesado'},
+                                    format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        response = self.client.post(lose_url(self.frozen.pk), {'loss_reason': 'OTRA_PROPIEDAD'},
+                                    format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_its_programmed_visits_are_kept_when_the_property_is_reserved(self):
+        self.frozen_visit.refresh_from_db()
+        self.assertEqual(self.frozen_visit.status, Visit.Status.PROGRAMADA)
+
+    def test_opportunities_of_other_properties_are_not_frozen(self):
+        free = self.other_opportunity(phone='+593987650002')
+        Opportunity.objects.filter(pk=free.pk).update(property=self.other_property)
+        self.assertFalse(self.client.get(detail_url(free.pk)).data['is_frozen'])
+
+
+class ReservationLossRuleTests(ReservationTestMixin, TestCase):
+    '''DT-158 (DS-53): de Reservada en adelante, Perdida requiere la reversion del admin.'''
+
+    def test_lost_is_blocked_while_the_opportunity_holds_the_reservation(self):
+        for current in RESERVATION_HOLDING_STATUSES:
+            with self.subTest(current=current):
+                self.set_status(current)
+                for user in (self.agent, self.admin):
+                    self.client.force_authenticate(user)
+                    response = self.client.post(lose_url(self.opp.pk), {'loss_reason': 'PRECIO'},
+                                                format='json')
+                    self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                    self.assertIn('requiere la reversión de la reserva por el admin (HU-42)',
+                                  str(response.data['status']))
+                self.opp.refresh_from_db()
+                self.assertEqual(self.opp.status, current)
+        self.assertFalse(self.opp.status_history.exists())
+
+    def test_property_stays_reserved_when_the_loss_is_rejected(self):
+        self.reserve()
+        self.client.post(lose_url(self.opp.pk), {'loss_reason': 'DESISTIO'}, format='json')
+        self.property.refresh_from_db()
+        self.assertEqual(self.property.status, 'reservador')
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class LostVisitNoticeTests(I06AMixin, TestCase):
+    '''DT-163 (DS-53): aviso al asesor de la visita cancelada si no es el de la oportunidad.'''
+
+    def visit_by(self, agent, days=1):
+        visit = self.add_visit(days=days)
+        Visit.objects.filter(pk=visit.pk).update(agent=agent)
+        return visit
+
+    def lose(self, user=None):
+        self.client.force_authenticate(user or self.agent)
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(lose_url(self.opp.pk), {'loss_reason': 'DESISTIO'},
+                                    format='json')
+
+    # Cierre de DT-163: el asesor de la visita (distinto) recibe el aviso y el de la oportunidad
+    # no recibe uno duplicado.
+    def test_visit_agent_gets_one_email_per_visit_and_opportunity_agent_none(self):
+        self.visit_by(self.other_agent, days=1)
+        self.visit_by(self.other_agent, days=2)
+        self.assertEqual(self.lose().status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 2)
+        for message in mail.outbox:
+            self.assertEqual(message.to, [self.other_agent.email])
+            self.assertIn('perdida', message.body)
+            self.assertIn(self.property.title, message.body)
+        self.assertFalse([m for m in mail.outbox if self.agent.email in m.to])
+
+    def test_no_email_when_the_visit_agent_is_the_opportunity_agent(self):
+        self.add_visit()
+        self.assertEqual(self.lose().status_code, status.HTTP_200_OK)
+        self.assertEqual(mail.outbox, [])
+
+    def test_admin_marks_and_only_the_visit_agent_is_notified(self):
+        self.visit_by(self.other_agent)
+        self.assertEqual(self.lose(self.admin).status_code, status.HTTP_200_OK)
+        self.assertEqual([m.to for m in mail.outbox], [[self.other_agent.email]])
+
+    def test_email_is_sent_only_after_the_commit(self):
+        self.visit_by(self.other_agent)
+        self.client.force_authenticate(self.agent)
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            self.client.post(lose_url(self.opp.pk), {'loss_reason': 'DESISTIO'}, format='json')
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(len(callbacks), 1)
+
+    def test_email_failure_does_not_undo_the_loss(self):
+        self.visit_by(self.other_agent)
+        with mock.patch('apps.visits.services.send_mail', side_effect=RuntimeError('SMTP')):
+            self.assertEqual(self.lose().status_code, status.HTTP_200_OK)
+        self.opp.refresh_from_db()
+        self.assertEqual(self.opp.status, Opportunity.Status.PERDIDA)
+
+
+class TransactionDocumentsInTimelineTests(ReservationTestMixin, TestCase):
+    '''HU-33 + HU-36 (DS-53, cierra DT-31): la linea de tiempo suma los de la oportunidad.'''
+
+    def test_timeline_has_property_and_opportunity_documents_with_their_scope(self):
+        today = timezone.localdate()
+        common = {'file': 'expedientes/x.pdf', 'original_filename': 'x.pdf',
+                  'file_size_bytes': 10, 'mime_type': 'application/pdf',
+                  'issue_date': today, 'expiration_date': today, 'uploaded_by': self.agent}
+        own = Document.objects.create(property=self.property, doc_type='CORRETAJE', **common)
+        deal = Document.objects.create(opportunity=self.opp, doc_type='ESCRITURA', **common)
+        other = self.other_opportunity()
+        Document.objects.create(opportunity=other, doc_type='ESCRITURA', **common)
+        documents = self.client.get(detail_url(self.opp.pk)).data['documents']
+        self.assertEqual({(row['id'], row['scope']) for row in documents},
+                         {(str(own.pk), 'property'), (str(deal.pk), 'opportunity')})
+

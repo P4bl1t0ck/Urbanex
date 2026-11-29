@@ -12,7 +12,8 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from apps.appraisals.serializers import to_drf_error
-from apps.opportunities.views import IsInternalUser
+from apps.opportunities.services import RESERVED_PROPERTY_STATUS, PropertyReserved
+from apps.opportunities.views import IsInternalUser, property_reserved_response
 from apps.users.models import Property
 from .models import ECUADOR_TZ, AgentAvailability, AvailabilityException, Visit, ecuador_today
 from .serializers import (
@@ -50,7 +51,16 @@ User = get_user_model()
 # HU-18: solo se agenda sobre propiedades publicadas (Disponible). Una propiedad en captacion o
 # reservada no admite visitas (RF-04; decision de Pablo, 2026-11-06). La constante vive en
 # services.py para que HU-19 use la misma regla.
+# HU-35 (DS-53): un inmueble Reservado responde 409 property_reserved (no admite nuevas
+# visitas); los demas estados no publicos siguen en 404.
 DEFAULT_RANGE_DAYS = 14
+
+
+def reserved_property_response(property_id):
+    '''409 property_reserved si la propiedad existe y esta Reservada; si no, None.'''
+    if Property.objects.filter(pk=property_id, status=RESERVED_PROPERTY_STATUS).exists():
+        return property_reserved_response(PropertyReserved())
+    return None
 MAX_RANGE_DAYS = 31
 
 
@@ -180,7 +190,8 @@ class PropertyFreeSlotsView(APIView):
         "slots": [{"start": "...-05:00", "end": "...-05:00"}, ...]}
 
     Solo franjas libres: ni el asesor, ni contactos, ni visitas (pedido de Pablo, 2026-11-06).
-    404 si la propiedad no existe o no esta Disponible; slots vacio si su asesor responsable
+    404 si la propiedad no existe o no esta Disponible; 409 property_reserved si esta Reservada
+    (HU-35, DS-53); slots vacio si su asesor responsable
     no existe o esta inactivo. Sin autenticacion: un token vencido no bloquea la ficha publica.
     '''
     authentication_classes = []
@@ -191,6 +202,9 @@ class PropertyFreeSlotsView(APIView):
         property_obj = (Property.objects.select_related('agent')
                         .filter(pk=property_id, status__in=SCHEDULABLE_PROPERTY_STATUSES).first())
         if property_obj is None:
+            reserved = reserved_property_response(property_id)
+            if reserved is not None:
+                return reserved
             raise Http404
         date_from, date_to = parse_range(request.query_params)
 
@@ -342,6 +356,7 @@ class VisitRequestView(APIView):
     -> 400 datos invalidos o franja que no es (o ya no es) una de las ofrecidas
     -> 404 propiedad inexistente o no Disponible
     -> 409 la oportunidad ya tiene una visita Programada
+    -> 409 {"code": "property_reserved"} la propiedad esta Reservada (HU-35, DS-53)
     '''
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -351,6 +366,9 @@ class VisitRequestView(APIView):
         property_obj = (Property.objects.select_related('agent')
                         .filter(pk=property_id, status__in=SCHEDULABLE_PROPERTY_STATUSES).first())
         if property_obj is None:
+            reserved = reserved_property_response(property_id)
+            if reserved is not None:
+                return reserved
             raise Http404
         serializer = VisitRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -367,6 +385,8 @@ class VisitRequestView(APIView):
             raise serializers.ValidationError({
                 'start': 'Ese horario ya no está disponible. Actualiza y elige otro.',
             })
+        except PropertyReserved as error:
+            return property_reserved_response(error)
         except VisitAlreadyScheduled:
             return Response(
                 {'detail': 'Ya tienes una visita programada para esta propiedad. '
@@ -473,7 +493,8 @@ class CoordinatedFreeSlotsView(APIView):
     '''
     HU-23 (I-08, DS-52): franjas libres del asesor de una propiedad, con la antelacion del
     asesor (30 min). GET /api/visits/coordinated/free-slots/?property=<id>&from=&to=
-    El asesor solo en las propiedades que atiende (403); propiedad no Disponible: 404.
+    El asesor solo en las propiedades que atiende (403); propiedad no Disponible: 404;
+    Reservada: 409 property_reserved (HU-35, DS-53).
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
 
@@ -484,6 +505,9 @@ class CoordinatedFreeSlotsView(APIView):
         property_obj = (Property.objects.select_related('agent')
                         .filter(pk=property_id, status__in=SCHEDULABLE_PROPERTY_STATUSES).first())
         if property_obj is None:
+            reserved = reserved_property_response(property_id)
+            if reserved is not None:
+                return reserved
             raise Http404
         if not can_schedule_for_property(request.user, property_obj):
             raise PermissionDenied('Solo registras visitas en las propiedades que atiendes.')
@@ -504,6 +528,7 @@ class CoordinatedVisitView(APIView):
     -> 400 datos invalidos, propiedad no Disponible o franja que no esta libre
     -> 403 el asesor no atiende la propiedad
     -> 409 la oportunidad ya tiene una visita Programada (usar Reprogramar)
+    -> 409 {"code": "property_reserved"} la propiedad esta Reservada (HU-35, DS-53)
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
 
@@ -513,6 +538,8 @@ class CoordinatedVisitView(APIView):
         data = serializer.validated_data
         property_obj = (Property.objects.select_related('agent')
                         .filter(pk=data['property']).first())
+        if property_obj is not None and property_obj.status == RESERVED_PROPERTY_STATUS:
+            return property_reserved_response(PropertyReserved())
         if property_obj is None or property_obj.status not in SCHEDULABLE_PROPERTY_STATUSES:
             raise serializers.ValidationError({'property': 'Elige una propiedad disponible.'})
         try:
@@ -530,6 +557,8 @@ class CoordinatedVisitView(APIView):
             raise serializers.ValidationError({
                 'start': 'Ese horario ya no está disponible. Actualiza y elige otro.',
             })
+        except PropertyReserved as error:
+            return property_reserved_response(error)
         except VisitAlreadyScheduled:
             return Response(
                 {'detail': 'Este cliente ya tiene una visita programada para esta propiedad. '

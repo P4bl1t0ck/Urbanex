@@ -21,7 +21,8 @@ from apps.opportunities.models import (
 )
 from apps.users.models import Property
 from .models import ECUADOR_TZ, AgentAvailability, AvailabilityException, Visit, ecuador_today
-from .services import free_slots
+from apps.opportunities.services import PropertyReserved
+from .services import free_slots, request_visit
 from .views import VisitRequestBurstThrottle
 
 AVAILABILITY_URL = '/api/visits/availability/'
@@ -604,7 +605,8 @@ class PublicFreeSlotsEndpointTests(HU18TestMixin, TestCase):
         self.assertEqual(response.data['slots'], [])
 
     def test_404_for_every_status_other_than_disponible_and_for_missing_property(self):
-        for property_status in ['captacion', 'reservador', 'vendido', 'arrendado', 'no_disponible']:
+        # Lote 7 (DS-53): 'reservador' responde 409 property_reserved (ver ReservedPropertyVisitTests).
+        for property_status in ['captacion', 'vendido', 'arrendado', 'no_disponible']:
             with self.subTest(status=property_status):
                 Property.objects.filter(pk=self.property.pk).update(status=property_status)
                 self.assertEqual(self.get().status_code, status.HTTP_404_NOT_FOUND)
@@ -1700,3 +1702,52 @@ class RescheduleVisitTests(HU19TestMixin, TestCase):
                                         'to': self.monday.isoformat()})
         self.assertEqual([slot['start'] for slot in response.data['slots']],
                          [local(self.monday, 10).isoformat(), local(self.monday, 11).isoformat()])
+
+
+class ReservedPropertyVisitTests(HU19TestMixin, TestCase):
+    '''
+    HU-35 (DS-53): un inmueble Reservado no admite nuevas visitas desde el portal ni la visita
+    coordinada (HU-23): 409 property_reserved. Los demas estados no publicos siguen en 404.
+    '''
+
+    def setUp(self):
+        super().setUp()
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        self.params = {'from': self.monday.isoformat(), 'to': self.monday.isoformat()}
+
+    def assert_reserved(self, response):
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data['code'], 'property_reserved')
+
+    # Criterio (Anexo 2): bloquea el contacto directo (agendar) desde el portal.
+    def test_public_free_slots_and_request_return_409(self):
+        self.assert_reserved(self.client.get(free_slots_url(self.property.pk), self.params))
+        self.assert_reserved(self.post(self.payload()))
+        self.assertFalse(Visit.objects.exists())
+        self.assertFalse(Contact.objects.filter(phone=NEW_PHONE_E164).exists())
+
+    def test_coordinated_free_slots_and_visit_return_409(self):
+        self.login(self.agent)
+        self.assert_reserved(self.client.get(COORDINATED_SLOTS_URL,
+                                             {**self.params, 'property': self.property.pk}))
+        with mock.patch('django.utils.timezone.now', return_value=local(self.monday, 6)):
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(
+                    COORDINATED_URL, self.payload(property=self.property.pk), format='json')
+        self.assert_reserved(response)
+        self.assertFalse(Visit.objects.exists())
+
+    def test_reservation_made_after_reading_the_property_is_detected_in_the_transaction(self):
+        Property.objects.filter(pk=self.property.pk).update(status='disponible')
+        stale = Property.objects.select_related('agent').get(pk=self.property.pk)
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        with self.assertRaises(PropertyReserved):
+            request_visit(property_obj=stale, start=self.start, full_name='Nuevo Cliente',
+                          phone=NEW_PHONE, privacy_accepted=True)
+        self.assertFalse(Visit.objects.exists())
+
+    def test_other_non_public_statuses_still_return_404(self):
+        Property.objects.filter(pk=self.property.pk).update(status='vendido')
+        self.assertEqual(self.client.get(free_slots_url(self.property.pk), self.params).status_code,
+                         status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.post(self.payload()).status_code, status.HTTP_404_NOT_FOUND)
