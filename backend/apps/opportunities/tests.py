@@ -1659,3 +1659,81 @@ class TransactionDocumentsInTimelineTests(ReservationTestMixin, TestCase):
         self.assertEqual({(row['id'], row['scope']) for row in documents},
                          {(str(own.pk), 'property'), (str(deal.pk), 'opportunity')})
 
+
+class SetupReservationDemoCommandTests(TestCase):
+    '''Lote 7 (DS-53): datos de la ronda 10, solo SQLite local, idempotente y sin crear usuarios.'''
+
+    def setUp(self):
+        import shutil
+        import tempfile
+
+        from django.core.files.storage import FileSystemStorage
+
+        self.agent = User.objects.create_user(username='demo-asesor', email='demo-a@example.test',
+                                              role='asesor')
+        self.other = User.objects.create_user(username='demo-otro', email='demo-o@example.test',
+                                              role='asesor')
+        media_dir = tempfile.mkdtemp()
+        private_dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_dir, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, private_dir, ignore_errors=True)
+        setting_patch = override_settings(DEBUG=True, MEDIA_ROOT=media_dir)
+        setting_patch.enable()
+        self.addCleanup(setting_patch.disable)
+        storage_patch = mock.patch.object(Document._meta.get_field('file'), 'storage',
+                                          FileSystemStorage(location=private_dir))
+        storage_patch.start()
+        self.addCleanup(storage_patch.stop)
+
+    def run_command(self, **kwargs):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        output = StringIO()
+        call_command('setup_reservation_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    def test_creates_the_round_10_scenarios_and_is_idempotent(self):
+        users_before = list(User.objects.order_by('pk').values())
+        self.assertIn('Oportunidades creadas: 6', self.run_command(agent_id=self.agent.pk,
+                                                                   other_agent_id=self.other.pk))
+        properties = Property.objects.filter(title__startswith='[DEMO-HU35]')
+        self.assertEqual(properties.count(), 4)
+        self.assertFalse(properties.exclude(status='disponible').exists())
+        statuses = dict(Opportunity.objects.values_list('contact__full_name', 'status'))
+        self.assertEqual(statuses['Demo Reserva Ana'], Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(statuses['Demo Reserva Bruno'], Opportunity.Status.VISITA_PROGRAMADA)
+        self.assertEqual(statuses['Demo Secuencia Elena'], Opportunity.Status.CONTACTO_INICIAL)
+        notice = Opportunity.objects.get(contact__full_name='Demo Aviso Fabián')
+        visit = notice.visits.get()
+        self.assertEqual((notice.assigned_agent, visit.agent), (self.other, self.agent))
+        self.assertFalse(ReservationDeposit.objects.exists())
+        self.assertFalse(Document.objects.filter(opportunity__isnull=False).exists())
+
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk,
+                                                                   other_agent_id=self.other.pk))
+        self.assertEqual(Opportunity.objects.count(), 6)
+        self.assertEqual(Property.objects.filter(title__startswith='[DEMO-HU35]').count(), 4)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_without_the_second_agent_the_notice_scenario_is_skipped(self):
+        output = self.run_command(agent_id=self.agent.pk)
+        self.assertIn('omitido (falta --other-agent-id)', output)
+        self.assertEqual(Opportunity.objects.count(), 5)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_reservation_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        with self.assertRaises(CommandError):
+            self.run_command()  # Dos asesores activos: hay que elegir
+        self.assertFalse(Opportunity.objects.exists())
