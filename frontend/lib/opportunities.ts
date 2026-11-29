@@ -1,7 +1,7 @@
 // Llamadas a /api/opportunities/ (HU-27, HU-34; lote 4: HU-15, HU-16, HU-29, HU-30). Usa
 // apiFetch y authFetch de lib/api.ts sin modificarlos.
 
-import { apiFetch, authFetch } from "@/lib/api";
+import { ApiError, apiFetch, authFetch } from "@/lib/api";
 import type {
   AgentOption,
   EligibleProperty,
@@ -13,7 +13,10 @@ import type {
   OpportunityOpenPayload,
   OpportunityOpenResponse,
   OpportunityPage,
+  ReservationPayload,
   StatusChangePayload,
+  TransactionDocType,
+  TransactionDocument,
   WebInterestPayload,
   WebInterestResponse,
   WhatsAppContactResponse,
@@ -88,4 +91,89 @@ export function createInteraction(id: number, payload: InteractionCreatePayload)
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lote 7 (DS-53): HU-35 abono de reserva y HU-36 documentos de la transacción
+// ---------------------------------------------------------------------------------------------
+
+// HU-35: 201 con el detalle; 400 por campo; 409 {code: "property_reserved"} si el inmueble ya
+// está Reservado (otra reserva o la oportunidad está congelada).
+export function registerReservation(id: number, payload: ReservationPayload) {
+  return authFetch<OpportunityDetail>(`${BASE}${id}/reservation/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+const DOCUMENTS = "/api/documents/";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+// HU-36: todas las versiones (o solo las vigentes). Lo ajeno no aparece (lista vacía).
+export function listTransactionDocuments(opportunityId: number, allVersions = true) {
+  const query = new URLSearchParams({ opportunity: String(opportunityId) });
+  if (allVersions) query.set("all_versions", "1");
+  return authFetch<TransactionDocument[]>(`${DOCUMENTS}?${query}`);
+}
+
+export type TransactionDocumentUpload = {
+  opportunityId: number;
+  docType: TransactionDocType;
+  file: File;
+  issueDate: string; // AAAA-MM-DD
+  expirationDate: string;
+  isCritical: boolean;
+};
+
+// authFetch (lib/api.ts, compartido) siempre envía JSON y lee texto: no sirve para multipart ni
+// para descargar un archivo. Estas dos llamadas usan fetch con el token de la pestaña, como el
+// expediente de HU-03; no renuevan el token: un 401 lleva al login (DT-165).
+function bearer(): HeadersInit | undefined {
+  const token = sessionStorage.getItem("access");
+  return token ? { Authorization: `Bearer ${token}` } : undefined;
+}
+
+async function failure(response: Response): Promise<ApiError> {
+  const text = await response.text();
+  let body: unknown = text || null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    // Respuesta que no es JSON: se conserva el texto
+  }
+  return new ApiError(response.status, body);
+}
+
+// HU-36: cada carga crea una versión nueva (n + 1) del tipo; 404 si la oportunidad es ajena.
+export async function uploadTransactionDocument(upload: TransactionDocumentUpload) {
+  const form = new FormData();
+  form.append("opportunity", String(upload.opportunityId));
+  form.append("doc_type", upload.docType);
+  form.append("file", upload.file);
+  form.append("issue_date", upload.issueDate);
+  form.append("expiration_date", upload.expirationDate);
+  form.append("is_critical", String(upload.isCritical));
+  const response = await fetch(`${API_URL}${DOCUMENTS}`, {
+    method: "POST",
+    body: form,
+    headers: bearer(),
+    cache: "no-store",
+  });
+  if (!response.ok) throw await failure(response);
+  return (await response.json()) as TransactionDocument;
+}
+
+// Descarga protegida que ya existe (GET /api/documents/<uuid>/file/), sin URL firmada (HU-38).
+export async function downloadDocument(document: TransactionDocument) {
+  const response = await fetch(`${API_URL}${DOCUMENTS}${document.id}/file/`, {
+    headers: bearer(),
+    cache: "no-store",
+  });
+  if (!response.ok) throw await failure(response);
+  const url = URL.createObjectURL(await response.blob());
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = document.original_filename || `documento-v${document.version}`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
