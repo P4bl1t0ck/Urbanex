@@ -281,6 +281,25 @@ class DocumentApiTests(TestCase):
         self.assertTrue(b''.join(response.streaming_content).startswith(b'%PDF'))
         response.close()
 
+    # V-107 (mismo codigo que HU-36): la version reemplazada se sigue descargando.
+    def test_replaced_version_is_downloadable_by_owner_and_admin_only(self):
+        self.client.force_authenticate(self.owner)
+        old_id = self.client.post(self.url, self.payload(file=pdf(size=1024)),
+                                  format='multipart').data['id']
+        self.client.post(self.url, self.payload(file=pdf(size=2048)), format='multipart')
+        self.assertFalse(Document.objects.get(pk=old_id).is_current_version)
+
+        for user in (self.owner, self.admin):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                response = self.client.get(f'{self.url}{old_id}/file/')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(len(b''.join(response.streaming_content)), 4 + 1024)
+                response.close()
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(f'{self.url}{old_id}/file/').status_code, 404)
+        self.assertEqual(self.client.get(f'{self.url}{old_id}/').status_code, 404)
+
 
 class TransactionDocumentApiTests(TestCase):
     '''
@@ -396,6 +415,31 @@ class TransactionDocumentApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(b''.join(response.streaming_content).startswith(b'%PDF'))
         response.close()
+
+    # V-107: la version 1 reemplazada la descargan el asesor de la oportunidad y el admin
+    # (archivo de la version 1); el captador y un asesor ajeno siguen con 404 (RF-10).
+    def test_replaced_version_is_downloadable_by_deal_agent_and_admin_only(self):
+        old_id = self.upload(file=pdf('escritura.pdf', size=1024)).data['id']
+        new_id = self.upload(file=pdf('escritura.pdf', size=2048)).data['id']
+        self.assertFalse(Document.objects.get(pk=old_id).is_current_version)
+
+        for user in (self.deal_agent, self.admin):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                for doc_id, size in ((old_id, 1024), (new_id, 2048)):
+                    response = self.client.get(f'{self.url}{doc_id}/file/')
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(len(b''.join(response.streaming_content)), 4 + size)
+                    response.close()
+        for user in (self.captador, self.other):
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user)
+                self.assertEqual(self.client.get(f'{self.url}{old_id}/file/').status_code, 404)
+                self.assertEqual(self.client.get(f'{self.url}{old_id}/').status_code, 404)
+        # El listado sin all_versions sigue mostrando solo la vigente.
+        self.client.force_authenticate(self.deal_agent)
+        listed = self.client.get(self.url, {'opportunity': self.opp.id})
+        self.assertEqual([d['id'] for d in listed.data], [new_id])
 
     def test_only_from_reservada_until_pendiente_de_cierre(self):
         Status = self.Opportunity.Status

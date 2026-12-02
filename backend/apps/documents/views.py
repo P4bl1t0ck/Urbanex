@@ -21,6 +21,7 @@ class DocumentViewSet(mixins.ListModelMixin,
                                                              issue_date, expiration_date, is_critical
     GET  /api/documents/<uuid>/                           -> metadatos
     GET  /api/documents/<uuid>/file/                      -> descarga protegida por permisos
+                                                             (tambien de versiones reemplazadas)
 
     HU-36 (DS-53), documentos de la transaccion (Document.opportunity):
     GET  /api/documents/?opportunity=<id>[&all_versions=1] -> los de la oportunidad
@@ -49,7 +50,10 @@ class DocumentViewSet(mixins.ListModelMixin,
             if not opportunity_id.isdigit():
                 return queryset.none()
             queryset = queryset.filter(opportunity_id=opportunity_id)
-        if self.request.query_params.get('all_versions') != '1':
+        # Solo el listado se limita a la version vigente. El detalle y la descarga buscan por id
+        # dentro de lo que el usuario puede ver, asi que una version reemplazada sigue
+        # descargable para su asesor y el admin, y un ajeno sigue con 404 (V-107).
+        if self.action == 'list' and self.request.query_params.get('all_versions') != '1':
             queryset = queryset.filter(is_current_version=True)
         return queryset
 
