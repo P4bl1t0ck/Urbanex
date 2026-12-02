@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevas secciones **HU-35** y **HU-36** (EP-6, PROC-06) en **Pruebas** (DS-53); notas en HU-29 (secuencia completa, repetición V-110 a V-112), HU-31 (DT-158 y DT-163), HU-33 (documentos de la oportunidad, DT-31) y HU-19 (409 con el inmueble Reservado); validación visual Pendiente (V-104 a V-112) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: validación visual de HU-33, HU-31, HU-21 y HU-23 **Aprobado** por Pablo (V-96 a V-103); las cuatro siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #26 (notas añadidas, sin borrar filas) |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-09 pasa a **Listo** (nota aditiva en la sección HU-09; la fila resumen de Sebas no se reescribe) |
@@ -112,8 +113,8 @@ Validación por dimensión: **Aprobado** · **Fallido** · **Pendiente** · **No
 | [HU-31](#hu-31) | Marcar una oportunidad como perdida | EP-5 | 5 | **Pruebas** (lotes 5 y 6, 2026-11-13: `mark_lost()` + diálogo en I-06A; DS-52, DT-154) | Aprobado (ídem) | ~~Pendiente (V-98, V-99)~~ Aprobado (V-98, V-99, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-98, V-99)~~ Aprobado (V-98, V-99, Pablo, 2026-11-25) |
 | [HU-21](#hu-21) | Cancelar una visita | EP-4 | 4 | **Pruebas** (lotes 5 y 6, 2026-11-13: `cancel_visit()`, P-08 y agenda I-08; DS-52) | Aprobado (ídem) | ~~Pendiente (V-100, V-101)~~ Aprobado (V-100, V-101, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-100, V-101)~~ Aprobado (V-100, V-101, Pablo, 2026-11-25) |
 | [HU-23](#hu-23) | Registrar o reprogramar una visita coordinada | EP-4 | 4 | **Pruebas** (lotes 5 y 6, 2026-11-13: visita coordinada y reprogramación en I-08; DS-52) | Aprobado (ídem) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25) |
-| [HU-35](#hu-35) | Registrar el abono de reserva | EP-6 | 6 | **Pruebas** (lote 7, 2026-11-28: `ReservationDeposit`, `register_reservation()` y formulario en I-06A; DS-53) | Aprobado (suite SQLite de Estándares §4, 2026-11-28; PostgreSQL No ejecutado, DT-68) | Pendiente (V-104 a V-106) | Pendiente (V-104 a V-106) |
-| [HU-36](#hu-36) | Cargar la documentación de la transacción | EP-6 | 7 | **Pruebas** (lote 7, 2026-11-28: `Document.opportunity`, `GET/POST /api/documents/?opportunity=` y sección en I-06A; DS-53) | Aprobado (ídem) | Pendiente (V-107, V-108) | Pendiente (V-107, V-108) |
+| [HU-35](#hu-35) | Registrar el abono de reserva | EP-6 | 6 | **Pruebas** (lote 7, 2026-11-28: `ReservationDeposit`, `register_reservation()` y formulario en I-06A; DS-53) | Aprobado (suite SQLite de Estándares §4, 2026-11-28; PostgreSQL No ejecutado, DT-68) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) |
+| [HU-36](#hu-36) | Cargar la documentación de la transacción | EP-6 | 7 | **Pruebas** (lote 7, 2026-11-28: `Document.opportunity`, `GET/POST /api/documents/?opportunity=` y sección en I-06A; DS-53) | Aprobado (ídem) | ~~Pendiente (V-107, V-108)~~ V-107 Fallido (Pablo, 2026-12-01: no descargaba la versión reemplazada; corregido el 2026-12-02, por repetir) · V-108 Pendiente | ~~Pendiente (V-107, V-108)~~ V-107 Fallido (por repetir la descarga de la versión 1) · V-108 Pendiente |
 | [HU-37](#hu-37) | Validar un documento | EP-6 | 7 | En Curso (regla de modelo adelantada) | Aprobado (solo modelo) | Pendiente | No aplicable aún |
 | [HU-44](#hu-44) | Gestionar usuarios internos | EP-1 | 1 | **Pruebas** | Pendiente de cierre técnico (suite 116/116 ejecutada en SQLite; suite PostgreSQL local no ejecutada) | V-33..V-39 Pendiente | V-33..V-42 Pendiente; no marcar como validada |
 | [HU-45](#hu-45) | Desbloquear una cuenta | EP-1 | 1 | Pruebas | Aprobado (120 pruebas backend en SQLite en memoria) | Aprobado (V-43; Sebas confirmó el flujo de desbloqueo y login el 2026-11-04) | Aprobado (V-43; Sebas, 2026-11-04, después del último ajuste) |
@@ -670,6 +671,7 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 - **Después de Reservada (DS-53, opción B):** Reservada → Evaluación documental con el avance de HU-29 y Evaluación documental → Pendiente de cierre solo con el precio final; el bloqueo documental llega con HU-37 (DT-164).
 - **Perdida con reserva (DT-158):** de Reservada en adelante, 400 "requiere la reversión de la reserva por el admin (HU-42)"; prueba `ReservationLossRuleTests` (V-106).
 - **Fuera del lote:** reversión de la reserva (HU-42), reapertura (HU-43) y Lista de Interesados (HU-13/HU-14, DT-167). `ReservationDeposit.is_current` queda listo para HU-42.
+- **(2026-12-02, nota añadida, Ronda 10)** V-104, V-105 y V-106 **Aprobado** por Pablo (2026-12-01, 22:32 a 22:55; detalle en `Project_Progress.md`). HU-35 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 
 ## HU-36
 
@@ -685,6 +687,7 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 
 - **Línea de tiempo (HU-33, cierra DT-31):** el detalle suma los documentos de la oportunidad con `scope` ("Documento de la transacción" en I-06A); prueba `TransactionDocumentsInTimelineTests`.
 - **Fuera del lote:** aprobar o rechazar (HU-37), URL firmada en Supabase Storage (HU-38, DT-69) y alertas de vigencia (HU-39). Subida y descarga sin renovar el token: DT-165.
+- **(2026-12-02, nota añadida, Ronda 10)** V-107 **Fallido** (Pablo, 2026-12-01, 23:08): la versión 1 reemplazada no se descargaba (404 "No Document matches the given query"). Causa: `DocumentViewSet.get_queryset()` (`backend/apps/documents/views.py`) dejaba solo la vigente también en la descarga; ahora ese filtro aplica solo al listado (`51db8d2`; corrige también el expediente de HU-03). Pruebas `test_replaced_version_is_downloadable_by_deal_agent_and_admin_only` y `test_replaced_version_is_downloadable_by_owner_and_admin_only` (asesor y admin 200 con el archivo de la versión 1; ajenos 404). Falta repetir la descarga en V-107 y hacer V-108. Observación de la carga en I-06A: DT-169. HU-36 sigue en **Pruebas**.
 
 ## Plan de reparto (2026-11-08) **[PLAN]**
 

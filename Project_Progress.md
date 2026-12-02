@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · Ronda 9 cerrada: V-96 a V-103 **Aprobado** por Pablo; observaciones e ideas de la ronda (sin IDs); HU-33, HU-31, HU-21 y HU-23 siguen en Pruebas hasta la auditoría §11 y el merge del PR #26 |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-33, HU-31, HU-21 y HU-23 implementadas (DS-52); **Ronda 9** (V-96 a V-103) redactada en Pendiente; DT-158; suite 374 OK en SQLite; nota de cierre. Commits por HU con orden de Pablo: `744f062` (HU-33), `8cc4bd4` (HU-31), `eafc49d` (HU-21), `5b6a451` (HU-23) |
@@ -77,6 +78,13 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-02 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (Ronda 10 parcial y corrección de V-107)
+- **Hecho:** Ronda 10 del 2026-12-01 registrada (7 de 9): V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido** (rechazada por Pablo, parcial). Corrección de V-107 en `51db8d2`: la descarga de una versión reemplazada respondía 404 porque `get_queryset()` dejaba solo la vigente también en el detalle y la descarga; ahora ese filtro aplica solo al listado. Corrige también el expediente de HU-03, que usa el mismo código (decisión de Pablo). Pruebas nuevas: 2 (transacción y expediente; los ajenos siguen con 404). Suite: ver Estándares §4 (2026-12-02). Observaciones registradas: **DT-169** (colores de estado Disponible/Reservado, la parte del catálogo para Sebas, y control para adjuntar en I-06A); notas en DT-167 (la ficha ya oculta los formularios con el inmueble Reservado) y DT-168 (también "RF-07", "HU-37" y "HU-42" en avisos). Commits por orden de Pablo, push solo de esta rama y PR en **borrador** hacia `develop` (orden de Pablo, 2026-12-01).
+- **Rango de DT agotado:** el rango de Pablo (DT-140..169, AGENTS §4, DS-33) quedó agotado con **DT-169**. Antes del siguiente DT hay que acordar con Sebas un rango nuevo (decisión DS) y agregarlo a la tabla de AGENTS §4.
+- **Respaldo local:** `backend/db_respaldo_v110.sqlite3` (respaldo de Pablo tras V-110) no está en `.gitignore` y no entra en ningún commit; Pablo lo saca de la carpeta.
+- **Falta:** V-108 y V-109, y repetir la descarga de la versión 1 en V-107 (Pablo, 2-dic); auditoría §11 antes de marcar el PR como listo; suite contra PostgreSQL (Nivel 1: No ejecutado, DT-68).
+- **Siguiente paso:** completar la Ronda 10; luego la auditoría §11 en un chat nuevo de solo lectura y, si sale "Apto", Pablo marca el PR como listo.
 
 ### 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (lote 7, desde `develop` `0b846fa`)
 - **Entorno:** worktree `C:\Users\Pablo\Desktop\Urbanex-lote7`; `backend/.env` copiado de la carpeta principal (`DB_ENGINE=sqlite`, correo `console`); base SQLite nueva con `migrate` y los datos de prueba; entorno Python ya instalado (mismo `Pipfile.lock`).
@@ -1614,6 +1622,8 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 ### Ronda 10 — Lote 7: HU-35 (abono de reserva), HU-36 (documentos de la transacción), DT-158 y DT-163, más la repetición de V-91 a V-93 (rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`)
 
+> **Estado (2026-12-01, parcial): 7 de 9 hechas por Pablo.** V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido** (rechazada por Pablo, parcial: la versión 1 reemplazada no se descargaba, 404 "No Document matches the given query"); corregido en `51db8d2` (2026-12-02), hay que repetir la descarga de la versión 1. V-108 y V-109 **Pendiente** (Pablo las hace el 2-dic, junto con la repetición de V-107). Entorno de Pablo: worktree `Urbanex-lote7`, SQLite; evidencias en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). Observaciones de la ronda: DT-169 (interfaz), notas en DT-167 y DT-168. HU-35 y HU-36 siguen en **Pruebas**.
+>
 > **Estado (2026-11-28): las 9 pruebas Pendiente.** Redactadas por Claude Code; las llena solo Pablo (quién, fecha, hora, qué vio y ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo). Una por criterio (DS-35). Fechas previstas: lunes 30-nov o martes 1-dic.
 >
 > **Preparación** (worktree `C:\Users\Pablo\Desktop\Urbanex-lote7`; `backend/.env` con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER`, que vale `console`; nunca Supabase ni Resend). La base del worktree ya tiene `migrate` (incluidas `opportunities.0004` y `documents.0003`) y los datos de `setup_demo_data`, `setup_catalog_demo --agent-id 2`, `setup_comparables_demo` y `setup_reservation_demo --agent-id 2` (2026-11-28). Arranque: en `backend/`, `pipenv run python manage.py runserver` (los correos salen en esta consola); en `frontend/`, `npm run dev`.
@@ -1641,7 +1651,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 22:32 | Con monto 0, fecha de mañana y sin método, el formulario marcó los tres errores y no abrió la confirmación. Con 5000, 1-dic, Transferencia y TRX-001: modal explicativo; Ana quedó Reservada (barra en la etapa 4), recuadro del abono sin edición, registrado por asesor.demo 22:32. Historial En negociación → Reservada con el texto del abono, usuario y hora. Inmueble #40 "Reservado" en el panel y en la tarjeta del catálogo público; su ficha pública no muestra los formularios de agendar ni de interés. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-105 · HU-35 — Bloquea nuevas reservas y el contacto directo desde el portal (criterio 2)
 
@@ -1651,7 +1661,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 22:48 | Carla (#3, En negociación) y Bruno (#2, Visita programada) con el aviso "Congelada"; el siguiente paso dice que el inmueble está reservado por otra oportunidad, sin formulario de abono y con el avance deshabilitado. La visita de Bruno del 8-dic 10:00 sigue Programada. Sin sesión, `GET /api/visits/properties/40/free-slots/` responde HTTP 409 con `code` `property_reserved`. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-106 · DT-158 — Perdida bloqueada con la reserva; la congelada sí se marca
 
@@ -1661,7 +1671,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 22:55 | Ana (Reservada) no muestra "Marcar como perdida"; en su lugar dice que requiere la reversión de la reserva por el admin. Carla (congelada) aceptó una nota (asesor.demo, 22:54) y quedó Perdida con el motivo "Eligió otra propiedad"; sus botones de avance siguen deshabilitados y el botón de Perdida sí estaba. El inmueble #40 sigue Reservado. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-107 · HU-36 — Los documentos se versionan, no se eliminan, y la vigente es la más reciente
 
@@ -1671,7 +1681,9 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 23:08 | La lista Tipo no tiene "Contrato de corretaje" y sí "Comprobante de abono". Subí Escrituras (emisión 1-dic, vigencia 31-dic) y luego otra Escrituras: "Vigente: versión 2", y en "Versiones anteriores (1)" la versión 1 "(reemplazada)"; nada se borró. El .doc fue rechazado y no se guardó. La versión 2 se descarga bien, pero al descargar la **versión 1 (reemplazada)** aparece "No Document matches the given query" y no descarga. No probé un archivo de más de 20 MB. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Fallido** (rechazada por Pablo, parcial) |
+
+> **(2026-12-02, nota añadida, Claude Code)** Corregido en `51db8d2`, repetir la descarga de la versión 1. Causa: `DocumentViewSet.get_queryset()` (`backend/apps/documents/views.py`) dejaba solo la versión vigente también en el detalle y en la descarga; ahora ese filtro aplica solo al listado. La privacidad no cambia: la versión anterior la descargan solo el asesor de la oportunidad y el admin; un ajeno sigue con 404 (pruebas `test_replaced_version_is_downloadable_by_deal_agent_and_admin_only` y, para el expediente de HU-03, `test_replaced_version_is_downloadable_by_owner_and_admin_only`). Al repetir, agrega una fila nueva (esta se conserva).
 
 ### V-108 · HU-36 — Privacidad y estado de carga
 
@@ -1701,7 +1713,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 21:51 | Barra con 6 etapas. "Avanzar a Visita programada" pidió confirmación; historial Contacto inicial → Visita programada con asesor.demo, fecha y hora. Sin forma de retroceder; el siguiente paso pide una visita realizada con enlace a la agenda. Nota: después marqué a Elena como Perdida por error y reinicié la base del worktree (`db.sqlite3` renombrada a `db_respaldo_v110.sqlite3`, `migrate` y los comandos de datos de prueba) antes de V-111. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-111 · HU-29 (repetición de V-92, DS-53) — Avance bloqueado si falta la visita; a Reservada solo con el abono
 
@@ -1711,7 +1723,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 22:20 | Avance a En negociación bloqueado con aviso de visita realizada y enlace a la agenda. Registré la visita del 30-nov 09:00 como Realizada; Elena avanzó a En negociación y el siguiente paso pasó a ser el formulario del abono. Historial con asesor.demo, fecha y hora. No registré el abono. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-112 · HU-29 (repetición de V-93, DS-53) — Reservada → Evaluación documental → Pendiente de cierre con precio final
 
@@ -1721,7 +1733,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 23:25 | Abono de 3000, efectivo, sin referencia (se muestra "—"); Diego quedó Reservada. Avanzó a Evaluación documental sin pedir documentos. Con 0 y "abc" el botón siguió deshabilitado; con 142500 el modal mostró el precio y quedó Pendiente de cierre con "Precio final acordado: $142.500,00", sin botón de avance y con el aviso de que el cierre lo confirma el administrador. La sección de documentos dice que la aprobación del administrador llega con HU-37. El precio público del #41 sigue en $180.000, con la etiqueta Reservado y sin formularios en la ficha. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 
 ## Estado actual (2026-11-02)
