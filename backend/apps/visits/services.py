@@ -698,7 +698,8 @@ def reschedule_visit(*, visit_id, user, start, now=None):
       libre. Sin cambio de estado de la oportunidad.
     - Entrada SISTEMA en el historial; correo al cliente si dio correo y al otro asesor
       implicado; si el cliente no dio correo, el historial dice que se le avisa por WhatsApp.
-    VisitNotCancellable si ya no esta Programada (409); SlotUnavailable si la hora no es libre.
+    VisitNotCancellable si ya no esta Programada (409); SlotUnavailable si la hora no es libre;
+    PropertyReserved (409 property_reserved) si el inmueble esta Reservado.
     '''
     if timezone.is_naive(start):
         start = start.replace(tzinfo=ECUADOR_TZ)
@@ -716,6 +717,13 @@ def reschedule_visit(*, visit_id, user, start, now=None):
                 'La visita ya empezó: registra su resultado en lugar de reprogramarla.'
             )})
         User.objects.select_for_update().filter(pk=visit.agent_id).first()
+        # Auditoria §11 del PR #29 (adenda de DS-53): reprogramar equivale a pedir una franja
+        # nueva y RF-06 no admite nuevas visitas con el inmueble Reservado (409, como la solicitud
+        # del portal y la visita coordinada). La visita de una congelada se mantiene y se cancela.
+        property_status = (Property.objects.select_for_update().filter(pk=visit.property_id)
+                           .values_list('status', flat=True).first())
+        if property_status == RESERVED_PROPERTY_STATUS:
+            raise PropertyReserved()
         day = start.astimezone(ECUADOR_TZ).date()
         slot = next((s for s in agent_free_slots(visit.agent, day, day, now=now)
                      if s.start == start), None)

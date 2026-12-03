@@ -175,5 +175,7 @@ export async function downloadDocument(document: TransactionDocument) {
   link.href = url;
   link.download = document.original_filename || `documento-v${document.version}`;
   link.click();
-  URL.revokeObjectURL(url);
+  // Se libera después del click: revocarla en el mismo instante puede cortar la descarga
+  // en algunos navegadores (auditoría §11 del PR #29).
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }

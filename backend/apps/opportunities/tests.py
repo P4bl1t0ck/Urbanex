@@ -1420,6 +1420,40 @@ class ReservationApiTests(ReservationTestMixin, TestCase):
         # La misma oportunidad tampoco registra un segundo abono.
         self.assertEqual(self.reserve().status_code, status.HTTP_409_CONFLICT)
 
+    # Auditoria §11 del PR #29 (adenda de DS-53): retirar -> reactivar -> publicar el inmueble
+    # (endpoints de HU-09 y HU-53, DT-166) no abre la puerta a una segunda reserva.
+    def test_no_second_reservation_after_withdraw_reactivate_and_publish(self):
+        other = self.other_opportunity(opp_status=Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+
+        self.client.force_authenticate(self.property.agent)
+        base = f'/api/auth/properties/{self.property.pk}'
+        self.assertEqual(self.client.post(f'{base}/withdraw/', {'unavailability_reason': 'Dueño'},
+                                          format='json').status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.post(f'{base}/reactivate/', {}, format='json').status_code,
+                         status.HTTP_200_OK)
+        # Los requisitos de publicacion (foto, corretaje y avaluo, HU-53) no son lo que se prueba.
+        with mock.patch('apps.users.views.get_missing_publication_requirements', return_value=[]):
+            self.assertEqual(self.client.post(f'{base}/publish/').status_code, status.HTTP_200_OK)
+        self.property.refresh_from_db()
+        self.assertEqual(self.property.status, 'disponible')
+
+        self.client.force_authenticate(self.agent)
+        for holding_status in RESERVATION_HOLDING_STATUSES:
+            with self.subTest(holding_status=holding_status):
+                Opportunity.objects.filter(pk=self.opp.pk).update(status=holding_status)
+                response = self.reserve(other)
+                self.assertEqual(response.status_code, status.HTTP_409_CONFLICT, response.data)
+                self.assertEqual(response.data['code'], 'property_reserved')
+        # Solo con el abono vigente (sin estado con reserva) tambien se bloquea.
+        Opportunity.objects.filter(pk=self.opp.pk).update(status=Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(self.reserve(other).status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(ReservationDeposit.objects.count(), 1)
+        other.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertEqual((other.status, self.property.status),
+                         (Opportunity.Status.EN_NEGOCIACION, 'disponible'))
+
     def test_property_that_is_not_available_cannot_be_reserved(self):
         Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
         response = self.reserve()

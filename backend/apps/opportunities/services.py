@@ -646,7 +646,8 @@ def register_reservation(*, opportunity_id, user, amount, paid_on, method, refer
       quedan congeladas (is_frozen, calculado) y sus visitas Programadas se mantienen.
 
     Errores: PermissionDenied (no es el asesor asignado ni el admin); PropertyReserved (409) si
-    el inmueble ya esta Reservado (otra reserva, u oportunidad congelada); ValidationError (400)
+    el inmueble ya esta Reservado (otra reserva, u oportunidad congelada) o si otra oportunidad
+    del inmueble conserva la reserva (abono vigente o estado con reserva); ValidationError (400)
     si faltan datos, la oportunidad no esta En negociacion o el inmueble no esta Disponible.
     '''
     errors = {}
@@ -685,6 +686,14 @@ def register_reservation(*, opportunity_id, user, amount, paid_on, method, refer
             )})
         if ReservationDeposit.objects.current().filter(opportunity=opportunity).exists():
             raise PropertyReserved('La oportunidad ya tiene un abono de reserva vigente.')
+        # Auditoria §11 del PR #29 (adenda de DS-53): aunque el inmueble se retire, se reactive
+        # y se vuelva a publicar (DT-166), no puede haber dos reservas. Con el inmueble ya
+        # bloqueado, ninguna otra oportunidad suya puede tener un abono vigente ni estar en un
+        # estado con reserva.
+        others = Opportunity.objects.filter(property_id=property_obj.pk).exclude(pk=opportunity.pk)
+        if (others.filter(status__in=RESERVATION_HOLDING_STATUSES).exists()
+                or ReservationDeposit.objects.current().filter(opportunity__in=others).exists()):
+            raise PropertyReserved()
 
         deposit = ReservationDeposit(
             opportunity=opportunity, amount=amount, paid_on=paid_on, method=method,

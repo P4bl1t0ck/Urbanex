@@ -574,11 +574,16 @@ class VisitRescheduleSlotsView(APIView):
     '''
     HU-23 (I-08, DS-52): franjas libres del asesor de la visita para reprogramarla.
     GET /api/visits/<id>/reschedule-slots/?from=&to=   (visita ajena: 404)
+    Inmueble Reservado: 409 property_reserved, para que el dialogo avise al abrirse (adenda de
+    DS-53, auditoria §11 del PR #29).
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
 
     def get(self, request, visit_id):
         visit = internal_visit_or_404(request, visit_id)
+        reserved = reserved_property_response(visit.property_id)
+        if reserved is not None:
+            return reserved
         date_from, date_to = parse_range(request.query_params)
         return Response({'visit': visit.pk, 'timezone': str(ECUADOR_TZ),
                          'slots': slots_payload(agent_free_slots(visit, date_from, date_to))})
@@ -589,7 +594,8 @@ class VisitRescheduleView(APIView):
     HU-23 (I-08, DS-52): reprogramar una visita Programada antes de su inicio.
     POST /api/visits/<id>/reschedule/  {"start"}
     -> 200 con la visita de la agenda; 400 franja no libre o visita ya empezada; 404 ajena;
-       409 si ya no esta Programada.
+       409 si ya no esta Programada; 409 {"code": "property_reserved"} si el inmueble esta
+       Reservado (adenda de DS-53).
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
 
@@ -611,6 +617,8 @@ class VisitRescheduleView(APIView):
         except VisitNotCancellable:
             return Response({'detail': 'Esta visita ya no está programada.'},
                             status=status.HTTP_409_CONFLICT)
+        except PropertyReserved as error:
+            return property_reserved_response(error)
         return Response(AgendaVisitSerializer(internal_visit_or_404(request, visit_id)).data)
 
 
