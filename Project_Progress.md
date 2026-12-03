@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
@@ -79,6 +80,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-02 (noche, después de la auditoría) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (correcciones de la auditoría §11 del PR #29)
+- **Hecho:** auditoría §11 (chat de solo lectura) sobre `4ea794e`: **Apto con correcciones**, ninguna bloqueante. Decisiones de Pablo como adenda de **DS-53** (Deuda §4). Aplicadas: (1) DT-31 Resuelto; (2) `register_reservation()` impide una segunda reserva aunque el inmueble se retire, se reactive y se publique (409 `property_reserved`); (3) reprogramar y pedir franjas para reprogramar con el inmueble Reservado responden 409 `property_reserved`, y la visita se puede cancelar; (4) descarga del frontend con `revokeObjectURL` diferido; (6) `db_respaldo_v110.sqlite3` sigue en `backend/` (Pablo lo deja ahí, ya tiene su respaldo) y nunca se commitea. Pendiente (5): concurrencia en la suite de PostgreSQL de Nivel 2 (DT-68). Pruebas nuevas: 3 (1 en `apps.opportunities.tests`, 2 en `apps.visits.tests`); con el código anterior fallan (5 fallos), salvo la de cancelar desde el enlace, que protege lo que ya funcionaba. Suite: Estándares §4 (2026-12-02). Commits `a3e15dd` (código) y el de documentación; push de esta rama; comentario de la auditoría publicado en el PR #29 (orden explícita de Pablo, solo ese comentario).
+- **Pendiente de acordar con Sebas:** el nuevo rango DT de Pablo; ignorar los respaldos `*.sqlite3` en `.gitignore` (compartido).
+- **Falta:** Pablo marca el PR #29 como listo y hace el merge en GitHub con "Create a merge commit". Después: HU-35 y HU-36 a **Listo** en los documentos y en Jira. Suite contra PostgreSQL: No ejecutado (Nivel 1, DT-68).
+- **Siguiente paso:** merge del PR #29 (Pablo).
 
 ### 2026-12-02 (noche) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (Ronda 10 completa, PR #29 en borrador)
 - **Hecho:** Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 en una fila nueva tras `51db8d2`; V-108 con una observación en (c)). DT-158 y DT-163 validados. Observación de V-108 (c) registrada **sin ID** en Deuda §3 (causa probable en `SiteNav.tsx`, Potencial; no bloquea el merge, decisión de Pablo). Suite sin cambios de código: 461 OK en SQLite, frontend 46/46 (Estándares §4). Commit solo de documentos, push de esta rama y cuerpo del PR #29 actualizado (sigue en borrador, sin revisores).
