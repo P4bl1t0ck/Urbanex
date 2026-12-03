@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · Ronda 9 cerrada: V-96 a V-103 **Aprobado** por Pablo; observaciones e ideas de la ronda (sin IDs); HU-33, HU-31, HU-21 y HU-23 siguen en Pruebas hasta la auditoría §11 y el merge del PR #26 |
@@ -78,6 +79,11 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-02 (noche) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (Ronda 10 completa, PR #29 en borrador)
+- **Hecho:** Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 en una fila nueva tras `51db8d2`; V-108 con una observación en (c)). DT-158 y DT-163 validados. Observación de V-108 (c) registrada **sin ID** en Deuda §3 (causa probable en `SiteNav.tsx`, Potencial; no bloquea el merge, decisión de Pablo). Suite sin cambios de código: 461 OK en SQLite, frontend 46/46 (Estándares §4). Commit solo de documentos, push de esta rama y cuerpo del PR #29 actualizado (sigue en borrador, sin revisores).
+- **Falta:** auditoría §11 en un chat nuevo de solo lectura; luego Pablo marca el PR como listo y se hace el merge por PR. Acordar con Sebas el nuevo rango DT (para dar ID a la observación de V-108 (c)). Suite contra PostgreSQL: No ejecutado (Nivel 1, DT-68).
+- **Siguiente paso:** auditoría §11 del PR #29.
 
 ### 2026-12-02 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (Ronda 10 parcial y corrección de V-107)
 - **Hecho:** Ronda 10 del 2026-12-01 registrada (7 de 9): V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido** (rechazada por Pablo, parcial). Corrección de V-107 en `51db8d2`: la descarga de una versión reemplazada respondía 404 porque `get_queryset()` dejaba solo la vigente también en el detalle y la descarga; ahora ese filtro aplica solo al listado. Corrige también el expediente de HU-03, que usa el mismo código (decisión de Pablo). Pruebas nuevas: 2 (transacción y expediente; los ajenos siguen con 404). Suite: ver Estándares §4 (2026-12-02). Observaciones registradas: **DT-169** (colores de estado Disponible/Reservado, la parte del catálogo para Sebas, y control para adjuntar en I-06A); notas en DT-167 (la ficha ya oculta los formularios con el inmueble Reservado) y DT-168 (también "RF-07", "HU-37" y "HU-42" en avisos). Commits por orden de Pablo, push solo de esta rama y PR en **borrador** hacia `develop` (orden de Pablo, 2026-12-01).
@@ -1622,6 +1628,8 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 ### Ronda 10 — Lote 7: HU-35 (abono de reserva), HU-36 (documentos de la transacción), DT-158 y DT-163, más la repetición de V-91 a V-93 (rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`)
 
+> **Estado (2026-12-02, cierre): Ronda 10 completa, las 9 Aprobado por Pablo** (V-108 con una observación en (c), sin ID). V-107 Aprobado al repetir la descarga de la versión 1 tras `51db8d2` (~18:35; fila nueva, la fila Fallido del 1-dic se conserva); V-108 (18:59) y V-109 (19:02) Aprobado. DT-158 (V-106) y DT-163 (V-109) validados. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29. **Nota de contexto (según Pablo, 2026-12-02):** en la reunión del 2-dic con el profe Eddy, Pablo registró en vivo un abono para Elena (#5); Elena no se usa en la ronda.
+>
 > **Estado (2026-12-01, parcial): 7 de 9 hechas por Pablo.** V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido** (rechazada por Pablo, parcial: la versión 1 reemplazada no se descargaba, 404 "No Document matches the given query"); corregido en `51db8d2` (2026-12-02), hay que repetir la descarga de la versión 1. V-108 y V-109 **Pendiente** (Pablo las hace el 2-dic, junto con la repetición de V-107). Entorno de Pablo: worktree `Urbanex-lote7`, SQLite; evidencias en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). Observaciones de la ronda: DT-169 (interfaz), notas en DT-167 y DT-168. HU-35 y HU-36 siguen en **Pruebas**.
 >
 > **Estado (2026-11-28): las 9 pruebas Pendiente.** Redactadas por Claude Code; las llena solo Pablo (quién, fecha, hora, qué vio y ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo). Una por criterio (DS-35). Fechas previstas: lunes 30-nov o martes 1-dic.
@@ -1682,6 +1690,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 23:08 | La lista Tipo no tiene "Contrato de corretaje" y sí "Comprobante de abono". Subí Escrituras (emisión 1-dic, vigencia 31-dic) y luego otra Escrituras: "Vigente: versión 2", y en "Versiones anteriores (1)" la versión 1 "(reemplazada)"; nada se borró. El .doc fue rechazado y no se guardó. La versión 2 se descarga bien, pero al descargar la **versión 1 (reemplazada)** aparece "No Document matches the given query" y no descarga. No probé un archivo de más de 20 MB. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Fallido** (rechazada por Pablo, parcial) |
+| Pablo (worktree `Urbanex-lote7`, SQLite; repetición de la descarga tras `51db8d2`) | 2026-12-02, ~18:35 | Recargué I-06A de Ana (#1) con Ctrl+F5; en Escrituras → Versiones anteriores descargué la versión 1 (reemplazada) y se descargó el archivo, sin el error "No Document matches". Con esto V-107 queda Aprobada (la corrección es `51db8d2`). Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 > **(2026-12-02, nota añadida, Claude Code)** Corregido en `51db8d2`, repetir la descarga de la versión 1. Causa: `DocumentViewSet.get_queryset()` (`backend/apps/documents/views.py`) dejaba solo la versión vigente también en el detalle y en la descarga; ahora ese filtro aplica solo al listado. La privacidad no cambia: la versión anterior la descargan solo el asesor de la oportunidad y el admin; un ajeno sigue con 404 (pruebas `test_replaced_version_is_downloadable_by_deal_agent_and_admin_only` y, para el expediente de HU-03, `test_replaced_version_is_downloadable_by_owner_and_admin_only`). Al repetir, agrega una fila nueva (esta se conserva).
 
@@ -1693,7 +1702,9 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-02, 18:59 | (a) Diego (#4) ya no servía porque pasó a Pendiente de cierre en V-112; usé Bruno (#2, Visita programada, congelado) como asesor A: no aparece la sección de documentos de la transacción. (b) Como admin abrí Ana (#1) y descargué el comprobante de abono: se descargó. (c) Como asesor B abrí `/dashboard/opportunities/1`: no vi ningún dato de Ana ni de sus documentos, pero **no** apareció "Oportunidad no encontrada": la página cargó, pasó por `/login` y terminó en `/dashboard` ("Mis propiedades", sin propiedades). El backend sí respondió bien. Consola del backend: `Not Found: /api/opportunities/1/` · `"GET /api/opportunities/1/ HTTP/1.1" 404 52` · `"OPTIONS /api/auth/properties/mine/ HTTP/1.1" 200 0` · `"GET /api/auth/properties/mine/ HTTP/1.1" 200 2` (18:59:26). Consola del frontend: `GET /dashboard/opportunities/1 200` · `GET /login 200` · `GET /dashboard 200`. **Observación (c):** registrada sin ID (ver la nota de abajo). Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** (con observación en (c)) |
+
+> **(2026-12-02, nota añadida, Claude Code) Observación de V-108 (c), sin ID** (el rango DT de Pablo está agotado en DT-169; se asigna cuando se acuerde el nuevo rango con Sebas). La privacidad se cumple (el backend respondió 404 y la pantalla no mostró datos), pero en lugar de "Oportunidad no encontrada" la navegación terminó en `/dashboard`. Causa probable (**Potencial**, sin reproducir): no es I-06A ni `authFetch`/DT-165 (fue un 404, no un 401, y no hubo renovación de token); sería la redirección de `frontend/components/SiteNav.tsx:54-58` (compartido), que lee la sesión antes de tenerla en la primera carga. Detalle, prueba para confirmarla y riesgo en Deuda §3. No bloquea el merge (decisión de Pablo, 2026-12-02); se corrige en otra rama coordinada con Sebas.
 
 ### V-109 · DT-163 — Aviso al asesor de la visita al marcar Perdida
 
@@ -1703,7 +1714,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-02, 19:02 | Como asesor B marqué a Fabián (#6) como Perdida con el motivo "Desistió". En la consola salió **un** correo "Urbanex: se canceló una visita de tu agenda" para `asesor.demo@urbanex.test` (propiedad, hora de Ecuador, cliente Fabián, asesor de la oportunidad asesor B, marcada por asesor B) y **ninguno** para el asesor B. Como asesor A, en la agenda (filtro Todas/Canceladas) la visita del miércoles 9-dic aparece Cancelada. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 ### V-110 · HU-29 (repetición de V-91, DS-53) — Barra de 6 etapas y avance de un paso
 

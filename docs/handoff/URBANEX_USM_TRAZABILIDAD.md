@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · PROC-06 pasos 1 (HU-35) y 2 (HU-36): Ronda 10 completa, **Aprobado** por Pablo (V-104 a V-108); siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · PROC-06 paso 2 (HU-36): la descarga de versiones reemplazadas corregida (V-107). HU-35 y HU-36 siguen en Pruebas (Ronda 10: 7 de 9) |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: PROC-06 pasos 1 (HU-35) y 2 (HU-36) con su código; en Pruebas (DS-53); paso 2 en I-06A (I-13 queda para HU-38) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: notas aditivas en PROC-04 (pasos 5 y 6) y PROC-05 (pasos 2 y 5) con la validación visual aprobada (V-96 a V-103); corrección C-4 de la auditoría §11 del PR #26 |
