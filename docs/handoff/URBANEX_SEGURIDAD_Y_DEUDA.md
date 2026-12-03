@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nota aditiva tras §1.3 (documentos de la transacción con control por oportunidad, 409 `property_reserved` en el portal y DT-165) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §1.3 con la ruta pública nueva de cancelación por enlace (HU-21) y nota en **SEC-18** (DS-52). Las rutas internas nuevas exigen sesión |
 | Última actualización lote 4 · Ronda 8 | 2026-11-12 · Pablo (con Claude Code) · **SEC-20**: decisión de Pablo (V-86), el celular del asesor puede ser público si es el de trabajo |
 | Última actualización de corrección HU-09 | 2026-11-11 · minimización de datos del motivo de retiro en respuestas públicas; pruebas de regresión incorporadas |
@@ -161,6 +162,12 @@ Rutas que exigen sesión (comprobado): el resto de `api/auth/` (usuarios, mis pr
   - *Plan:* el mismo de SEC-17 (caché compartida y `NUM_PROXIES` al desplegar; verificación del celular si aparece abuso).
 
 ---
+
+### Actualización aditiva lote 7 — 2026-11-28 (DS-53)
+
+- **Documentos de la transacción (HU-36):** `api/documents/` (con sesión) suma los documentos de una oportunidad. Control por objeto: el asesor asignado a la oportunidad y el admin; cualquier otro (incluido el captador del inmueble) recibe 404 en la lista, el detalle, la descarga y la carga. Archivo en `private_media/documents/opportunity_<id>/` con nombre aleatorio y tipo comprobado por los primeros bytes (como HU-03). Sigue sin URL firmada (HU-38, DT-69, INF-02). Pruebas: `TransactionDocumentApiTests`.
+- **Superficie pública:** sin rutas nuevas. `GET /api/visits/properties/<id>/free-slots/` y `POST /api/visits/properties/<id>/request/` responden 409 `property_reserved` (antes 404) cuando el inmueble está Reservado; solo revela que el inmueble está Reservado, algo que el catálogo ya muestra con su insignia.
+- **Sesión (DT-165):** la subida y la descarga de documentos de I-06A usan el token de la pestaña sin renovarlo; un token vencido lleva al login. No cambia el riesgo de D-05.
 
 ## 2. Sesión: JWT en `sessionStorage` frente a cookies HttpOnly
 

@@ -89,7 +89,9 @@ class Opportunity(models.Model):
     origin_channel = models.CharField(max_length=20, choices=OriginChannel.choices, editable=False)
     status = models.CharField(max_length=25, choices=Status.choices, default=Status.CONTACTO_INICIAL)
 
-    # Reserva, cierre y perdida (HU-29, HU-31, HU-35, RF-07): aun sin uso en este corte.
+    # Reserva, cierre y perdida (HU-29, HU-31, HU-35, RF-07).
+    # reservation_amount es una copia del monto del abono vigente (ReservationDeposit), que
+    # escribe solo register_reservation() en la misma transaccion (DS-53). La fuente es el abono.
     reservation_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     agreed_final_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     admin_confirmed_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
@@ -284,3 +286,101 @@ class OpportunityInteraction(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError('El historial de interacciones no se puede eliminar.')
+
+
+class ReservationDepositQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        forbidden = set(kwargs) - RESERVATION_DEPOSIT_MUTABLE_FIELDS
+        if forbidden:
+            raise ValidationError('El abono de reserva no se puede modificar.')
+        return super().update(**kwargs)
+
+    def delete(self):
+        raise ValidationError('El abono de reserva no se puede eliminar.')
+
+    def current(self):
+        return self.filter(is_current=True)
+
+
+# Unico campo que podra cambiar despues de crear el abono: is_current, para que la reversion
+# (HU-42) lo retire sin borrarlo. La reapertura (HU-43) conserva el original sin duplicarlo.
+RESERVATION_DEPOSIT_MUTABLE_FIELDS = {'is_current'}
+
+
+class ReservationDeposit(models.Model):
+    '''
+    Abono de reserva (RF-06, HU-35; DS-53). Inmutable: sin edicion ni borrado. Lo crea solo
+    register_reservation(), que en la misma transaccion pasa la oportunidad a RESERVADA y el
+    inmueble a Reservado. Una oportunidad tiene como maximo un abono vigente (is_current).
+    La plataforma no procesa pagos: solo registra el abono hecho por los medios de la empresa.
+    '''
+
+    class Method(models.TextChoices):
+        TRANSFERENCIA = 'TRANSFERENCIA', 'Transferencia'
+        DEPOSITO = 'DEPOSITO', 'Depósito'
+        EFECTIVO = 'EFECTIVO', 'Efectivo'
+        CHEQUE = 'CHEQUE', 'Cheque'
+
+    opportunity = models.ForeignKey(
+        Opportunity,
+        on_delete=models.PROTECT,  # Una oportunidad con abono no se puede borrar
+        related_name='reservation_deposits',
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    paid_on = models.DateField()
+    method = models.CharField(max_length=15, choices=Method.choices)
+    reference = models.CharField(max_length=100, blank=True, default='')
+    is_current = models.BooleanField(default=True)
+    registered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='registered_reservation_deposits',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ReservationDepositQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'abono de reserva'
+        verbose_name_plural = 'abonos de reserva'
+        ordering = ['created_at', 'id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['opportunity'],
+                condition=Q(is_current=True),
+                name='reservation_single_current_per_opportunity',
+            ),
+            models.CheckConstraint(
+                condition=Q(amount__gt=0),
+                name='reservation_amount_positive',
+            ),
+        ]
+
+    def __str__(self):
+        return f'Abono #{self.pk} de la oportunidad #{self.opportunity_id}'
+
+    def clean(self):
+        from .services import local_today  # services importa este modulo: evitar el ciclo
+
+        errors = {}
+        if self.amount is None or self.amount <= 0:
+            errors['amount'] = 'El monto del abono debe ser mayor que 0.'
+        if self.paid_on and self.paid_on > local_today():
+            errors['paid_on'] = 'La fecha del abono no puede ser futura.'
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            stored = ReservationDeposit.objects.filter(pk=self.pk).values().first()
+            if stored is not None:
+                changed = {
+                    field.attname for field in self._meta.concrete_fields
+                    if getattr(self, field.attname) != stored[field.attname]
+                }
+                if changed - RESERVATION_DEPOSIT_MUTABLE_FIELDS:
+                    raise ValidationError('El abono de reserva no se puede modificar.')
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError('El abono de reserva no se puede eliminar.')

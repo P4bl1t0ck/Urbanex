@@ -1,3 +1,5 @@
+from zoneinfo import ZoneInfo
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
@@ -11,6 +13,7 @@ from .models import (
     Opportunity,
     OpportunityInteraction,
     OpportunityStatusHistory,
+    ReservationDeposit,
 )
 from .validators import normalize_phone
 
@@ -30,6 +33,15 @@ Reglas del corte (DS-28):
 '''
 
 User = get_user_model()
+
+# DT-01: TIME_ZONE sigue en UTC; las fechas de negocio (fecha del abono, HU-35) se comparan con
+# el dia de Ecuador.
+ECUADOR_TZ = ZoneInfo('America/Guayaquil')
+
+
+def local_today():
+    return timezone.now().astimezone(ECUADOR_TZ).date()
+
 
 INTERNAL_ROLES = ('admin', 'asesor')
 OPENABLE_PROPERTY_STATUSES = ('disponible',)
@@ -294,13 +306,55 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
 # Lote 4 (DS-50): HU-29 avanzar el estado y HU-30 interacciones (I-06A)
 # ---------------------------------------------------------------------------------------------
 
-# Corte temporal hasta la entrega del 14-nov (DS-50): sin Reservada ni Evaluacion documental,
-# pendientes de HU-35 y RF-10 (C-04). Un solo paso a la vez; sin retroceso manual.
+# Secuencia de RF-06 (lote 7, DS-53; cierra el corte C-09 de DS-50). Un solo paso a la vez y
+# sin retroceso manual. A RESERVADA solo se llega registrando el abono (register_reservation,
+# HU-35), nunca con advance_status(). De EVALUACION_DOCUMENTAL a PENDIENTE_CIERRE solo se pide
+# el precio final: el bloqueo por documentos criticos llega con HU-37 (DT-164).
 NEXT_STATUS = {
     Opportunity.Status.CONTACTO_INICIAL: Opportunity.Status.VISITA_PROGRAMADA,
     Opportunity.Status.VISITA_PROGRAMADA: Opportunity.Status.EN_NEGOCIACION,
-    Opportunity.Status.EN_NEGOCIACION: Opportunity.Status.PENDIENTE_CIERRE,
+    Opportunity.Status.EN_NEGOCIACION: Opportunity.Status.RESERVADA,
+    Opportunity.Status.RESERVADA: Opportunity.Status.EVALUACION_DOCUMENTAL,
+    Opportunity.Status.EVALUACION_DOCUMENTAL: Opportunity.Status.PENDIENTE_CIERRE,
 }
+# Estados previos a la reserva: con el inmueble Reservado por otra oportunidad quedan
+# congelados (RF-06, DS-53). Calculado, sin campo en la BD.
+PRE_RESERVATION_STATUSES = (
+    Opportunity.Status.CONTACTO_INICIAL,
+    Opportunity.Status.VISITA_PROGRAMADA,
+    Opportunity.Status.EN_NEGOCIACION,
+)
+# Estados que tienen la reserva del inmueble (de Reservada en adelante, antes del Cierre).
+RESERVATION_HOLDING_STATUSES = (
+    Opportunity.Status.RESERVADA,
+    Opportunity.Status.EVALUACION_DOCUMENTAL,
+    Opportunity.Status.PENDIENTE_CIERRE,
+    Opportunity.Status.PENDIENTE_COMISION,
+)
+# Valor guardado hoy para el estado Reservado del inmueble (errata DT-16).
+RESERVED_PROPERTY_STATUS = 'reservador'
+PROPERTY_RESERVED_CODE = 'property_reserved'
+PROPERTY_RESERVED_MESSAGE = 'El inmueble está reservado: no admite otra reserva ni nuevas visitas.'
+FROZEN_MESSAGE = ('El inmueble está reservado por otra oportunidad: esta queda congelada y no '
+                  'puede avanzar ni recibir un abono.')
+
+
+class PropertyReserved(Exception):
+    '''
+    El inmueble esta Reservado (HU-35, DS-53): no admite otra reserva ni nuevas visitas, y las
+    demas oportunidades activas quedan congeladas. Las vistas responden 409 property_reserved.
+    '''
+    code = PROPERTY_RESERVED_CODE
+
+    def __init__(self, message=PROPERTY_RESERVED_MESSAGE):
+        super().__init__(message)
+
+
+def is_frozen(opportunity, property_status=None):
+    '''Congelada: activa, previa a la reserva y con el inmueble Reservado (RF-06, DS-53).'''
+    status = property_status if property_status is not None else opportunity.property.status
+    return (opportunity.status in PRE_RESERVATION_STATUSES
+            and status == RESERVED_PROPERTY_STATUS)
 MANUAL_ADVANCE_REASON = 'Avance manual (HU-29).'
 MANUAL_INTERACTION_TYPES = (
     OpportunityInteraction.Type.NOTA,
@@ -321,6 +375,10 @@ def advance_blocker(opportunity):
     from apps.visits.models import Visit  # apps.visits importa este modulo: evitar el ciclo
 
     expected = next_status(opportunity)
+    if is_frozen(opportunity):
+        return FROZEN_MESSAGE
+    if expected == Opportunity.Status.RESERVADA:
+        return ''  # El paso a Reservada es el registro del abono (HU-35), no este boton
     visits = Visit.objects.filter(opportunity=opportunity)
     if (expected == Opportunity.Status.VISITA_PROGRAMADA
             and not visits.filter(status__in=(Visit.Status.PROGRAMADA,
@@ -352,11 +410,20 @@ def advance_status(*, opportunity_id, user, target_status, agreed_final_price=No
       publico de la propiedad.
     El precio solo se acepta en el paso a PENDIENTE_CIERRE. PermissionDenied si no es el
     asesor asignado ni el admin (la vista ya filtra la cartera y responde 404 antes).
+    Lote 7 (DS-53): a RESERVADA solo con register_reservation(); RESERVADA ->
+    EVALUACION_DOCUMENTAL -> PENDIENTE_CIERRE sin comprobacion documental (DT-164, HU-37).
+    Una oportunidad congelada (inmueble Reservado por otra) no avanza: PropertyReserved (409).
     '''
     with transaction.atomic():
         opportunity = Opportunity.objects.select_for_update().get(pk=opportunity_id)
         if not can_manage_opportunity(user, opportunity):
             raise PermissionDenied('Solo el asesor asignado o el administrador cambian el estado.')
+        # Mismo orden de bloqueo que register_reservation(): oportunidad y luego inmueble.
+        property_status = (Property.objects.select_for_update()
+                           .filter(pk=opportunity.property_id)
+                           .values_list('status', flat=True).first())
+        if is_frozen(opportunity, property_status):
+            raise PropertyReserved(FROZEN_MESSAGE)
 
         expected = next_status(opportunity)
         if expected is None:
@@ -367,6 +434,11 @@ def advance_status(*, opportunity_id, user, target_status, agreed_final_price=No
             raise ValidationError({'status': (
                 f'Desde "{opportunity.get_status_display()}" solo se puede pasar a '
                 f'"{Opportunity.Status(expected).label}".'
+            )})
+
+        if expected == Opportunity.Status.RESERVADA:
+            raise ValidationError({'status': (
+                'Para pasar a "Reservada" registra el abono de reserva.'
             )})
 
         blocker = advance_blocker(opportunity)
@@ -448,6 +520,14 @@ MAX_LOSS_NOTES_LENGTH = 1000
 LOST_VISIT_NOTE = 'Cancelada automáticamente: la oportunidad se marcó como perdida (HU-31).'
 
 
+def lost_blocker(opportunity):
+    '''DT-158 (DS-53): de Reservada en adelante, Perdida pasa por la reversion del admin.'''
+    if opportunity.status in RESERVATION_HOLDING_STATUSES:
+        return (f'La oportunidad está en "{opportunity.get_status_display()}": '
+                'requiere la reversión de la reserva por el admin (HU-42).')
+    return ''
+
+
 def loss_reason_text(label, notes):
     return f'{label}. Observación: {notes}' if notes else label
 
@@ -455,15 +535,18 @@ def loss_reason_text(label, notes):
 def mark_lost(*, opportunity_id, user, loss_reason, notes='', now=None):
     '''
     HU-31 (RF-06, DS-52). Pasa la oportunidad a PERDIDA y la devuelve.
-    - Desde cualquier estado activo (todos salvo CIERRE y PERDIDA, DS-28). En este corte no hay
-      reservas (C-09); cuando llegue HU-35, Perdida desde Reservada en adelante debe pasar por la
-      reversion de la reserva (DT-158).
+    - Desde cualquier estado activo (todos salvo CIERRE y PERDIDA, DS-28), salvo los que tienen
+      la reserva del inmueble (de Reservada en adelante): esos requieren la reversion de la
+      reserva por el admin (HU-42), 400 (lote 7, DS-53; cierra DT-158). Una oportunidad
+      congelada si se puede marcar como Perdida.
     - El asesor asignado o el admin.
     - Motivo obligatorio de LOSS_REASONS y observacion opcional (hasta 1000 caracteres).
     - Es definitiva: sin reapertura ni interacciones nuevas. La regla de una oportunidad activa
       por contacto e inmueble se libera (el contacto puede abrir otra).
     - Las visitas PROGRAMADAS se cancelan en el mismo paso y liberan su franja, sin correo al
       cliente (el asesor ya habla con el).
+    - DT-163 (DS-53): por cada visita cancelada que atiende otro asesor (el de la propiedad),
+      un correo a ese asesor despues del commit. El de la oportunidad no recibe ninguno.
     '''
     from apps.visits.models import Visit  # apps.visits importa este modulo: evitar el ciclo
 
@@ -487,6 +570,9 @@ def mark_lost(*, opportunity_id, user, loss_reason, notes='', now=None):
             raise ValidationError({'status': (
                 f'La oportunidad ya está en "{opportunity.get_status_display()}".'
             )})
+        blocker = lost_blocker(opportunity)
+        if blocker:
+            raise ValidationError({'status': blocker})
         text = loss_reason_text(label, notes)
         opportunity.loss_or_reversion_reason = text
         opportunity.save(update_fields=['loss_or_reversion_reason'])
@@ -500,4 +586,176 @@ def mark_lost(*, opportunity_id, user, loss_reason, notes='', now=None):
             visit.outcome_recorded_by = user
             visit.save(update_fields=['status', 'outcome_notes', 'outcome_recorded_at',
                                       'outcome_recorded_by'])
+            if visit.agent_id != opportunity.assigned_agent_id:
+                transaction.on_commit(
+                    lambda visit_pk=visit.pk: send_lost_visit_notice(visit_pk)
+                )
     return opportunity
+
+
+def send_lost_visit_notice(visit_id):
+    '''DT-163: lo implementa apps.visits (correos de visitas); import diferido por el ciclo.'''
+    from apps.visits.services import send_lost_cancellation_notice
+
+    send_lost_cancellation_notice(visit_id)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 7 (DS-53): HU-35 registrar el abono de reserva (I-06A)
+# ---------------------------------------------------------------------------------------------
+
+# Texto que ve el usuario en el historial (HU-35): sin codigos internos de HU (observacion 7 de
+# la Ronda 9, decision de Pablo, 2026-11-28).
+RESERVATION_REASON = 'Abono de reserva registrado'
+MAX_RESERVATION_REFERENCE_LENGTH = 100
+
+
+# HU-36 (DS-53): los documentos de la transaccion se cargan desde Reservada.
+TRANSACTION_DOCUMENT_STATUSES = (
+    Opportunity.Status.RESERVADA,
+    Opportunity.Status.EVALUACION_DOCUMENTAL,
+    Opportunity.Status.PENDIENTE_CIERRE,
+)
+
+
+def accepts_transaction_documents(opportunity):
+    return opportunity.status in TRANSACTION_DOCUMENT_STATUSES
+
+
+def can_register_reservation(opportunity):
+    '''Lo que muestra I-06A; register_reservation() lo vuelve a comprobar con bloqueo.'''
+    return (opportunity.status == Opportunity.Status.EN_NEGOCIACION
+            and opportunity.property.status in OPENABLE_PROPERTY_STATUSES)
+
+
+def reservation_reason_text(deposit):
+    text = (f'{RESERVATION_REASON}: ${deposit.amount:,.2f} el {deposit.paid_on:%d/%m/%Y} por '
+            f'{deposit.get_method_display().lower()}')
+    return f'{text}, referencia {deposit.reference}.' if deposit.reference else f'{text}.'
+
+
+def register_reservation(*, opportunity_id, user, amount, paid_on, method, reference=''):
+    '''
+    HU-35 (RF-06, DS-53). Registra el abono de reserva y devuelve la oportunidad.
+
+    En una sola transaccion, con la oportunidad y el inmueble bloqueados:
+    - crea el abono inmutable (ReservationDeposit, como maximo uno vigente por oportunidad);
+    - copia el monto en Opportunity.reservation_amount;
+    - la oportunidad pasa de EN_NEGOCIACION a RESERVADA, con el historial (usuario, fecha y hora);
+    - el inmueble pasa de Disponible a Reservado. Las demas oportunidades activas del inmueble
+      quedan congeladas (is_frozen, calculado) y sus visitas Programadas se mantienen.
+
+    Errores: PermissionDenied (no es el asesor asignado ni el admin); PropertyReserved (409) si
+    el inmueble ya esta Reservado (otra reserva, u oportunidad congelada) o si otra oportunidad
+    del inmueble conserva la reserva (abono vigente o estado con reserva); ValidationError (400)
+    si faltan datos, la oportunidad no esta En negociacion o el inmueble no esta Disponible.
+    '''
+    errors = {}
+    if amount is None or amount <= 0:
+        errors['amount'] = 'El monto del abono debe ser mayor que 0.'
+    if paid_on is None:
+        errors['paid_on'] = 'Indica la fecha del abono.'
+    elif paid_on > local_today():
+        errors['paid_on'] = 'La fecha del abono no puede ser futura.'
+    if method not in ReservationDeposit.Method.values:
+        errors['method'] = 'Elige el método del abono.'
+    reference = (reference or '').strip()
+    if len(reference) > MAX_RESERVATION_REFERENCE_LENGTH:
+        errors['reference'] = (
+            f'La referencia no puede superar {MAX_RESERVATION_REFERENCE_LENGTH} caracteres.'
+        )
+    if errors:
+        raise ValidationError(errors)
+
+    with transaction.atomic():
+        opportunity = Opportunity.objects.select_for_update().get(pk=opportunity_id)
+        if not can_manage_opportunity(user, opportunity):
+            raise PermissionDenied('Solo el asesor asignado o el administrador registran el '
+                                   'abono de reserva.')
+        property_obj = Property.objects.select_for_update().get(pk=opportunity.property_id)
+        if property_obj.status == RESERVED_PROPERTY_STATUS:
+            raise PropertyReserved()
+        if opportunity.status != Opportunity.Status.EN_NEGOCIACION:
+            raise ValidationError({'status': (
+                f'Desde "{opportunity.get_status_display()}" no se registra el abono: la '
+                'oportunidad debe estar "En negociación".'
+            )})
+        if property_obj.status not in OPENABLE_PROPERTY_STATUSES:
+            raise ValidationError({'property': (
+                'El inmueble no está disponible: no se puede reservar.'
+            )})
+        if ReservationDeposit.objects.current().filter(opportunity=opportunity).exists():
+            raise PropertyReserved('La oportunidad ya tiene un abono de reserva vigente.')
+        # Auditoria §11 del PR #29 (adenda de DS-53): aunque el inmueble se retire, se reactive
+        # y se vuelva a publicar (DT-166), no puede haber dos reservas. Con el inmueble ya
+        # bloqueado, ninguna otra oportunidad suya puede tener un abono vigente ni estar en un
+        # estado con reserva.
+        others = Opportunity.objects.filter(property_id=property_obj.pk).exclude(pk=opportunity.pk)
+        if (others.filter(status__in=RESERVATION_HOLDING_STATUSES).exists()
+                or ReservationDeposit.objects.current().filter(opportunity__in=others).exists()):
+            raise PropertyReserved()
+
+        deposit = ReservationDeposit(
+            opportunity=opportunity, amount=amount, paid_on=paid_on, method=method,
+            reference=reference, registered_by=user,
+        )
+        deposit.full_clean()
+        deposit.save()
+        opportunity.reservation_amount = deposit.amount
+        opportunity.save(update_fields=['reservation_amount'])
+        change_status(opportunity, Opportunity.Status.RESERVADA, changed_by=user,
+                      reason=reservation_reason_text(deposit))
+        property_obj.status = RESERVED_PROPERTY_STATUS
+        property_obj.save(update_fields=['status', 'updated_at'])
+    return opportunity
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 7 (DS-53): HU-36 documentos de la transaccion (seccion de I-06A)
+# ---------------------------------------------------------------------------------------------
+
+class TransactionDocumentNotFound(Exception):
+    '''Oportunidad inexistente o ajena: la API responde 404, como el detalle (DS-50).'''
+
+
+def visible_opportunities(user):
+    '''El asesor asignado ve las suyas y el admin todas (HU-34); lo ajeno es 404.'''
+    queryset = Opportunity.objects.all()
+    if getattr(user, 'role', None) != 'admin':
+        queryset = queryset.filter(assigned_agent=user)
+    return queryset
+
+
+def upload_transaction_document(*, opportunity_id, user, doc_type, file, issue_date,
+                                expiration_date, is_critical=False, mime_type=None):
+    '''
+    HU-36 (RF-10, DS-53). Carga o reemplaza un documento de la transaccion y lo devuelve.
+    - Solo el asesor asignado o el admin; oportunidad ajena o inexistente:
+      TransactionDocumentNotFound (404). El asesor captador del inmueble no los ve.
+    - Solo desde Reservada (Reservada, Evaluacion documental, Pendiente de cierre); si no, 400.
+    - Tipos: todos menos el contrato de corretaje, mas el comprobante de abono (opcional).
+    - Reutiliza el versionado de HU-03 (Document.upload_new_version): version n + 1 por
+      oportunidad y tipo, la anterior deja de ser la vigente y nada se borra.
+    Sin aprobar ni rechazar (HU-37) y sin URL firmada (HU-38).
+    '''
+    from apps.documents.models import TRANSACTION_DOC_TYPES, Document
+
+    with transaction.atomic():
+        opportunity = (visible_opportunities(user).select_for_update()
+                       .filter(pk=opportunity_id).first())
+        if opportunity is None or not is_internal_user(user):
+            raise TransactionDocumentNotFound()
+        if not accepts_transaction_documents(opportunity):
+            raise ValidationError({'opportunity': (
+                f'La oportunidad está en "{opportunity.get_status_display()}": los documentos '
+                'de la transacción se cargan desde "Reservada".'
+            )})
+        if doc_type not in TRANSACTION_DOC_TYPES:
+            raise ValidationError({'doc_type': (
+                'Ese tipo de documento no corresponde a la transacción.'
+            )})
+        return Document.upload_new_version(
+            opportunity=opportunity, doc_type=doc_type, file=file, uploaded_by=user,
+            issue_date=issue_date, expiration_date=expiration_date, is_critical=is_critical,
+            mime_type=mime_type,
+        )

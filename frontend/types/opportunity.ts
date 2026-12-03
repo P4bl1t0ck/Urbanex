@@ -165,10 +165,11 @@ export type OpportunityVisit = {
   status_display: string;
 };
 
-// HU-33 (DS-52): documento del expediente de la propiedad, solo datos (sin archivo ni enlace).
-// Son los de la propiedad: Document.opportunity llega con HU-36 (DT-31).
+// HU-33 (DS-52): documento de la línea de tiempo, solo datos (sin archivo ni enlace).
+// HU-36 (DS-53, cierra DT-31): scope dice si es del expediente de la propiedad o de la transacción.
 export type OpportunityDocument = {
   id: string; // UUID
+  scope: "property" | "opportunity";
   doc_type: string;
   doc_type_display: string;
   version: number;
@@ -190,8 +191,94 @@ export type OpportunityDetail = Opportunity & {
   interactions: Interaction[];
   visits: OpportunityVisit[];
   documents: OpportunityDocument[]; // HU-33, en orden de carga
-  can_mark_lost: boolean; // HU-31: true en cualquier estado activo
+  can_mark_lost: boolean; // HU-31: activo y sin reserva (DS-53, DT-158)
+  mark_lost_blocked_reason: string; // DS-53: de Reservada en adelante, "requiere la reversión…"
   loss_or_reversion_reason: string; // HU-31: "Motivo. Observación: ..." o ""
+  // Lote 7 (DS-53): HU-35 y HU-36
+  is_frozen: boolean; // Inmueble Reservado por otra oportunidad: no avanza ni recibe abono
+  property_status: string; // "reservador" = Reservado (errata DT-16)
+  reservation: ReservationDeposit | null; // Abono vigente
+  can_register_reservation: boolean; // En negociación con el inmueble Disponible
+  accepts_transaction_documents: boolean; // Reservada, Evaluación documental o Pendiente de cierre
+};
+
+// ---------------------------------------------------------------------------------------------
+// Lote 7 (DS-53). Debe coincidir con ReservationDepositSerializer y ReservationCreateSerializer
+// (backend/apps/opportunities/serializers.py) y con DocumentSerializer (apps/documents).
+// ---------------------------------------------------------------------------------------------
+
+export const RESERVATION_METHODS = [
+  { value: "TRANSFERENCIA", label: "Transferencia" },
+  { value: "DEPOSITO", label: "Depósito" },
+  { value: "EFECTIVO", label: "Efectivo" },
+  { value: "CHEQUE", label: "Cheque" },
+] as const;
+
+export type ReservationMethod = (typeof RESERVATION_METHODS)[number]["value"];
+
+// HU-35: abono inmutable (no se edita ni se borra).
+export type ReservationDeposit = {
+  id: number;
+  amount: string; // DecimalField llega como string
+  paid_on: string; // AAAA-MM-DD
+  method: ReservationMethod;
+  method_display: string;
+  reference: string;
+  registered_by: UserSummary | null;
+  created_at: string;
+};
+
+// HU-35: POST /api/opportunities/<id>/reservation/ -> 201 con el detalle; 409 property_reserved.
+export type ReservationPayload = {
+  amount: string;
+  paid_on: string; // No futura (día de Ecuador)
+  method: ReservationMethod;
+  reference?: string; // Opcional, hasta 100 caracteres
+};
+
+// 409 de la reserva, del avance de una congelada y de las visitas con el inmueble Reservado.
+export type PropertyReservedBody = { code: "property_reserved"; detail: string };
+
+// HU-36: tipos de la transacción (TRANSACTION_DOC_TYPES de apps/documents/models.py).
+export const TRANSACTION_DOC_TYPES = [
+  { value: "ESCRITURA", label: "Escrituras" },
+  { value: "GRAVAMENES", label: "Certificado de gravámenes" },
+  { value: "PREDIAL", label: "Comprobante predial / tributario" },
+  { value: "CEDULA_CATASTRAL", label: "Cédula catastral" },
+  { value: "CERT_LABORAL", label: "Certificado laboral" },
+  { value: "CERT_BANCARIO", label: "Certificado bancario" },
+  { value: "COMPROBANTE_ABONO", label: "Comprobante de abono" },
+  { value: "OTRO", label: "Otro" },
+] as const;
+
+export type TransactionDocType = (typeof TRANSACTION_DOC_TYPES)[number]["value"];
+
+// HU-36: GET /api/documents/?opportunity=<id>[&all_versions=1] (DocumentSerializer).
+export type TransactionDocument = {
+  id: string; // UUID
+  property: number | null;
+  opportunity: number | null;
+  doc_type: string;
+  doc_type_display: string;
+  is_critical: boolean;
+  original_filename: string;
+  file_size_bytes: number;
+  mime_type: string;
+  version: number;
+  is_current_version: boolean;
+  issue_date: string;
+  expiration_date: string;
+  is_expired: boolean;
+  is_expiring_soon: boolean;
+  days_to_expiration: number;
+  validation_status: "PENDIENTE" | "APROBADO" | "RECHAZADO";
+  validation_status_display: string;
+  rejection_reason: string;
+  uploaded_by: number;
+  uploaded_by_name: string;
+  validated_by: number | null;
+  validated_at: string | null;
+  created_at: string;
 };
 
 // HU-31 (DS-52): lista cerrada; debe coincidir con LOSS_REASONS de services.py.

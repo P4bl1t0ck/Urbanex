@@ -38,6 +38,16 @@ MUTABLE_FIELDS = {
     'rejection_reason',
     'is_current_version',
 }
+# HU-36 (DS-53): tipos por expediente. El contrato de corretaje es de la propiedad; el
+# comprobante de abono, de la transaccion.
+TRANSACTION_DOC_TYPES = {
+    'CEDULA_CATASTRAL', 'ESCRITURA', 'GRAVAMENES', 'PREDIAL', 'CERT_LABORAL', 'CERT_BANCARIO',
+    'OTRO', 'COMPROBANTE_ABONO',
+}
+PROPERTY_DOC_TYPES = {
+    'CORRETAJE', 'CEDULA_CATASTRAL', 'ESCRITURA', 'GRAVAMENES', 'PREDIAL', 'CERT_LABORAL',
+    'CERT_BANCARIO', 'OTRO',
+}
 
 # Almacenamiento privado: fuera de MEDIA_ROOT para que Django no lo sirva por /media/.
 # Se reemplazara por Supabase Storage + URLs firmadas (HU-38, Sprint 6).
@@ -49,8 +59,11 @@ def private_storage():
 def document_upload_path(instance, filename):
     # Nunca se usa el nombre que envia el usuario (RNF-04): solo se conserva la extension.
     extension = filename.rsplit('.', 1)[-1].lower() if '.' in filename else 'bin'
+    # HU-36 (DS-53): los documentos de la transaccion van en la carpeta de la oportunidad.
+    owner = (f'opportunity_{instance.opportunity_id}' if instance.opportunity_id
+             else f'property_{instance.property_id}')
     return (
-        f'documents/property_{instance.property_id}/{instance.doc_type.lower()}/'
+        f'documents/{owner}/{instance.doc_type.lower()}/'
         f'v{instance.version}_{uuid.uuid4().hex}.{extension}'
     )
 
@@ -88,6 +101,8 @@ class Document(models.Model):
         CERT_LABORAL = 'CERT_LABORAL', 'Certificado laboral'
         CERT_BANCARIO = 'CERT_BANCARIO', 'Certificado bancario'
         OTRO = 'OTRO', 'Otro'
+        # HU-36 (DS-53): solo en los documentos de la transaccion (de la oportunidad).
+        COMPROBANTE_ABONO = 'COMPROBANTE_ABONO', 'Comprobante de abono'
 
     class ValidationStatus(models.TextChoices):
         PENDIENTE = 'PENDIENTE', 'Pendiente'
@@ -96,12 +111,22 @@ class Document(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
-    # El modelo 7.4 incluye tambien opportunity (FK nullable). Se agregara cuando exista
-    # apps.crm.Opportunity (HU-36, Sprint 7) junto con la regla de "exactamente uno".
+    # Regla "exactamente uno" del modelo 7.4 (HU-36, DS-53, cierra DT-31): el documento es del
+    # expediente de la propiedad (HU-03) o de la transaccion de una oportunidad (HU-36), nunca
+    # de los dos. El versionado va por propiedad y tipo, o por oportunidad y tipo.
     property = models.ForeignKey(
         'users.Property',
         on_delete=models.PROTECT,  # El expediente no puede desaparecer con la propiedad
         related_name='documents',
+        null=True,
+        blank=True,
+    )
+    opportunity = models.ForeignKey(
+        'opportunities.Opportunity',
+        on_delete=models.PROTECT,  # Ni con la oportunidad
+        related_name='documents',
+        null=True,
+        blank=True,
     )
 
     doc_type = models.CharField(max_length=30, choices=DocType.choices)
@@ -157,6 +182,22 @@ class Document(models.Model):
                 condition=Q(is_current_version=True),
                 name='document_single_current_version',
             ),
+            # HU-36 (DS-53): versionado de los documentos de la transaccion. Las dos restricciones
+            # de arriba no chocan con estas porque property va vacio (NULL) en esos documentos.
+            models.UniqueConstraint(
+                fields=['opportunity', 'doc_type', 'version'],
+                name='document_unique_version_per_opportunity_type',
+            ),
+            models.UniqueConstraint(
+                fields=['opportunity', 'doc_type'],
+                condition=Q(is_current_version=True),
+                name='document_single_current_version_per_opportunity',
+            ),
+            models.CheckConstraint(
+                condition=(Q(property__isnull=False, opportunity__isnull=True)
+                           | Q(property__isnull=True, opportunity__isnull=False)),
+                name='document_property_xor_opportunity',
+            ),
             models.CheckConstraint(
                 condition=Q(expiration_date__gte=models.F('issue_date')),
                 name='document_expiration_after_issue',
@@ -172,12 +213,14 @@ class Document(models.Model):
         ]
         indexes = [
             models.Index(fields=['property', 'is_current_version']),
+            models.Index(fields=['opportunity', 'is_current_version'], name='document_opp_current_idx'),
             models.Index(fields=['validation_status']),
             models.Index(fields=['expiration_date']),
         ]
 
     def __str__(self):
-        return f'{self.get_doc_type_display()} v{self.version} - {self.property}'
+        owner = self.property if self.property_id else f'oportunidad #{self.opportunity_id}'
+        return f'{self.get_doc_type_display()} v{self.version} - {owner}'
 
     # ---------- Reglas de negocio ----------
 
@@ -203,6 +246,12 @@ class Document(models.Model):
             errors['expiration_date'] = 'La fecha de vigencia no puede ser anterior a la de emisión.'
         if self.validation_status == self.ValidationStatus.RECHAZADO and not self.rejection_reason.strip():
             errors['rejection_reason'] = 'Debe indicar el motivo del rechazo.'
+        if (self.property_id is None) == (self.opportunity_id is None):
+            errors['property'] = 'El documento es de una propiedad o de una oportunidad, no de ambas.'
+        elif self.opportunity_id and self.doc_type not in TRANSACTION_DOC_TYPES:
+            errors['doc_type'] = 'Ese tipo de documento no corresponde a la transacción.'
+        elif self.property_id and self.doc_type not in PROPERTY_DOC_TYPES:
+            errors['doc_type'] = 'Ese tipo de documento no corresponde al expediente de la propiedad.'
         if errors:
             raise ValidationError(errors)
 
@@ -232,19 +281,23 @@ class Document(models.Model):
             )
 
     @classmethod
-    def upload_new_version(cls, *, property, doc_type, file, uploaded_by,
-                           issue_date, expiration_date, is_critical=False, mime_type=None):
+    def upload_new_version(cls, *, doc_type, file, uploaded_by, issue_date, expiration_date,
+                           property=None, opportunity=None, is_critical=False, mime_type=None):
         '''
         Unica via para registrar documentos (HU-03 / HU-36). Crea la version n + 1 y
         retira la vigente en la misma transaccion. select_for_update evita que dos
         cargas simultaneas obtengan el mismo numero de version.
+        Recibe property (expediente de la propiedad) u opportunity (documentos de la
+        transaccion, HU-36); exactamente uno, lo comprueba clean().
         '''
         with transaction.atomic():
-            previous = cls.objects.select_for_update().filter(property=property, doc_type=doc_type)
+            owner = {'opportunity': opportunity} if opportunity is not None else {'property': property}
+            previous = cls.objects.select_for_update().filter(doc_type=doc_type, **owner)
             last_version = previous.aggregate(last=Max('version'))['last'] or 0
 
             document = cls(
                 property=property,
+                opportunity=opportunity,
                 doc_type=doc_type,
                 is_critical=is_critical,
                 file=file,
