@@ -1951,6 +1951,18 @@ class PropertyCatalogApiTests(TestCase):
             self.assertEqual(response.data["price_distribution"], normal.data["price_distribution"])
             self.assertNotIn("captacion", {row["status"] for row in response.data["results"]})
 
+    def test_text_search_matches_title_description_location_and_id(self):
+        prop = self.make_property(
+            title="[MUESTRA-HU11] Local en venta",
+            description="Amplio local esquinero con vitrina",
+            location="La Carolina, Quito",
+        )
+        for term in ("[MUESTRA-HU11] Local en venta", "local quito", "vitrina", f"#{prop.id}"):
+            with self.subTest(term=term):
+                response = self.client.get("/api/auth/properties/", {"location": term})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(prop.id, [row["id"] for row in response.data["results"]])
+
 
 class SetupCatalogDemoCommandTests(TestCase):
     def setUp(self):
