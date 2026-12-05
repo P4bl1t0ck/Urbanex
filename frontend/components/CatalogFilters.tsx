@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -250,9 +250,9 @@ export default function CatalogFilters({ filters, fieldErrors, distribution }: {
   return <div style={{ top: navHeight }} className="sticky z-10 mb-6 rounded-xl border border-slate-200 bg-white/95 shadow-sm backdrop-blur" aria-busy={pending}>
     <div className="flex flex-wrap items-center gap-2 p-3">
       <form className="flex min-w-0 flex-1 basis-40 items-center gap-1 rounded-lg border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-blue-600" onSubmit={(event) => { event.preventDefault(); search(); }}>
-        <label htmlFor="catalog-location" className="sr-only">Ciudad, barrio o sector</label>
+        <label htmlFor="catalog-location" className="sr-only">Ciudad, sector, título o palabra clave</label>
         <input ref={locationRef} id="catalog-location" type="search" maxLength={500} value={location} onChange={(event) => setLocation(event.target.value)}
-          placeholder="Ciudad, barrio o sector..." className="min-h-11 w-full min-w-0 rounded-lg bg-transparent px-3 py-2 text-base text-slate-900 outline-none" />
+          placeholder="Ciudad, sector, título o código..." className="min-h-11 w-full min-w-0 rounded-lg bg-transparent px-3 py-2 text-base text-slate-900 outline-none" />
         <button type="submit" disabled={pending} aria-label="Buscar ubicación" className="mr-1 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-blue-700 hover:bg-blue-50 focus-visible:outline-2"><SearchIcon /></button>
       </form>
       <div className="hidden flex-wrap gap-2 lg:flex">
@@ -284,7 +284,7 @@ export default function CatalogFilters({ filters, fieldErrors, distribution }: {
           <button type="button" onClick={() => setPanel(null)} aria-label="Cerrar filtros sin aplicar" className={`${button} px-3`}>×</button>
         </div>
         <div className="space-y-6 p-4">
-          {panel === "mobile" && <div><label htmlFor="dialog-location" className="mb-1 block text-sm font-medium">Ciudad, barrio o sector</label>
+          {panel === "mobile" && <div><label htmlFor="dialog-location" className="mb-1 block text-sm font-medium">Ciudad, sector, título o palabra clave</label>
             <input id="dialog-location" type="search" maxLength={500} value={draft.location || ""} onChange={(event) => update("location", event.target.value)} className={control} aria-invalid={!!errors.location} aria-describedby={errors.location ? "location-error" : undefined} />{error("location")}
           </div>}
           {(panel === "price" || panel === "mobile") && priceFields()}
