@@ -728,11 +728,6 @@ export default function DashboardPage() {
                {userInfo.email}<span aria-hidden="true" className="text-slate-400">|</span><span className="capitalize text-blue-700">Rol: {userInfo.role}</span>
              </span>}
              actions={<>{userInfo.role === "admin" && (
-                  <Link href="/dashboard/dev" className="rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50">
-                    Estadísticas
-                  </Link>
-                )}
-                {userInfo.role === "admin" && (
                   <Link href="/dashboard/users" className="rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition hover:bg-blue-50">
                     Administrar usuarios
                   </Link>
