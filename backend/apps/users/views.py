@@ -533,9 +533,23 @@ class PropertyListCreateView(generics.ListCreateAPIView):
             "price_max": "price__lte", "bedrooms": "bedrooms__gte",
             "bathrooms": "bathrooms__gte", "area_min": "area_m2__gte",
             "parking_spaces": "parking_spaces__gte",
-            "location": "location__icontains",
         }
-        filters = {lookups[key]: value for key, value in query.validated_data.items() if key != "sort"}
+        filters = {
+            lookups[key]: value
+            for key, value in query.validated_data.items()
+            if key not in ("sort", "location")
+        }
+        search_text = query.validated_data.get("location", "").strip()
+        for term in search_text.split():
+            term_q = (
+                Q(location__icontains=term)
+                | Q(title__icontains=term)
+                | Q(description__icontains=term)
+            )
+            cleaned_id = term.lstrip("#")
+            if cleaned_id.isdigit():
+                term_q |= Q(pk=int(cleaned_id))
+            queryset = queryset.filter(term_q)
         # El histograma conserva visibilidad y otros filtros, pero no el rango de precio.
         self.price_queryset = queryset.filter(**{
             lookup: value for lookup, value in filters.items()
