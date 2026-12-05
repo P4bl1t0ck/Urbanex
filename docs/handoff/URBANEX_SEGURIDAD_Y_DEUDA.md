@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: un solo cambio de riesgo, a favor de la LOPDP: el correo de confirmación de visitas ya no se envía por solo escribir el correo; exige el check explícito «Quiero recibir la confirmación en mi correo» (`email_opt_in`), además de la política de privacidad. Sin credenciales nuevas (`MEDIA_PROVIDER=local` por defecto; las claves de Cloudinary solo van en `backend/.env`). Sin otros cambios de riesgo; la telemetría sale de esta rama |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nota aditiva tras §1.3 (documentos de la transacción con control por oportunidad, 409 `property_reserved` en el portal y DT-165) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §1.3 con la ruta pública nueva de cancelación por enlace (HU-21) y nota en **SEC-18** (DS-52). Las rutas internas nuevas exigen sesión |
 | Última actualización lote 4 · Ronda 8 | 2026-11-12 · Pablo (con Claude Code) · **SEC-20**: decisión de Pablo (V-86), el celular del asesor puede ser público si es el de trabajo |
