@@ -38,10 +38,11 @@ test("datos compartidos: no heredan consentimiento, opt-in, mensaje ni horario",
   assert.deepEqual(contactFields({}), { full_name: "", phone: "", email: "" });
 });
 
-test("visit confirmation: explicit email enables delivery, empty or whitespace disables it", () => {
-  assert.deepEqual(visitConfirmation(" demo@example.test "), { email: "demo@example.test", email_opt_in: true });
-  assert.deepEqual(visitConfirmation(""), { email: "", email_opt_in: false });
-  assert.deepEqual(visitConfirmation("   "), { email: "", email_opt_in: false });
+test("visit confirmation: requires both explicit opt-in checkbox and non-empty email", () => {
+  assert.deepEqual(visitConfirmation(" demo@example.test ", true), { email: "demo@example.test", email_opt_in: true });
+  assert.deepEqual(visitConfirmation(" demo@example.test ", false), { email: "demo@example.test", email_opt_in: false });
+  assert.deepEqual(visitConfirmation("", true), { email: "", email_opt_in: false });
+  assert.deepEqual(visitConfirmation("   ", true), { email: "", email_opt_in: false });
 });
 
 test("map coordinates: accepts zero, rejects missing, non-finite and out-of-range values", () => {

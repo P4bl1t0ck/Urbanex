@@ -15,7 +15,7 @@ import { contactPhoneError, visitConfirmation, contactFields, type ContactDraft 
 
 type FieldErrors = Partial<Record<keyof VisitRequestPayload | "general", string>>;
 
-const EMPTY = { full_name: "", phone: "", email: "", privacy_accepted: false };
+const EMPTY = { full_name: "", phone: "", email: "", email_opt_in: false, privacy_accepted: false };
 
 function firstMessage(value: unknown): string | undefined {
   if (typeof value === "string") return value;
@@ -72,6 +72,9 @@ export default function VisitRequestForm({
     if (!form.full_name.trim()) missing.full_name = "Indica tu nombre.";
     const phoneError = contactPhoneError(form.phone);
     if (phoneError) missing.phone = phoneError;
+    if (form.email_opt_in && !form.email.trim()) {
+      missing.email = "Ingresa tu correo para enviarte la confirmación.";
+    }
     if (!form.privacy_accepted) missing.privacy_accepted = "Debes aceptar la política de privacidad (LOPDP).";
     setErrors(missing);
     if (Object.keys(missing).length > 0) return;
@@ -79,7 +82,11 @@ export default function VisitRequestForm({
     setSending(true);
     onBusyChange?.(true);
     try {
-      const result = await requestVisit(propertyId, { ...form, ...visitConfirmation(form.email), start: slot.start });
+      const result = await requestVisit(propertyId, {
+        ...form,
+        ...visitConfirmation(form.email, form.email_opt_in),
+        start: slot.start,
+      });
       onDone(result);
     } catch (err) {
       const found = errorsFrom(err);
@@ -143,7 +150,7 @@ export default function VisitRequestForm({
           {errors.phone && <span id="visit-phone-error" role="alert" className="mt-1 block text-xs text-red-700">{errors.phone}</span>}
         </label>
         <label className="block text-sm font-medium text-slate-800 sm:col-span-2">
-          Correo para recibir la confirmación (opcional)
+          Correo electrónico (opcional)
           <input
             type="email"
             autoComplete="email"
@@ -152,9 +159,20 @@ export default function VisitRequestForm({
             aria-invalid={Boolean(errors.email)}
             className={fieldClass}
           />
-          <span className="mt-1 block text-xs text-slate-500">Si lo completas, enviaremos la confirmación a ese correo. Si lo dejas vacío, el asesor coordinará contigo por WhatsApp.</span>
           {errors.email && <span className="mt-1 block text-xs text-red-700">{errors.email}</span>}
         </label>
+        <div className="sm:col-span-2">
+          <label className="flex items-start gap-2 text-sm text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.email_opt_in}
+              onChange={(e) => update("email_opt_in", e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>Quiero recibir la confirmación en mi correo</span>
+          </label>
+          <span className="mt-1 block text-xs text-slate-500">Si lo marcas y completas tu correo, enviaremos la confirmación con el enlace de cancelación. Si no, el asesor coordinará contigo por WhatsApp.</span>
+        </div>
       </div>
 
       <label className="mt-3 flex items-start gap-2 text-sm text-slate-800">

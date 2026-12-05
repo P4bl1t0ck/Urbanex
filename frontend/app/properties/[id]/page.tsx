@@ -101,7 +101,7 @@ export default async function PropertyDetailPage({
               </h1>
               <p className="mt-1 text-base text-slate-600">{property.location}</p>
 
-              <p className="mt-4 text-sm font-medium text-slate-600">{property.operation_type === "arriendo" ? "Alquiler mensual · USD" : "Precio de venta · USD"}</p>
+              <p className="mt-4 text-sm font-medium text-slate-600">{property.operation_type === "arriendo" ? "Alquiler mensual referencial · USD" : "Precio referencial de venta · USD"}</p>
               <p className="mt-1 text-3xl font-bold text-blue-800">
                 {Number(property.price).toLocaleString("es-EC", {
                   style: "currency",

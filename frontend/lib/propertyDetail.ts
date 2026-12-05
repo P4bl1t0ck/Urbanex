@@ -36,9 +36,9 @@ export function similarProperties(property: Property, candidates: Property[], li
 }
 
 // The visitor explicitly supplies this email for the visit confirmation only.
-export function visitConfirmation(value: string) {
+export function visitConfirmation(value: string, emailOptIn: boolean) {
   const email = value.trim();
-  return { email, email_opt_in: email.length > 0 };
+  return { email, email_opt_in: Boolean(emailOptIn && email.length > 0) };
 }
 
 export function propertyCoordinates(latitude: string | null, longitude: string | null): [number, number] | null {
