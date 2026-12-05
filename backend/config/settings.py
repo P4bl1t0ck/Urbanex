@@ -47,7 +47,6 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'corsheaders', #Already installed
     'apps.users.apps.UsersConfig',
-    'apps.telemetry.apps.TelemetryConfig',
     'apps.users.properties.apps.PropertiesConfig',  # <-- Se corrigió 'apss' a 'apps'
     'apps.documents.apps.DocumentsConfig',  # Expediente digital (RF-10)
     'apps.appraisals.apps.AppraisalsConfig',  # Avalúos (RF-11)
