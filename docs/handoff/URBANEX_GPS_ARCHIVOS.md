@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: salen del mapa de archivos `backend/apps/telemetry/`, `frontend/app/dashboard/dev/page.tsx` y `frontend/types/telemetry.ts` (ahora en `feat/telemetry-estadisticas`); `backend/config/settings.py`, `backend/config/urls.py` y `frontend/app/dashboard/page.tsx` (**compartidos**) dejan de referenciar telemetría, cada uno en su propio commit; `backend/apps/appraisals/services.py` (`subject_blocker`) bloquea el avalúo automático de arriendo; `frontend/components/VisitRequestForm.tsx` y `frontend/lib/propertyDetail.ts` con el check explícito de correo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
