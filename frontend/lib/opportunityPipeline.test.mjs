@@ -36,12 +36,23 @@ test("pipelineSteps no marca etapas si el estado está fuera de la secuencia", (
   }
 });
 
-test("buildWhatsAppLink usa solo dígitos y prellena título y código", () => {
-  const link = buildWhatsAppLink("593997654321", "Casa en Cumbayá", 12);
+test("buildWhatsAppLink usa solo dígitos y prellena título, código y enlace", () => {
+  const link = buildWhatsAppLink(
+    "593997654321",
+    "Casa en Cumbayá",
+    12,
+    "https://urbanex.test/properties/12",
+  );
   assert.ok(link.startsWith("https://wa.me/593997654321?text="));
   const text = decodeURIComponent(link.split("?text=")[1]);
-  assert.equal(text, 'Hola, me interesa la propiedad "Casa en Cumbayá" (código #12) que vi en Urbanex.');
-  assert.ok(buildWhatsAppLink("+593 99 765 4321", "X", 1).startsWith("https://wa.me/593997654321?"));
+  assert.equal(
+    text,
+    'Hola, me interesa la propiedad "Casa en Cumbayá" (código #12) que vi en Urbanex. https://urbanex.test/properties/12',
+  );
+  const withoutUrl = decodeURIComponent(
+    buildWhatsAppLink("+593 99 765 4321", "X", 1).split("?text=")[1],
+  );
+  assert.equal(withoutUrl, 'Hola, me interesa la propiedad "X" (código #1) que vi en Urbanex.');
 });
 
 test("isPositiveAmount acepta montos mayores que 0 con hasta 2 decimales", () => {

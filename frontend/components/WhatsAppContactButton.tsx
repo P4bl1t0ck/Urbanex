@@ -35,9 +35,14 @@ export default function WhatsAppContactButton({
 
   if (!phone) return null;
 
+  const propertyUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/properties/${propertyId}`
+      : undefined;
+
   return (
     <a
-      href={buildWhatsAppLink(phone, title, propertyId)}
+      href={buildWhatsAppLink(phone, title, propertyId, propertyUrl)}
       target="_blank"
       rel="noopener noreferrer"
       className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-green-700 sm:w-auto"

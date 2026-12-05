@@ -39,10 +39,16 @@ export function pipelineSteps(status: OpportunityStatus) {
   };
 }
 
-// HU-15: enlace wa.me con el mensaje prellenado (título y código de la propiedad).
-export function buildWhatsAppLink(phone: string, title: string, propertyId: number) {
+// HU-15: enlace wa.me con el mensaje prellenado (título, código y enlace de la ficha).
+export function buildWhatsAppLink(
+  phone: string,
+  title: string,
+  propertyId: number,
+  propertyUrl?: string,
+) {
   const digits = phone.replace(/\D/g, "");
-  const message = `Hola, me interesa la propiedad "${title}" (código #${propertyId}) que vi en Urbanex.`;
+  const baseMessage = `Hola, me interesa la propiedad "${title}" (código #${propertyId}) que vi en Urbanex.`;
+  const message = propertyUrl ? `${baseMessage} ${propertyUrl}` : baseMessage;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
