@@ -11,7 +11,7 @@
 // visita coordinada" y "Reprogramar" (components/ManualVisitDialog.tsx).
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import PageLayout, { PageHeader } from "@/components/PageLayout";
 import { useRouter } from "next/navigation";
 import Dialog from "@/components/Dialog";
 import { ManualVisitDialog, RescheduleVisitDialog } from "@/components/ManualVisitDialog";
@@ -201,22 +201,17 @@ export default function AgendaPage() {
   // Sin la sesión del navegador (prerender y primer render) no se pintan fechas: "hoy" depende
   // del momento en que se abre la página y no debe salir distinto en el servidor y el cliente.
   if (!sessionSnapshot) {
-    return <main className="min-h-screen bg-slate-50 px-4 py-10 text-sm text-slate-500">Cargando…</main>;
+    return <PageLayout width="standard"><p role="status" className="text-sm text-slate-500">Cargando…</p></PageLayout>;
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <header>
-          <Link href="/dashboard" className="text-sm font-semibold text-blue-700 hover:underline">
-            ← Volver al panel
-          </Link>
-          <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-blue-700">Agendamiento de visitas</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            {isAdmin ? "Agenda de visitas" : "Mi agenda"}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">Horas de Ecuador.</p>
+    <PageLayout width="standard">
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Agendamiento de visitas"
+          title={isAdmin ? "Agenda de visitas" : "Mi agenda"}
+          description="Horas de Ecuador."
+          actions={
             <button
               type="button"
               onClick={() => setManualOpen(true)}
@@ -224,8 +219,8 @@ export default function AgendaPage() {
             >
               Registrar visita coordinada
             </button>
-          </div>
-        </header>
+          }
+        />
 
         {notice && (
           <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</div>
@@ -426,7 +421,6 @@ export default function AgendaPage() {
           </div>
         )}
       </Dialog>
-
       <Dialog
         open={cancelForm !== null}
         title="¿Cancelar la visita?"
@@ -484,6 +478,6 @@ export default function AgendaPage() {
           setReload((value) => value + 1); // Puede haber cambiado de semana
         }}
       />
-    </main>
+    </PageLayout>
   );
 }

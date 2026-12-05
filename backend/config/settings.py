@@ -112,7 +112,7 @@ if DB_ENGINE == "sqlite":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": Path(os.getenv("SQLITE_DB_PATH", str(BASE_DIR / "db.sqlite3"))).expanduser().resolve(),
         }
     }
 elif DB_ENGINE == "postgresql":
@@ -229,3 +229,11 @@ import os
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Fotos públicas; el expediente conserva su almacenamiento privado explícito.
+from config.media_storage import public_media_config
+
+STORAGES = {
+    "default": public_media_config(os.environ),
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}

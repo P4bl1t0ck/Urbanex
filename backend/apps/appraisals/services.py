@@ -16,6 +16,8 @@ comparables que envia el cliente.
 
 def subject_blocker(property_obj):
     '''Motivo por el que no se puede calcular (HU-05: datos minimos), o None.'''
+    if property_obj.operation_type != 'venta':
+        return 'El avalúo automático es solo para propiedades en venta; registra el valor de forma manual.'
     if not property_obj.area_m2 or property_obj.area_m2 <= 0:
         return 'La propiedad no tiene una superficie válida.'
     if property_obj.latitude is None or property_obj.longitude is None:
@@ -34,6 +36,7 @@ def find_candidates(property_obj, params, now=None):
         Property.objects
         .filter(
             property_type=property_obj.property_type,
+            operation_type=property_obj.operation_type,
             status__in=params['estados_comparables'],
             price__gt=0,
             area_m2__gt=0,
