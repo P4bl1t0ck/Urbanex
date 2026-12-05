@@ -61,8 +61,8 @@ export default function SiteNav() {
     <nav className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
-          href="/properties"
-          className="shrink-0 text-xl font-extrabold tracking-tight text-slate-900"
+          href="/"
+          className="shrink-0 text-xl font-extrabold tracking-tight text-slate-900 hover:text-blue-700 transition"
         >
           Urbanex
         </Link>
