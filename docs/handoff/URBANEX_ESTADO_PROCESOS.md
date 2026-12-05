@@ -4,6 +4,12 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · Ronda 10 cerrada: HU-35 (V-104 a V-106) y HU-36 (V-107 tras `51db8d2`, V-108 con observación) **Aprobado** por Pablo; DT-158 y DT-163 validados (nota en HU-31); V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29 |
+| Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevas secciones **HU-35** y **HU-36** (EP-6, PROC-06) en **Pruebas** (DS-53); notas en HU-29 (secuencia completa, repetición V-110 a V-112), HU-31 (DT-158 y DT-163), HU-33 (documentos de la oportunidad, DT-31) y HU-19 (409 con el inmueble Reservado); validación visual Pendiente (V-104 a V-112) |
+| Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: validación visual de HU-33, HU-31, HU-21 y HU-23 **Aprobado** por Pablo (V-96 a V-103); las cuatro siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #26 (notas añadidas, sin borrar filas) |
+| Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-09 pasa a **Listo** (nota aditiva en la sección HU-09; la fila resumen de Sebas no se reescribe) |
+| Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: nuevas secciones **HU-33** y **HU-31** (EP-5), **HU-21** y **HU-23** (EP-4) en **Pruebas** (DS-52); validación visual Pendiente (V-96 a V-103); nota en HU-30 (Perdida tampoco admite interacciones) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · cierre documental para push | 2026-11-13 · Nueve horas humanas y evidencia comprobadas; aclaración idéntica en ambos documentos; push autorizado por Sebas, sin apertura de PR |
 | Última actualización HU-10 · aclaraciones de auditoría | 2026-11-13 · Horas corregidas por Sebas, referencia de aceptación unificada y prueba Reservado diferida a HU-35 por decisión de Sebas |
@@ -106,6 +112,12 @@ Validación por dimensión: **Aprobado** · **Fallido** · **Pendiente** · **No
 | [HU-16](#hu-16) | Registrar interés desde el formulario | EP-4 | 3 | **Listo** (ídem) | Aprobado (ídem) | Aprobado (V-88 a V-90, Pablo, 2026-11-11) | Aprobado (V-88 a V-90) |
 | [HU-29](#hu-29) | Avanzar el estado de la oportunidad | EP-5 | 6 | **Listo** (ídem) | Aprobado (ídem) | Aprobado (V-91 a V-93, Pablo, 2026-11-11/12) | Aprobado (V-91 a V-93) |
 | [HU-30](#hu-30) | Registrar interacciones y negociación de precio | EP-5 | 6 | **Listo** (ídem) | Aprobado (ídem) | Aprobado (V-94, V-95, Pablo, 2026-11-12) | Aprobado (V-94, V-95) |
+| [HU-33](#hu-33) | Consultar una oportunidad y su seguimiento | EP-5 | 5 | **Pruebas** (lotes 5 y 6, 2026-11-13: documentos de la propiedad en la línea de tiempo de I-06A; DS-52) | Aprobado (suite SQLite de Estándares §4, 2026-11-13; PostgreSQL No ejecutado, DT-68) | ~~Pendiente (V-96, V-97)~~ Aprobado (V-96, V-97, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-96, V-97)~~ Aprobado (V-96, V-97, Pablo, 2026-11-25) |
+| [HU-31](#hu-31) | Marcar una oportunidad como perdida | EP-5 | 5 | **Pruebas** (lotes 5 y 6, 2026-11-13: `mark_lost()` + diálogo en I-06A; DS-52, DT-154) | Aprobado (ídem) | ~~Pendiente (V-98, V-99)~~ Aprobado (V-98, V-99, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-98, V-99)~~ Aprobado (V-98, V-99, Pablo, 2026-11-25) |
+| [HU-21](#hu-21) | Cancelar una visita | EP-4 | 4 | **Pruebas** (lotes 5 y 6, 2026-11-13: `cancel_visit()`, P-08 y agenda I-08; DS-52) | Aprobado (ídem) | ~~Pendiente (V-100, V-101)~~ Aprobado (V-100, V-101, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-100, V-101)~~ Aprobado (V-100, V-101, Pablo, 2026-11-25) |
+| [HU-23](#hu-23) | Registrar o reprogramar una visita coordinada | EP-4 | 4 | **Pruebas** (lotes 5 y 6, 2026-11-13: visita coordinada y reprogramación en I-08; DS-52) | Aprobado (ídem) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25) |
+| [HU-35](#hu-35) | Registrar el abono de reserva | EP-6 | 6 | **Pruebas** (lote 7, 2026-11-28: `ReservationDeposit`, `register_reservation()` y formulario en I-06A; DS-53) | Aprobado (suite SQLite de Estándares §4, 2026-11-28; PostgreSQL No ejecutado, DT-68) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) |
+| [HU-36](#hu-36) | Cargar la documentación de la transacción | EP-6 | 7 | **Pruebas** (lote 7, 2026-11-28: `Document.opportunity`, `GET/POST /api/documents/?opportunity=` y sección en I-06A; DS-53) | Aprobado (ídem) | ~~Pendiente (V-107, V-108)~~ ~~V-107 Fallido (Pablo, 2026-12-01: no descargaba la versión reemplazada; corregido el 2026-12-02, por repetir) · V-108 Pendiente~~ Aprobado (V-107 al repetir tras `51db8d2` y V-108, Pablo, 2026-12-02; V-108 con observación en (c), sin ID) | ~~Pendiente (V-107, V-108)~~ ~~V-107 Fallido (por repetir la descarga de la versión 1) · V-108 Pendiente~~ Aprobado (V-107 y V-108, Pablo, 2026-12-02) |
 | [HU-37](#hu-37) | Validar un documento | EP-6 | 7 | En Curso (regla de modelo adelantada) | Aprobado (solo modelo) | Pendiente | No aplicable aún |
 | [HU-44](#hu-44) | Gestionar usuarios internos | EP-1 | 1 | **Pruebas** | Pendiente de cierre técnico (suite 116/116 ejecutada en SQLite; suite PostgreSQL local no ejecutada) | V-33..V-39 Pendiente | V-33..V-42 Pendiente; no marcar como validada |
 | [HU-45](#hu-45) | Desbloquear una cuenta | EP-1 | 1 | Pruebas | Aprobado (120 pruebas backend en SQLite en memoria) | Aprobado (V-43; Sebas confirmó el flujo de desbloqueo y login el 2026-11-04) | Aprobado (V-43; Sebas, 2026-11-04, después del último ajuste) |
@@ -498,6 +510,7 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 | Contacto y oportunidad (RF-05): reutiliza o crea; canal Catálogo web; LOPDP con fecha y hora | `get_or_create_contact()` (contacto existente sin cambios, DS-28); oportunidad activa o nueva con el asesor de la propiedad; historial sin usuario con el motivo "Solicitud del cliente desde el portal" | `test_new_contact_creates_contact_opportunity_and_visit`, `test_existing_contact_reuses_opportunity_and_is_not_modified`, `test_requires_privacy_valid_phone_and_name` | Implementado y verificado |
 | La oportunidad pasa de Contacto Inicial a Visita Programada (no retrocede); 409 si ya tiene una visita Programada | `change_status()` (`backend/apps/opportunities/services.py`) | `test_status_does_not_go_back_when_opportunity_is_further`, `test_conflict_when_opportunity_already_has_a_scheduled_visit` | Implementado y verificado |
 | Endpoint público protegido: 3/min y 10/día por IP; la respuesta no trae el token ni datos del asesor y es igual exista o no el contacto | `VisitRequestView` con `VisitRequestBurstThrottle` y `VisitRequestDailyThrottle` (`backend/apps/visits/views.py`) | `VisitRequestThrottleTests`, `test_response_is_the_same_whether_contact_exists_or_not` | Implementado y verificado (los límites cuentan por proceso: DT-149) |
+- **(2026-11-28, lote 7, nota añadida)** Con el inmueble Reservado (HU-35, DS-53), `GET /api/visits/properties/<id>/free-slots/` y `POST /api/visits/properties/<id>/request/` responden **409 `property_reserved`** en vez de 404; `request_visit()` lo vuelve a comprobar con el inmueble bloqueado. Los demás estados no públicos siguen en 404 (`test_404_for_every_status_other_than_disponible_and_for_missing_property` ajustada; `ReservedPropertyVisitTests`). La ficha pública (Sebas) aún no lo usa: DT-167.
 
 ## HU-20
 
@@ -570,6 +583,7 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 | Solo el asesor asignado o el admin (`role == 'admin'`) | `get_queryset()` de la cartera (otro asesor: 404) y `can_manage_opportunity()` | `test_other_agent_gets_404_and_nothing_changes`, `test_anonymous_and_non_internal_users_are_rejected` | Implementado y verificado |
 
 - **Fuera del lote:** PERDIDA con motivo obligatorio (HU-31, siguiente bloque: DT-154); Reservada y Evaluación documental (HU-35, RF-10: C-09); el cierre que confirma el admin (RF-07).
+- **(2026-11-28, lote 7, nota añadida)** DS-53 quita el atajo del corte (C-09 resuelta): la secuencia es la completa de RF-06; a Reservada solo con el abono (HU-35), Reservada → Evaluación documental con el avance de un paso y Evaluación documental → Pendiente de cierre con el precio final, sin comprobación documental (DT-164). La barra de I-06A tiene 6 etapas. Pruebas ajustadas: `test_full_sequence_with_its_requirements`, `test_states_outside_the_cut_do_not_advance` y `test_price_only_on_the_step_to_pendiente_cierre_and_positive`. Las oportunidades que ya estaban en Pendiente de cierre se quedan así. V-91 a V-93 se repiten en la Ronda 10 (V-110 a V-112, Pendiente).
 
 ## HU-30
 
@@ -582,6 +596,103 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 | La negociación no modifica el precio público | `OpportunityInteraction` (`opportunities.0003`): CONTRAOFERTA con `offered_price` > 0, sin tocar `Property.price` ni `agreed_final_price` | `test_counteroffer_does_not_change_the_public_price`, `test_counteroffer_needs_a_positive_price_and_keeps_the_public_price` | Implementado y verificado; visual Pendiente (V-94) · **(2026-11-12)** validación visual aprobada (V-94, Pablo) |
 | El historial no es editable retroactivamente | `save()`, `delete()` y el QuerySet bloquean cambios y borrados; admin de solo lectura; `CheckConstraint` de precio y autor | `OpportunityInteractionModelTests` (13 pruebas) | Implementado y verificado |
 | Registrar NOTA o CONTRAOFERTA (SISTEMA solo el backend), con visita opcional de la misma oportunidad; en Cierre no se registran nuevas | `add_interaction()`; `GET`/`POST /api/opportunities/<id>/interactions/`; formulario y línea de tiempo en I-06A | `InteractionApiTests` (8 pruebas) | Implementado y verificado; visual Pendiente (V-95) · **(2026-11-12)** validación visual aprobada (V-95, Pablo) |
+
+- **(2026-11-13, lotes 5 y 6, nota añadida)** Desde HU-31 (DS-52, cambia DS-50 punto 5), una oportunidad **Perdida** tampoco admite interacciones nuevas (`accepts_interactions()`). La prueba del lote 4 `test_closed_opportunity_rejects_new_interactions_but_lost_one_accepts` pasa a `test_closed_or_lost_opportunity_rejects_new_interactions`. El backend sí deja entradas SISTEMA por las visitas (HU-21, HU-23).
+
+## HU-33
+
+**Consultar una oportunidad y su seguimiento** · EP-5 · RF-06 · Pantalla I-06A (`/dashboard/opportunities/[id]`) · URB-33, lotes 5 y 6 · Estado: **Pruebas** (2026-11-13; validación visual Pendiente, V-96 y V-97)
+
+**Proceso (PROC-05):** el asesor asignado (o el admin) abre la oportunidad y ve en una sola línea de tiempo, de lo más reciente a lo más antiguo, los cambios de estado, las interacciones (notas, contraofertas y entradas del sistema) y los documentos del expediente de la propiedad.
+
+**Mapa de lo que ya existía (I-06A, lote 4):** estado y barra de progreso, historial de estados, interacciones y contraofertas en orden cronológico (`buildTimeline`) y permisos (otro asesor: 404). **Se construyó solo lo que faltaba:** los documentos vinculados (DS-52).
+
+| Criterio (Avance de épicas §5; Anexo 2) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Muestra estado, interacciones y documentos vinculados | `OpportunityDetailSerializer.documents` (`document_summary()`, sin archivo ni enlace) en `backend/apps/opportunities/serializers.py`; `buildTimeline(history, interactions, documents)` en `frontend/lib/opportunityPipeline.ts`; insignia "Documento" en I-06A. Son los documentos **de la propiedad** (DT-31 sigue abierta para HU-36) | `test_documents_of_the_property_in_upload_order_without_file_data`, `test_other_agent_does_not_see_the_documents_and_admin_does`, `test_detail_has_next_status_history_interactions_and_visits` | Implementado y verificado; visual Pendiente (V-96) |
+| El historial se presenta en orden cronológico | Orden por `created_at` en el backend (modelos e `id`) y en `buildTimeline` (con la misma hora: estado, interacción, documento) | `test_history_and_interactions_are_chronological`, `test_list_is_chronological_and_includes_system_entries`, `npm test` "buildTimeline suma los documentos de la propiedad en orden cronológico (HU-33)" | Implementado y verificado; visual Pendiente (V-97) |
+| El asesor ve las suyas y el admin todas (DS-52 b) | `get_queryset()` sin cambios (HU-34) | `test_other_agent_gets_404_and_admin_sees_it` | Implementado y verificado (ya validado en V-95 para el detalle) |
+
+- **(2026-11-25, nota añadida)** Validación visual **Aprobado** por Pablo: V-96 (documentos en la línea de tiempo, sin enlace de descarga) y V-97 (orden de la más reciente a la más antigua), en `Project_Progress.md`, Ronda 9. Los dos primeros criterios pasan a Validado. HU-33 sigue en **Pruebas** hasta la auditoría §11 y el merge del PR #26.
+- **(2026-11-28, lote 7, nota añadida)** HU-36 (DS-53, cierra DT-31): la línea de tiempo suma los documentos de la oportunidad, con `scope` para distinguirlos ("Documento de la propiedad" o "Documento de la transacción"); prueba `TransactionDocumentsInTimelineTests`.
+
+## HU-31
+
+**Marcar una oportunidad como perdida** · EP-5 · RF-06 · Pantalla I-06A · URB-32, lotes 5 y 6 · Estado: **Pruebas** (2026-11-13; validación visual Pendiente, V-98 y V-99) · DT-154 resuelto en código
+
+**Proceso (PROC-05, paso 13 "sin interés"):** el asesor asignado (o el admin) pulsa "Marcar como perdida", elige el motivo de la lista y, si quiere, escribe una observación. La oportunidad pasa a Perdida de forma definitiva y sus visitas Programadas se cancelan.
+
+| Criterio (Avance de épicas §5; Anexo 2) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Exige un motivo | `mark_lost()` con `LOSS_REASONS` (Precio, Eligió otra propiedad, No responde, Sin financiamiento, Desistió, Otro) y observación opcional de hasta 1000 caracteres; texto en `loss_or_reversion_reason` y en el historial inmutable; `POST /api/opportunities/<id>/lose/`; diálogo con lista en I-06A | `test_reason_is_required_and_must_be_in_the_list`, `test_reason_and_optional_notes_are_kept_in_the_immutable_history`, `test_without_notes_only_the_reason_is_saved`, `test_notes_longer_than_1000_are_rejected` | Implementado y verificado; visual Pendiente (V-98) |
+| Puede hacerse desde cualquier estado | Cualquier estado activo (DS-28); Cierre y Perdida responden 400. Definitiva: sin interacciones ni avance; libera la regla de una activa por contacto e inmueble; cancela las visitas Programadas | `test_can_be_marked_from_every_active_status`, `test_it_is_final_closed_or_lost_cannot_be_marked_again`, `test_lost_opportunity_accepts_no_interactions_nor_advance`, `test_contact_can_open_a_new_opportunity_after_the_loss`, `test_programmed_visits_are_cancelled_and_free_their_slot` | Implementado y verificado; visual Pendiente (V-99) |
+| Solo el asesor asignado o el admin | `can_manage_opportunity()` y la cartera (otro asesor: 404) | `test_admin_can_mark_and_other_agent_gets_404`, `test_anonymous_is_rejected` | Implementado y verificado |
+
+- **Pendiente:** Perdida desde un estado con reserva cuando llegue HU-35 (DT-158).
+- **(2026-11-28, lote 7, nota añadida)** DT-158 (DS-53): de Reservada en adelante `mark_lost()` responde 400 "requiere la reversión de la reserva por el admin (HU-42)"; I-06A muestra ese texto en lugar del botón. `test_can_be_marked_from_every_active_status` excluye esos estados y los cubre `ReservationLossRuleTests`. DT-163: al cancelar las visitas, un correo por visita al asesor que la atiende si es distinto del de la oportunidad, en `on_commit` (`LostVisitNoticeTests`, 5). Validación visual Pendiente (V-106 y V-109).
+- **(2026-12-02, nota añadida, Ronda 10)** DT-158 validado: V-106 **Aprobado** por Pablo (2026-12-01). DT-163 validado: V-109 **Aprobado** por Pablo (2026-12-02, 19:02; un correo al asesor de la visita y ninguno al de la oportunidad). Los dos pasan a **Resuelto** en la Deuda.
+- **(2026-11-25, nota añadida)** Validación visual **Aprobado** por Pablo: V-98 (motivo obligatorio) y V-99 (desde Visita programada y En negociación, definitiva, visita cancelada y franja libre; Contacto inicial y Pendiente de cierre los cubre `test_can_be_marked_from_every_active_status`), en `Project_Progress.md`, Ronda 9. HU-31 sigue en **Pruebas** hasta la auditoría §11 y el merge del PR #26.
+
+## HU-21
+
+**Cancelar una visita** · EP-4 · RF-04 · Pantallas P-08 (`/visits/[token]`) e I-08 (`/dashboard/agenda`) · URB-25, lotes 5 y 6 · Estado: **Pruebas** (2026-11-13; validación visual Pendiente, V-100 y V-101)
+
+**Proceso (PROC-04):** el cliente cancela desde el enlace de su correo hasta 1 hora antes; el asesor (o el admin) cancela desde su agenda, con motivo, hasta la hora de inicio. La hora queda libre y, si era la única visita, la oportunidad vuelve a Contacto inicial.
+
+| Criterio (backlog §10 del contexto maestro; Anexo 2 de la tesis **POR CONFIRMAR**) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Enlace válido y solo antes de la hora (cliente: hasta 1 h antes; asesor o admin: hasta el inicio, con motivo) | `cancel_visit()` en `backend/apps/visits/services.py`; `POST /api/visits/public/<token>/cancel/` (público, 30/min por IP, 404 igual que P-08) y `POST /api/visits/<id>/cancel/`; `can_cancel` y `cancel_until` en P-08; botón y diálogo en P-08 y en I-08 | `ClientVisitCancelTests` (5), `AgentVisitCancelTests` (6) | Implementado y verificado; visual Pendiente (V-100) |
+| Libera la franja en la agenda del asesor y retrocede la oportunidad si aplica; queda en el historial | Visita Cancelada (`free_slots()` solo resta Programadas); Visita programada → Contacto inicial si no quedan visitas activas (DS-39); entrada SISTEMA; correo al asesor (cancela el cliente) o al cliente si dio correo (cancela el asesor); 409 si ya no estaba Programada | `test_client_cancels_frees_the_slot_and_opportunity_goes_back`, `test_other_active_visit_keeps_visita_programada`, `test_agent_cancels_with_reason_and_client_is_notified`, `test_already_cancelled_is_409_and_started_or_unknown_is_404` | Implementado y verificado; visual Pendiente (V-101) |
+
+- **(2026-11-25, nota añadida)** Validación visual **Aprobado** por Pablo: V-100 (cliente por enlace, aviso de menos de 1 hora y asesor con motivo) y V-101 (franja libre y retroceso a Contacto inicial; la doble cancelación la cubre `test_already_cancelled_is_409_and_started_or_unknown_is_404`), en `Project_Progress.md`, Ronda 9. HU-21 sigue en **Pruebas** hasta la auditoría §11 y el merge del PR #26.
+
+## HU-23
+
+**Registrar o reprogramar una visita coordinada** · EP-4 · RF-04 · Pantalla I-08 (`/dashboard/agenda`) · URB-26, lotes 5 y 6 · Estado: **Pruebas** (2026-11-13; validación visual Pendiente, V-102 y V-103)
+
+**Proceso (PROC-04):** cuando la visita se acuerda por WhatsApp, el asesor la registra en su agenda (propiedad, franja libre y datos del cliente) y, si hace falta, la cambia de hora; el cliente recibe el aviso por correo si lo dio y, si no, el asesor le avisa por WhatsApp (queda en el historial).
+
+| Criterio (backlog §10 del contexto maestro; Anexo 2 de la tesis **POR CONFIRMAR**) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| El asesor registra a mano la visita coordinada, sin doble reserva y con 30 min de antelación | `register_coordinated_visit()` reutiliza `request_visit()` (HU-19) con `registered_by`, canal WhatsApp y `agent_lead_time()`; contacto por celular (DS-28); `POST /api/visits/coordinated/`, `GET /api/visits/coordinated/free-slots/`; `?mine=1` en `eligible-properties`; `ManualVisitDialog` en I-08 | `CoordinatedVisitTests` (9), `test_mine_filters_the_agent_properties_but_not_for_admin` | Implementado y verificado; visual Pendiente (V-102) |
+| Reprogramar sin solapes y notificar | `reschedule_visit()` (mismo registro y enlace; franja exacta de `agent_free_slots()` con el asesor bloqueado); `POST /api/visits/<id>/reschedule/`, `GET /api/visits/<id>/reschedule-slots/`; correo al cliente (y al otro asesor) en consola; sin correo: historial "le avisa por WhatsApp"; `RescheduleVisitDialog` en I-08 | `RescheduleVisitTests` (7) | Implementado y verificado; visual Pendiente (V-103) |
+
+- **Regresión del lote 3:** `request_visit()` llamado como antes (cliente) se comporta igual; lo cubren `VisitRequestTests` y `VisitNotificationTests` sin cambios.
+- **(2026-11-25, nota añadida)** Validación visual **Aprobado** por Pablo: V-102 (visita coordinada, contacto existente por celular, sin correo y con correo) y V-103 (reprogramar sin solapes, con aviso y P-08 con la hora nueva), en `Project_Progress.md`, Ronda 9. HU-23 sigue en **Pruebas** hasta la auditoría §11 y el merge del PR #26.
+
+## HU-35
+
+**Registrar el abono de reserva** · EP-6 · RF-06, RF-07 · Pantalla I-06A (`/dashboard/opportunities/[id]`) · URB-39, lote 7 · Estado: **Pruebas** (2026-11-28; validación visual Pendiente, V-104 a V-106)
+
+**Proceso (PROC-06, paso 1):** con la oportunidad En negociación, el asesor asignado (o el admin) registra el abono recibido por los medios de la empresa (la plataforma no cobra). En un solo paso la oportunidad pasa a Reservada, el inmueble a Reservado y las demás oportunidades activas del inmueble quedan congeladas.
+
+| Criterio (Anexo 2; RF-06) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Cambia el inmueble a estado Reservado | `register_reservation()` (`backend/apps/opportunities/services.py`): con la oportunidad y el inmueble bloqueados crea `ReservationDeposit` (migración `opportunities.0004`, inmutable, como máximo uno vigente), copia el monto en `reservation_amount`, pasa la oportunidad a Reservada con su historial y el inmueble a `reservador` (Reservado, DT-16); `POST /api/opportunities/<id>/reservation/`; formulario, confirmación y recuadro del abono en I-06A | `test_deposit_reserves_opportunity_and_property_in_one_step`, `test_it_is_atomic_if_a_step_fails_nothing_is_saved`, `test_required_fields_and_their_rules`, `ReservationDepositModelTests` (5) | Implementado y verificado; visual Pendiente (V-104) |
+| Bloquea nuevas reservas y el contacto directo desde el portal | Otra reserva sobre el inmueble y el avance o el abono de una congelada (`is_frozen()`, calculado) responden 409 `property_reserved`; las franjas libres, la solicitud de visita del portal y la visita coordinada (HU-23) también (`backend/apps/visits/views.py` y `request_visit()`, que lo vuelve a comprobar con el inmueble bloqueado). Las visitas Programadas de las congeladas se mantienen | `test_second_reservation_on_the_same_property_returns_409`, `FrozenOpportunityTests` (5), `ReservedPropertyVisitTests` (4) | Implementado y verificado; visual Pendiente (V-105). La ficha pública de Sebas aún no lee el 409 (DT-167) |
+| Solo el asesor asignado o el admin; queda en el historial con usuario, fecha y hora | `can_manage_opportunity()` y la cartera (otro asesor: 404); `change_status()` con el texto del abono | `test_admin_can_register_and_other_agent_gets_404`, `test_deposit_reserves_opportunity_and_property_in_one_step` | Implementado y verificado |
+
+- **Después de Reservada (DS-53, opción B):** Reservada → Evaluación documental con el avance de HU-29 y Evaluación documental → Pendiente de cierre solo con el precio final; el bloqueo documental llega con HU-37 (DT-164).
+- **Perdida con reserva (DT-158):** de Reservada en adelante, 400 "requiere la reversión de la reserva por el admin (HU-42)"; prueba `ReservationLossRuleTests` (V-106).
+- **Fuera del lote:** reversión de la reserva (HU-42), reapertura (HU-43) y Lista de Interesados (HU-13/HU-14, DT-167). `ReservationDeposit.is_current` queda listo para HU-42.
+- **(2026-12-02, nota añadida, Ronda 10)** V-104, V-105 y V-106 **Aprobado** por Pablo (2026-12-01, 22:32 a 22:55; detalle en `Project_Progress.md`). HU-35 sigue en **Pruebas** hasta la auditoría §11 y el merge.
+
+## HU-36
+
+**Cargar la documentación de la transacción** · EP-6 · RF-10 · Pantalla I-06A, sección "Documentos de la transacción" (I-13 queda para HU-38) · URB-40, lote 7 · Estado: **Pruebas** (2026-11-28; validación visual Pendiente, V-107 y V-108)
+
+**Proceso (PROC-06, paso 2):** desde Reservada hasta Pendiente de cierre, el asesor de la oportunidad (o el admin) sube las escrituras, certificados y el comprobante de abono; un reemplazo crea una versión nueva y nada se borra.
+
+| Criterio (Anexo 2; RF-10) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Los documentos se versionan, no se eliminan | `Document.opportunity` con la regla "exactamente uno" (`document_property_xor_opportunity`, migración `documents.0003`) y versionado por oportunidad y tipo; reutiliza `Document.upload_new_version()` de HU-03 a través de `upload_transaction_document()`; `POST /api/documents/` con `opportunity`; la API no permite editar ni borrar | `test_replacement_creates_a_new_version_and_keeps_the_previous_one`, `test_versions_are_counted_per_opportunity_and_type_apart_from_the_property`, `test_database_enforces_exactly_one_owner`, y las pruebas de HU-03 (`DocumentModelTests`, `DocumentApiTests`) sin cambios | Implementado y verificado; visual Pendiente (V-107) |
+| La versión vigente es la más reciente | `is_current_version` (la anterior se retira en la misma transacción); `GET /api/documents/?opportunity=<id>` da las vigentes y `&all_versions=1` todas; I-06A agrupa por tipo con la vigente arriba (`groupDocumentVersions`) | `test_replacement_creates_a_new_version_and_keeps_the_previous_one`, `npm test` (`groupDocumentVersions`) | Implementado y verificado; visual Pendiente (V-107) |
+| Tipos permitidos y privacidad (RF-10) | PDF o imagen de hasta 20 MB por los primeros bytes (HU-03); todos los tipos menos el contrato de corretaje, más "Comprobante de abono" (solo de la transacción); desde Reservada; solo el asesor de la oportunidad y el admin (ajeno o inexistente: 404; el captador no los ve); descarga protegida `GET /api/documents/<uuid>/file/` | `test_only_the_opportunity_agent_and_the_admin_see_them`, `test_types_all_but_brokerage_plus_the_deposit_receipt`, `test_only_from_reservada_until_pendiente_de_cierre`, `test_rejects_spoofed_content_type_and_files_over_20mb`, `test_assigned_agent_downloads_with_the_protected_endpoint` | Implementado y verificado; visual Pendiente (V-108) |
+
+- **Línea de tiempo (HU-33, cierra DT-31):** el detalle suma los documentos de la oportunidad con `scope` ("Documento de la transacción" en I-06A); prueba `TransactionDocumentsInTimelineTests`.
+- **Fuera del lote:** aprobar o rechazar (HU-37), URL firmada en Supabase Storage (HU-38, DT-69) y alertas de vigencia (HU-39). Subida y descarga sin renovar el token: DT-165.
+- **(2026-12-02, nota añadida, Ronda 10)** V-107 **Fallido** (Pablo, 2026-12-01, 23:08): la versión 1 reemplazada no se descargaba (404 "No Document matches the given query"). Causa: `DocumentViewSet.get_queryset()` (`backend/apps/documents/views.py`) dejaba solo la vigente también en la descarga; ahora ese filtro aplica solo al listado (`51db8d2`; corrige también el expediente de HU-03). Pruebas `test_replaced_version_is_downloadable_by_deal_agent_and_admin_only` y `test_replaced_version_is_downloadable_by_owner_and_admin_only` (asesor y admin 200 con el archivo de la versión 1; ajenos 404). Falta repetir la descarga en V-107 y hacer V-108. Observación de la carga en I-06A: DT-169. HU-36 sigue en **Pruebas**.
+- **(2026-12-02, nota añadida, Ronda 10 completa)** V-107 **Aprobado** al repetir la descarga de la versión 1 tras `51db8d2` (Pablo, ~18:35) y V-108 **Aprobado** (Pablo, 18:59) con una observación en (c): el asesor B no vio datos de Ana (backend 404), pero la navegación terminó en `/dashboard` en lugar de "Oportunidad no encontrada"; registrada sin ID en Deuda §3 (Potencial, causa probable en `SiteNav.tsx`). HU-36 sigue en **Pruebas** hasta la auditoría §11 y el merge del PR #29.
 
 ## Plan de reparto (2026-11-08) **[PLAN]**
 
@@ -607,6 +718,10 @@ Decisión de Pablo (2026-11-08, PR #18). **No cambia ningún estado:** cada HU s
 | C-08 | Pueden existir valores heredados `cliente` en bases de datos, aunque `User.Role` ya solo define `admin` y `asesor`; RF-12 solo reconoce esos dos roles internos | Valores históricos en base vs `models.py` / RF-12 | **Confirmada por Pablo el 2026-10-31 (DS-30):** los clientes no tienen cuenta; eliminar `cliente`. Superusuarios cliente pasan a `admin`; las demás cuentas pasan a `asesor` inactivo con motivo `rol cliente eliminado (C-08)` |
 
 > **Nota añadida (Pablo, 2026-11-03), rama `feat/URB-30-34-HU-27-HU-34-oportunidades`:** la fila C-08 queda con el texto de `develop`. En esta rama decía "confirmada por Pablo (2026-11-01)"; la confirmación vale desde el **2026-10-31 (DS-30)**. El 2026-11-01 Pablo la repitió al cerrar DT-105 en código (FX-23, `033b845`): solo hay roles `admin` y `asesor`, el cliente es anónimo (sin cuenta) y las pruebas de oportunidades ya no usan `role='cliente'`.
+
+### Actualización aditiva HU-09 (2026-11-13, merge del PR #24): HU-09 en Listo
+
+~~Pruebas~~ **Listo**: V-45 aprobada por Sebas (2026-11-10, 14:59 Bogotá; los 2 criterios), PR #24 auditado (§11: apta, según Pablo, 2026-11-13) y fusionado en `develop` (`c420e56`, 2026-11-13); decisión de Pablo. La fila resumen de HU-09 ("En Curso") es de Sebas y no se reescribe (`AGENTS.md` §4): prevalece esta nota. Hallazgos de la auditoría registrados aparte: DT-160 y C-11 (Deuda técnica).
 
 ### Actualización aditiva HU-09 (2026-11-13, Pablo con Claude Code): estado vigente frente a la fila resumen
 

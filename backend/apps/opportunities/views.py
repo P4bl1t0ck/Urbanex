@@ -20,28 +20,38 @@ from .serializers import (
     EligiblePropertySerializer,
     InteractionCreateSerializer,
     InteractionSerializer,
+    MarkLostSerializer,
     OpportunityDetailSerializer,
     OpportunityOpenSerializer,
     OpportunitySerializer,
+    ReservationCreateSerializer,
     StatusChangeSerializer,
     WebInterestSerializer,
 )
 from .services import (
     InterestNotAccepted,
     OpportunityConflict,
+    PropertyReserved,
     add_interaction,
     advance_status,
     agent_whatsapp_number,
     assignable_agents,
     eligible_properties,
     is_internal_user,
+    mark_lost,
     open_manual_opportunity,
+    register_reservation,
     register_web_interest,
 )
 
 # DT-01: TIME_ZONE sigue en UTC. El rango de fechas de HU-34 se interpreta en hora de Ecuador
 # (DS-28), para que una oportunidad abierta de noche no aparezca en el dia siguiente.
 ECUADOR_TZ = ZoneInfo('America/Guayaquil')
+
+
+def property_reserved_response(error):
+    '''HU-35 (DS-53): 409 con codigo estable para el inmueble Reservado o la oportunidad congelada.'''
+    return Response({'code': error.code, 'detail': str(error)}, status=status.HTTP_409_CONFLICT)
 
 
 class IsInternalUser(permissions.BasePermission):
@@ -117,6 +127,18 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     GET  /api/opportunities/<id>/interactions/  -> HU-30, orden cronologico
     POST /api/opportunities/<id>/interactions/
          {"interaction_type": "NOTA"|"CONTRAOFERTA", "notes", "offered_price"?, "visit"?}
+
+    Lotes 5 y 6 (DS-52):
+    GET  /api/opportunities/<id>/ -> tambien los documentos de la propiedad (HU-33)
+    GET  /api/opportunities/eligible-properties/?mine=1 -> el asesor, solo las suyas (HU-23)
+    POST /api/opportunities/<id>/lose/ {"loss_reason", "notes"?}  -> HU-31, Perdida
+
+    Lote 7 (DS-53):
+    POST /api/opportunities/<id>/reservation/ {"amount", "paid_on", "method", "reference"?}
+         -> HU-35: abono, oportunidad Reservada e inmueble Reservado en una transaccion;
+            409 property_reserved si el inmueble ya esta Reservado (otra reserva o congelada)
+    POST /api/opportunities/<id>/status/ -> 409 property_reserved si esta congelada
+    POST /api/opportunities/<id>/lose/   -> 400 de Reservada en adelante (HU-42, DT-158)
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
     http_method_names = ['get', 'post', 'head', 'options']
@@ -133,6 +155,9 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             # Los filtros de la cartera no aplican al detalle ni a sus acciones.
             return queryset.prefetch_related(
                 'status_history__changed_by', 'interactions__author', 'visits',
+                'property__documents__uploaded_by',  # HU-33 (DS-52)
+                'documents__uploaded_by',  # HU-36 (DS-53)
+                'reservation_deposits__registered_by',  # HU-35 (DS-53)
             )
         return filter_opportunities(queryset, self.request.query_params)
 
@@ -150,6 +175,46 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                 target_status=data.validated_data['status'],
                 agreed_final_price=data.validated_data['agreed_final_price'],
             )
+        except DjangoPermissionDenied as error:
+            raise PermissionDenied(str(error))
+        except DjangoValidationError as error:
+            raise to_drf_error(error)
+        except PropertyReserved as error:
+            return property_reserved_response(error)
+        return Response(OpportunityDetailSerializer(self.get_object()).data)
+
+    @action(detail=True, methods=['post'])
+    def reservation(self, request, pk=None):
+        '''HU-35 (DS-53): POST /api/opportunities/<id>/reservation/.'''
+        opportunity = self.get_object()
+        data = ReservationCreateSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        try:
+            register_reservation(
+                opportunity_id=opportunity.pk, user=request.user, amount=values['amount'],
+                paid_on=values['paid_on'], method=values['method'],
+                reference=values['reference'],
+            )
+        except DjangoPermissionDenied as error:
+            raise PermissionDenied(str(error))
+        except DjangoValidationError as error:
+            raise to_drf_error(error)
+        except PropertyReserved as error:
+            return property_reserved_response(error)
+        return Response(OpportunityDetailSerializer(self.get_object()).data,
+                        status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['post'])
+    def lose(self, request, pk=None):
+        '''HU-31 (DS-52): POST /api/opportunities/<id>/lose/ {"loss_reason", "notes"?}.'''
+        opportunity = self.get_object()
+        data = MarkLostSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            mark_lost(opportunity_id=opportunity.pk, user=request.user,
+                      loss_reason=data.validated_data['loss_reason'],
+                      notes=data.validated_data['notes'])
         except DjangoPermissionDenied as error:
             raise PermissionDenied(str(error))
         except DjangoValidationError as error:
@@ -207,6 +272,10 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     @action(detail=False, methods=['get'], url_path='eligible-properties')
     def eligible_properties(self, request):
         properties = eligible_properties().prefetch_related('images').order_by('title')
+        # HU-23 (DS-52): ?mine=1 -> el asesor solo ve las que atiende (visita coordinada);
+        # el admin las ve todas.
+        if request.query_params.get('mine') == '1' and request.user.role != 'admin':
+            properties = properties.filter(agent=request.user)
         return Response(
             EligiblePropertySerializer(properties, many=True, context={'request': request}).data
         )
