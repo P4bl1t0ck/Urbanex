@@ -16,6 +16,8 @@ comparables que envia el cliente.
 
 def subject_blocker(property_obj):
     '''Motivo por el que no se puede calcular (HU-05: datos minimos), o None.'''
+    if property_obj.operation_type != 'venta':
+        return 'El avalúo automático es solo para propiedades en venta; registra el valor de forma manual.'
     if not property_obj.area_m2 or property_obj.area_m2 <= 0:
         return 'La propiedad no tiene una superficie válida.'
     if property_obj.latitude is None or property_obj.longitude is None:
