@@ -1,8 +1,11 @@
 # Continuidad de trabajo — HU-11 y fixes asociados
 
-**Fecha de corte:** 2026-11-20  
-**Rama:** `feat/URB-14-HU-11-ficha-detalle`  
-**Estado:** trabajo local pendiente de commit; no hay PR abierto por esta sesión.  
+**Fecha de corte:** 2026-11-20
+
+**Rama:** `feat/URB-14-HU-11-ficha-detalle`
+
+**Estado:** trabajo local pendiente de commit; no hay PR abierto por esta sesión.
+
 **Propósito:** permitir retomar el trabajo sin depender del historial del chat. No sustituye `AGENTS.md` ni los documentos de seguimiento existentes.
 
 ## 1. Cómo retomar de forma segura
@@ -176,4 +179,3 @@ Las seis capturas antiguas de `evidence/HU11-ux/` no cubren necesariamente la in
 - La base SQLite, imágenes locales y documentos privados no se incluyen en commits.
 - Las migraciones `users.0010` y `telemetry.0001` no se editan; no ejecutar migraciones contra Supabase desde esta rama.
 - La telemetría no debe presentarse como medición de factura ni de usuarios únicos.
-
