@@ -81,6 +81,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
 
+### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · limpieza de alcance, ajustes de Pablo e integración de `origin/develop`
+- **Hecho:** respaldada telemetría y `/dashboard/dev` en la rama `feat/telemetry-estadisticas` (`4fe929d`); retirada telemetría de `feat/URB-14-HU-11-ficha-detalle` (`f95b291`, `8b8fcfb`, `1f7503e`, `c4039b3`). Aplicados los ajustes pedidos por Pablo: avalúo automático solo para `venta` con HTTP 400 y aviso manual en `arriendo` (`0ecd4ee`); `"referencial"` junto al precio en ficha y checkbox explícito de confirmación por correo en `VisitRequestForm` (`a05d792`). Integrado `origin/develop` (`a13e8ab`, PR #29) en `1911083`, resolviendo `agenda/page.tsx` con `PageLayout`/`PageHeader` + botón *"Registrar visita coordinada"* y diálogos de lotes 5 y 6, y conservando ambas partes en `Project_Progress.md` y `URBANEX_DEUDA_TECNICA.md`. Registrados `DS-41`, `DT-124`, `DT-125` y `DT-126`.
+- **Evidencia:** backend SQLite `Ran 493 tests in 212.560s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `60/60`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`15/15` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** commit de esta documentación, `git push origin feat/URB-14-HU-11-ficha-detalle`, auditoría §11 en chat nuevo de solo lectura y apertura de PR hacia `develop` (recordar clave Jira `URB-15` y avisar `pipenv install` tras el merge por `cloudinary`).
+- **Siguiente paso:** hacer commit de docs + push de la rama y ejecutar la auditoría §11.
+
 ### Sincronización de contexto maestro y corrección de login - 2026-11-21
 
 Se toma `docs/handoff/URBANEX_MASTER_CONTEXT.md` como fuente conforme a `AGENTS.md` y se sincroniza su copia de raíz. D-05 queda Resuelta en la tabla y se identifica como política personalizada aprobada por Pablo el 2026-11-06 15:06 (-05:00), según Sebas; no es Opción A ni la recomendación B. Se corrigen los resúmenes activos de Deuda, Seguridad y Avance que aún la llamaban pendiente. También se actualiza el texto neutral de login, idéntico para cuenta bloqueada y credenciales erróneas: «No se pudo iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.». Sin cambio de la regla de bloqueo, tokens o permisos.
