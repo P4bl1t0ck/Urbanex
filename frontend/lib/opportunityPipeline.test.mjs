@@ -118,3 +118,51 @@ test("groupDocumentVersions deja la vigente arriba y las anteriores de la más n
   assert.deepEqual(deeds.previous.map((row) => row.version), [2, 1]);
   assert.deepEqual(groups[0].previous, []);
 });
+
+// Lote 8 (DS-54): validaciones y vista previa del recuadro de cierre del admin.
+// Se importan aquí, al final, para no tocar el bloque de imports de arriba.
+const { MAX_ADMIN_REASON, centsToText, commissionPreview, isPercent, priceDiffers } = await import(
+  "./opportunityPipeline.ts"
+);
+
+test("isPercent: comisión total > 0 y hasta 100; captador de 0 a 100; hasta 2 decimales", () => {
+  for (const ok of ["3", "2.5", "0.01", "100", " 50 "]) {
+    assert.equal(isPercent(ok), true, ok);
+  }
+  for (const bad of ["0", "100.01", "101", "abc", "3.555", "", "-1", "1e2"]) {
+    assert.equal(isPercent(bad), false, bad);
+  }
+  assert.equal(isPercent("0", { allowZero: true }), true);
+  assert.equal(isPercent("150", { allowZero: true }), false);
+});
+
+test("priceDiffers pide motivo solo si el precio confirmado cambia", () => {
+  assert.equal(priceDiffers("182000", "182000.00"), false);
+  assert.equal(priceDiffers("182000.00", "182000.00"), false);
+  assert.equal(priceDiffers("180000", "182000.00"), true);
+  assert.equal(priceDiffers("182000.01", "182000.00"), true);
+  assert.equal(priceDiffers("abc", "182000.00"), false);
+  assert.equal(priceDiffers("0", "182000.00"), false);
+  assert.equal(priceDiffers("180000", null), false);
+});
+
+test("commissionPreview calcula en centavos y redondea la mitad hacia arriba, como el backend", () => {
+  // 3 % de 140.000 = 4.200; el captador 50 % = 2.100; el asesor recibe el resto.
+  assert.deepEqual(commissionPreview("140000", "3", "50"), { total: 420000, listing: 210000, agent: 210000 });
+  // 1.000,50 × 3,33 % = 33,31665 → 33,32; la mitad de 33,32 es 16,66.
+  assert.deepEqual(commissionPreview("1000.50", "3.33", "50"), { total: 3332, listing: 1666, agent: 1666 });
+  // 3 % de 1.111 = 33,33; la mitad es 16,665 → 16,67 para el captador y 16,66 para el asesor.
+  assert.deepEqual(commissionPreview("1111", "3", "50"), { total: 3333, listing: 1667, agent: 1666 });
+  assert.equal(commissionPreview("1000", "3.333", "50"), null); // más de 2 decimales: no se calcula
+  assert.deepEqual(commissionPreview("100", "10", "0"), { total: 1000, listing: 0, agent: 1000 });
+  assert.equal(commissionPreview("0", "3", "50"), null);
+  assert.equal(commissionPreview("140000", "0", "50"), null);
+  assert.equal(commissionPreview("140000", "3", "101"), null);
+});
+
+test("centsToText y el límite del motivo", () => {
+  assert.equal(centsToText(420000), "4200.00");
+  assert.equal(centsToText(1667), "16.67");
+  assert.equal(centsToText(0), "0.00");
+  assert.equal(MAX_ADMIN_REASON, 1000);
+});
