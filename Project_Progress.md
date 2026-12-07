@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
-| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (desde `develop` `a13e8ab`): HU-40 a HU-43 implementadas (DS-54, C-12); **Ronda 11** (V-113 a V-122) redactada en Pendiente; commits locales por capa, sin push; bloque nuevo de IDs pendiente del ok de Pablo |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (desde `develop` `a13e8ab`): HU-40 a HU-43 implementadas (DS-54, C-12); **Ronda 11** (V-113 a V-122) redactada en Pendiente; commits por capa; DT-170 a DT-173 (bloque nuevo aprobado por Pablo); push y PR en borrador por orden de Pablo |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
@@ -90,19 +90,19 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - Recuadro "Cierre (administrador)" en I-06A y botón "Cola de cierre", ambos solo para el admin.
 - Comando `setup_closing_demo` y **Ronda 11** (V-113 a V-122), en Pendiente.
 - DT-168 parcial.
-- Commits locales por capa, sin push: `ec19e21` modelo · `e0c42eb` API y pruebas · `5058971` comando demo · `a079a51` frontend · más este commit de documentos.
+- Commits por capa: `ec19e21` modelo · `e0c42eb` API y pruebas · `5058971` comando demo · `a079a51` frontend · más este commit de documentos.
 - Suite y resultados: Estándares §4 (2026-12-07).
+- **IDs (ok de Pablo, 2026-12-07):** bloque DT-170..199 para Pablo y DT-200..229 para Sebas (después de su DT-127..139); DS y V siguen correlativos. H1 a H4 quedaron como DT-170 a DT-173, y la tabla de `AGENTS.md` §4 se actualizó en un commit aparte.
+- Pruebas nuevas al final de `frontend/lib/opportunityPipeline.test.mjs` (autorizado por Pablo). Push de la rama y PR en **borrador** hacia `develop`, por orden de Pablo.
 
 **Falta**
-- **IDs:** el ok de Pablo al bloque nuevo de IDs (propuesta: DT-170..199 para Pablo y DT-200..229 para Sebas). Después se numeran H1 a H4 y se actualiza la tabla de `AGENTS.md` §4, que es un archivo compartido.
 - **Arriendo: No verificado** hasta que el PR #30 entre a `develop`. Entonces hay que integrar, quitar el valor por defecto de `operation_of()` y añadir las pruebas de arriendo.
 - **Ronda 11:** la hace Pablo.
 - **Auditoría §11:** en un chat nuevo de solo lectura.
 - **PostgreSQL:** No ejecutado (Nivel 1, DT-68). Falta revisar el orden de bloqueos de `finalize_closing()`.
-- **Pruebas del frontend:** las de las ayudas nuevas, solo si Pablo autoriza tocar `frontend/lib/opportunityPipeline.test.mjs`.
 
 **Siguiente paso**
-- Ok de IDs; luego push de la rama por orden de Pablo, la Ronda 11 y la auditoría.
+- Ronda 11 (Pablo); luego la auditoría §11 y, si sale apta, Pablo pasa el PR a listo.
 
 ### 2026-12-02 (noche, después de la auditoría) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (correcciones de la auditoría §11 del PR #29)
 - **Hecho:** auditoría §11 (chat de solo lectura) sobre `4ea794e`: **Apto con correcciones**, ninguna bloqueante. Decisiones de Pablo como adenda de **DS-53** (Deuda §4). Aplicadas: (1) DT-31 Resuelto; (2) `register_reservation()` impide una segunda reserva aunque el inmueble se retire, se reactive y se publique (409 `property_reserved`); (3) reprogramar y pedir franjas para reprogramar con el inmueble Reservado responden 409 `property_reserved`, y la visita se puede cancelar; (4) descarga del frontend con `revokeObjectURL` diferido; (6) `db_respaldo_v110.sqlite3` sigue en `backend/` (Pablo lo deja ahí, ya tiene su respaldo) y nunca se commitea. Pendiente (5): concurrencia en la suite de PostgreSQL de Nivel 2 (DT-68). Pruebas nuevas: 3 (1 en `apps.opportunities.tests`, 2 en `apps.visits.tests`); con el código anterior fallan (5 fallos), salvo la de cancelar desde el enlace, que protege lo que ya funcionaba. Suite: Estándares §4 (2026-12-02). Commits `a3e15dd` (código) y el de documentación; push de esta rama; comentario de la auditoría publicado en el PR #29 (orden explícita de Pablo, solo ese comentario).

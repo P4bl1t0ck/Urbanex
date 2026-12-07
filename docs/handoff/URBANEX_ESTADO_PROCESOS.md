@@ -716,7 +716,7 @@ Reglas: DS-54.
 | Devolver al asesor si está incompleta | `return_to_agent()` y `POST …/return/`: desde Pendiente de cierre o de comisión vuelve a Evaluación documental, con motivo (≤1000) y correo al asesor en `on_commit`; borra el precio confirmado | `ReturnToAgentApiTests` | Implementado y Verificado; V-118 Pendiente |
 
 - **Cola de cierre:** `GET /api/opportunities/?queue=closing`, solo para el admin (403 al asesor). Muestra Pendiente de cierre y Pendiente de comisión, la que más tiempo lleva primero. Prueba: `test_closing_queue_lists_pending_closing_and_commission_oldest_first`.
-- **Sin bloqueo documental:** el cierre no revisa los documentos (DT-164, llega con HU-37). Hallazgo H3, por numerar.
+- **Sin bloqueo documental:** el cierre no revisa los documentos (DT-164, llega con HU-37). Hallazgo H3, registrado como **DT-172**.
 
 ## HU-41
 

@@ -376,7 +376,7 @@ Las decisiones están en DS-54. El Anexo 2 de la tesis no está en esta copia (*
 | HU-40 | Confirmar el precio final (corrección con motivo) y Cierre directo si coincide el captador | ✔ | ✔ (SQLite) | Pendiente | `ConfirmClosingApiTests` (12); V-114 Pendiente |
 | HU-40 | Efecto del Cierre: inmueble Vendido o Arrendado y las demás oportunidades cerradas con motivo | ✔ | ✔ (SQLite; arriendo solo con un inmueble simulado) | Pendiente | `test_other_opportunities_are_lost_with_the_automatic_reason`, `test_rental_operation_sets_the_property_to_arrendado`; V-115 Pendiente. **Arriendo: No verificado** hasta el PR #30 |
 | HU-40 | Devolver al asesor si está incompleta | ✔ | ✔ (SQLite) | Pendiente | `ReturnToAgentApiTests` (6); V-118 Pendiente |
-| HU-41 | Acuerdo obligatorio antes del cierre co-intermediado, inmutable | ✔ | ✔ (SQLite) | Pendiente | `CommissionApiTests` (7), `test_co_brokerage_goes_to_pending_commission`; V-116 y V-117 Pendiente |
+| HU-41 | Acuerdo obligatorio antes del cierre co-intermediado, inmutable | ✔ | ✔ (SQLite) | Pendiente | `CommissionApiTests` (7), `test_co_brokerage_goes_to_pending_commission`, `npm test` (`commissionPreview`); V-116 y V-117 Pendiente |
 | HU-42 | Motivo obligatorio y liberación coherente | ✔ | ✔ (SQLite) | Pendiente | `RevertReservationApiTests` (8); V-119 Pendiente. El aviso a la Lista de Interesados es un gancho vacío hasta HU-14 |
 | HU-43 | Motivo; vuelve a Reservada y Reservado sin duplicar el abono ni avisar a la lista | ✔ | ✔ (SQLite) | Pendiente | `ReopenClosingApiTests` (7); V-120 y V-121 Pendiente |
 
