@@ -69,6 +69,7 @@ export type OpportunityFilters = {
   status?: OpportunityStatus | "";
   created_from?: string; // AAAA-MM-DD, hora de Ecuador
   created_to?: string;
+  queue?: "closing" | ""; // Lote 8 (DS-54): cola de cierre, solo el admin (403 al asesor)
 };
 
 export type OpportunityOpenPayload = {
@@ -199,7 +200,10 @@ export type OpportunityDetail = Opportunity & {
   property_status: string; // "reservador" = Reservado (errata DT-16)
   reservation: ReservationDeposit | null; // Abono vigente
   can_register_reservation: boolean; // En negociación con el inmueble Disponible
-  accepts_transaction_documents: boolean; // Reservada, Evaluación documental o Pendiente de cierre
+  accepts_transaction_documents: boolean; // De Reservada a Pendiente de comisión (DS-54)
+  // Lote 8 (DS-54)
+  closed_at: string | null; // Fecha del cierre; se vacía al reabrir
+  closing: ClosingInfo | null; // Solo al admin; null para el asesor
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -311,4 +315,63 @@ export type InteractionCreatePayload = {
   notes: string;
   offered_price?: string | null; // Obligatorio y > 0 solo en CONTRAOFERTA
   visit?: number | null;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Lote 8 (DS-54): cierre, acuerdo de comisión, devolución, reversión y reapertura (solo el admin).
+// Debe coincidir con OpportunityDetailSerializer.get_closing, CommissionAgreementSerializer y las
+// entradas de backend/apps/opportunities/serializers.py.
+// ---------------------------------------------------------------------------------------------
+
+// Acuerdo de comisión inmutable (montos y porcentajes llegan como string).
+export type CommissionAgreement = {
+  id: number;
+  listing_agent: UserSummary | null; // Captador, copiado al registrar
+  opportunity_agent: UserSummary | null; // Asesor de la oportunidad, copiado
+  base_price: string; // Precio confirmado por el admin
+  commission_percent: string;
+  listing_agent_percent: string;
+  commission_amount: string;
+  listing_agent_amount: string;
+  opportunity_agent_amount: string;
+  notes: string;
+  registered_by: UserSummary | null;
+  created_at: string;
+};
+
+export type ClosingInfo = {
+  operation: "venta" | "arriendo";
+  listing_agent: { id: number; name: string; is_active: boolean } | null;
+  is_co_brokerage: boolean;
+  admin_confirmed_price: string | null;
+  price_adjustment_reason: string;
+  commission_agreement: CommissionAgreement | null; // El último registrado
+  can_confirm_closing: boolean;
+  can_register_commission: boolean;
+  can_return_to_agent: boolean;
+  can_revert_reservation: boolean;
+  can_reopen: boolean;
+  blocked_reason: string; // Inmueble no Reservado: no se cierra ni se revierte
+};
+
+// POST /api/opportunities/<id>/close/
+export type ConfirmClosingPayload = {
+  confirmed_price: string;
+  correction_reason?: string; // Obligatorio si el precio es distinto del del asesor
+};
+
+// POST /api/opportunities/<id>/commission/ (registra el acuerdo y cierra)
+export type CommissionPayload = {
+  commission_percent: string; // > 0 y <= 100
+  listing_agent_percent: string; // 0 a 100; el asesor recibe el resto
+  notes?: string;
+};
+
+// POST .../return/, .../revert-reservation/ y .../reopen/
+export type AdminReasonPayload = { reason: string };
+
+// 409 del cierre, la comisión, la reversión y la reapertura.
+export type PropertyStateConflictBody = {
+  code: "property_not_reserved" | "property_not_closed";
+  detail: string;
 };
