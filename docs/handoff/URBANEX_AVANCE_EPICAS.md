@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: nueva §5F (EP-6, HU-40 a HU-43; DS-54): **7/7 criterios implementados y verificados** en SQLite, 0/7 validados (Ronda 11 Pendiente); **0/4 HU · 0/14 pts** hasta la validación, la auditoría §11 y el merge |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · §5E: **4/4 criterios validados** (Ronda 10 completa: V-107 tras `51db8d2` y V-108 con observación); DT-158 y DT-163 validados; sigue **0/2 HU · 0/6 pts** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · §5E: **2/4 criterios validados** (HU-35 con V-104 y V-105 Aprobado por Pablo, 2026-12-01); HU-36 con V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente; V-110 a V-112 Aprobado; sigue 0/2 HU · 0/6 pts hasta la auditoría §11 y el merge |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva §5E (EP-6, HU-35 y HU-36; DS-53): **4/4 criterios implementados y verificados, 0/4 validados** (V-104 a V-108 Pendiente); **0/2 HU · 0/6 pts** completas (Pruebas). HU-29 sigue Listo; la repetición de V-91 a V-93 (V-110 a V-112) se registra en §5E |
@@ -358,6 +359,33 @@ Composición: HU-35 (3 pts, URB-39) y HU-36 (3 pts, URB-40) de EP-6 (contexto ma
 | HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta la validación de Pablo (Ronda 10), la auditoría (§11) y el merge |
 | Relacionados (sin puntos nuevos) | DT-158 y DT-163 resueltos en código (HU-31; V-106 y V-109 Pendiente). HU-29 cambia de secuencia (DS-53): repetición de V-91 a V-93 como V-110 a V-112, ~~Pendiente~~ Aprobado (Pablo, 2026-12-01); V-106 Aprobado y ~~V-109 Pendiente~~ V-109 Aprobado (Pablo, 2026-12-02): DT-158 y DT-163 validados; HU-29 no cambia de estado (Listo) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68); la concurrencia real de dos reservas simultáneas no se prueba con SQLite |
+
+## 5F. EP-6 — Cierre, comisión, reversión y reapertura: lote 8 (2026-12-07)
+
+Composición (contexto maestro §10; EP-6 tiene 44 pts):
+- HU-40 (5 pts, URB-43);
+- HU-41 (3 pts, URB-44);
+- HU-42 (3 pts, URB-45);
+- HU-43 (3 pts, URB-46).
+
+Las decisiones están en DS-54. El Anexo 2 de la tesis no está en esta copia (**POR CONFIRMAR**), así que los criterios son las verificaciones del backlog §10 más RF-07 y la Regla D-01.
+
+| HU | Criterio (backlog §10 y RF-07) | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-40 | Solo el admin confirma el cierre; transacción atómica | ✔ | ✔ (SQLite) | Pendiente | `ClosingPermissionTests` (6), `test_the_closing_is_atomic`; V-113 Pendiente |
+| HU-40 | Confirmar el precio final (corrección con motivo) y Cierre directo si coincide el captador | ✔ | ✔ (SQLite) | Pendiente | `ConfirmClosingApiTests` (12); V-114 Pendiente |
+| HU-40 | Efecto del Cierre: inmueble Vendido o Arrendado y las demás oportunidades cerradas con motivo | ✔ | ✔ (SQLite; arriendo solo con un inmueble simulado) | Pendiente | `test_other_opportunities_are_lost_with_the_automatic_reason`, `test_rental_operation_sets_the_property_to_arrendado`; V-115 Pendiente. **Arriendo: No verificado** hasta el PR #30 |
+| HU-40 | Devolver al asesor si está incompleta | ✔ | ✔ (SQLite) | Pendiente | `ReturnToAgentApiTests` (6); V-118 Pendiente |
+| HU-41 | Acuerdo obligatorio antes del cierre co-intermediado, inmutable | ✔ | ✔ (SQLite) | Pendiente | `CommissionApiTests` (7), `test_co_brokerage_goes_to_pending_commission`; V-116 y V-117 Pendiente |
+| HU-42 | Motivo obligatorio y liberación coherente | ✔ | ✔ (SQLite) | Pendiente | `RevertReservationApiTests` (8); V-119 Pendiente. El aviso a la Lista de Interesados es un gancho vacío hasta HU-14 |
+| HU-43 | Motivo; vuelve a Reservada y Reservado sin duplicar el abono ni avisar a la lista | ✔ | ✔ (SQLite) | Pendiente | `ReopenClosingApiTests` (7); V-120 y V-121 Pendiente |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 8 (EP-6) | 7/7 implementados y verificados; 0/7 validados (Ronda 11, V-113 a V-122, Pendiente) |
+| HU completas / puntos del lote | **0/4 HU · 0/14 pts**: en **Pruebas** hasta la validación de Pablo (Ronda 11), la auditoría §11 y el merge |
+| Relacionados (sin puntos nuevos) | DT-168 parcial (texto de Perdida con reserva sin código de HU). Documentos de la transacción también en Pendiente de comisión (HU-36, DS-54 punto 11) |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68). Con PostgreSQL falta probar el orden de bloqueos al cerrar las demás oportunidades del inmueble |
 
 ## 6. Bloqueos y dependencias que afectan al avance
 
