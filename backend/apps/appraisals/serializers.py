@@ -25,6 +25,9 @@ class AppraisalSerializer(serializers.ModelSerializer):
     engine_parameters_version = serializers.IntegerField(
         source='engine_parameters.version', read_only=True, allow_null=True, default=None,
     )
+    # DT-80 (b): los avaluos anteriores al cambio guardan solo el id del comparable. Se leen el
+    # titulo y la ubicacion actuales, sin reescribir el snapshot (es inmutable).
+    comparables_current_info = serializers.SerializerMethodField()
 
     class Meta:
         model = Appraisal
@@ -32,7 +35,7 @@ class AppraisalSerializer(serializers.ModelSerializer):
             'id', 'folio', 'property', 'agent', 'agent_name', 'status', 'status_display',
             'suggested_value', 'suggested_value_display', 'confidence_level',
             'confidence_level_display', 'is_manual_fallback', 'engine_parameters_version',
-            'comparables_snapshot', 'ai_draft_justification',
+            'comparables_snapshot', 'comparables_current_info', 'ai_draft_justification',
             'calibrated_value', 'final_justification',
             'difference_amount', 'difference_percentage',
             'created_at', 'approved_at',
@@ -42,6 +45,16 @@ class AppraisalSerializer(serializers.ModelSerializer):
     def get_agent_name(self, obj):
         user = obj.agent
         return f'{user.first_name} {user.last_name}'.strip() or user.username or user.email
+
+    def get_comparables_current_info(self, obj):
+        snapshot = obj.comparables_snapshot
+        if not isinstance(snapshot, dict):
+            return []
+        missing = [row['id'] for row in snapshot.get('comparables', []) if 'title' not in row]
+        if not missing:
+            return []
+        return list(Property.objects.filter(pk__in=missing)
+                    .order_by('pk').values('id', 'title', 'location'))
 
     def get_suggested_value_display(self, obj):
         if obj.suggested_value is None:
