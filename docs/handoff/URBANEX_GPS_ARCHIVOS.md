@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva sección en §1 (HU-04, HU-06 y HU-08; DS-55, DT-80), sin migraciones; choque esperado con el PR #30 descrito en la sección |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
@@ -265,6 +266,22 @@ Migraciones: `opportunities/0004_reservationdeposit` y `documents/0003_document_
 | `backend/apps/visits/services.py`, `views.py` | Servicio/API | 409 `property_reserved` en franjas libres, solicitud del portal y visita coordinada (`request_visit()` lo vuelve a comprobar con el inmueble bloqueado); `send_lost_cancellation_notice()` (DT-163) | `ReservedPropertyVisitTests` (4), `LostVisitNoticeTests` | Pruebas | Medio | Los demás estados no públicos siguen en 404 |
 | `frontend/types/opportunity.ts`, `frontend/lib/opportunities.ts`, `frontend/lib/opportunityPipeline.ts` (+ `.test.mjs`) | Tipos/Lógica | Tipos del abono y de los documentos; `registerReservation()`, `listTransactionDocuments()`, `uploadTransactionDocument()` y `downloadDocument()` (con `fetch`, DT-165); barra de 6 etapas, `isNotFutureDate`, `documentFileProblem`, `groupDocumentVersions` | `npm test` 46/46; `tsc` exit 0 | Pruebas | Medio | `RESERVATION_METHODS` y `TRANSACTION_DOC_TYPES` deben coincidir con el backend |
 | `frontend/app/dashboard/opportunities/[id]/page.tsx` | Pantalla I-06A | Formulario y recuadro del abono, aviso de congelada, texto de HU-42 en lugar de "Marcar como perdida" con reserva, sección "Documentos de la transacción" | Build; visual Pendiente (V-104 a V-112) | Pruebas | Medio | DT-156 sin tocar |
+
+### HU-04, HU-06, HU-08 · Motor con 1-2 comparables y comparables legibles (2026-12-08, DS-55, DT-80) → estado [HU-04](URBANEX_ESTADO_PROCESOS.md#hu-04) · [HU-06](URBANEX_ESTADO_PROCESOS.md#hu-06) · [HU-08](URBANEX_ESTADO_PROCESOS.md#hu-08)
+
+Rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (Jira URB-7 y URB-9). **Sin migraciones** ni dependencias; ningún archivo de §3 tocado. **Choque esperado con el PR #30 de Sebas** (sin fusionar): toca `Sample`, `_sample_snapshot()` y `compute()` en `engine/calculator.py`, un mensaje de `_apply_engine()` en `models.py`, `subject_blocker()` y `find_candidates()` en `services.py`, y agrega pruebas al final de `tests.py`. Esta rama no toca `Sample` ni `_sample_snapshot()` y pone sus pruebas en medio del archivo, para reducir conflictos.
+
+| Ruta | Capa | Responsabilidad | Evidencia | Estado | Riesgo | Precauciones |
+|---|---|---|---|---|---|---|
+| `backend/apps/appraisals/engine/calculator.py` | Dominio puro | `compute()`: 0 → manual; 1-2 → cálculo con confianza MEDIO; 3-5 igual que antes. Sin CV con 1 comparable. `RANGE_BANDS` (±10/15/20 %, fuera de θ) y claves nuevas del snapshot (`sample_size`, `confidence_reason`, `range_*`) | `EngineFewComparablesTests` (4, incluida la huella de `a13e8ab`) | Pruebas | Medio (choque con el PR #30) | No cambiar los pasos de 3-5: la prueba de huella lo detecta |
+| `backend/apps/appraisals/models.py` | Modelo | `_apply_engine()`: 1-2 solo si hay menos de 3 candidatos (400 si no); `_with_descriptions()` copia título, ubicación y distancia en el snapshot nuevo (DT-80 a) | `FewComparablesApiTests` (7) | Pruebas | Bajo | El snapshot se escribe solo al crear; nunca reescribir los guardados |
+| `backend/apps/appraisals/serializers.py` | API | `comparables_current_info`: título y ubicación actuales para snapshots antiguos (DT-80 b), solo lectura | `test_old_snapshot_shows_current_title_without_rewriting_it` | Pruebas | Bajo | Muestra datos de mercado de otros asesores, como la API de candidatos (DT-76) |
+| `backend/apps/appraisals/views.py`, `services.py` | API | `candidates/`: `notice` con 1-2 candidatos, `min_selectable` y bloqueos sin códigos (DT-176) | `FewComparablesApiTests` | Pruebas | Bajo | — |
+| `backend/apps/appraisals/management/commands/setup_comparables_demo.py` | Datos de prueba | Escenarios Conocoto (1), Calderón (2) y sujetos Pifo (0), Conocoto y Calderón del asesor demo (si existe); solo `DEBUG` | `SetupComparablesDemoCommandTests` (4) | Pruebas | Bajo | Importa `AGENT_EMAIL` de `apps/users` (de Sebas, solo lectura); DT-175 |
+| `frontend/lib/appraisalConfidence.ts` (+ `.test.mjs`, nuevos) | Lógica | Aviso de confianza, rango, aviso suave fuera de rango, etiqueta del comparable y ayuda por columna | `npm test` (4 pruebas) | Pruebas | Bajo | Textos sin códigos (la prueba lo revisa) |
+| `frontend/app/dashboard/properties/[id]/appraisal/comparables/page.tsx` | Pantalla I-11 | Aviso de la API, mínimo elegible, diálogo con confianza media; el manual no envía comparables | Build; visual Pendiente (V-123 a V-126, V-129, V-130) | Pruebas | Bajo | — |
+| `frontend/app/dashboard/properties/[id]/appraisal/page.tsx` | Pantalla I-12 | Aviso de confianza, rango, aviso suave al calibrar, tabla legible con leyenda | Build; visual Pendiente (V-124 a V-129) | Pruebas | Bajo | — |
+| `frontend/types/appraisal.ts` | Tipos | Campos nuevos del snapshot, `comparables_current_info`, `notice`, `min_selectable` | `tsc` | Pruebas | Bajo | Mantener igual al serializer y a `candidates/` |
 
 ## 2. Mapa de dependencias de Avalúos (HU-04, HU-06, HU-08)
 

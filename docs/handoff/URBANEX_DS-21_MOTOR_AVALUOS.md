@@ -161,6 +161,8 @@ Las fuentes se contradicen:
 
 **Decisión de Pablo (y del tutor).** Con la opción A, la base de desarrollo da **manual** en casi todos los casos hasta que existan los comparables sintéticos que pide el contexto maestro ("0, 1–2 y 3+ comparables, dispersión y tipo de inmueble").
 
+> **Adenda (2026-12-08, DS-55).** Pablo reemplaza la opción A por **tres niveles**, pendientes de confirmar con el tutor el 2026-12-09: **3 a 5** comparables, igual que antes; **1 o 2**, el motor calcula con los mismos pasos (§3.2), **siempre con confianza MEDIO**, sin CV con n = 1, con un aviso y el rango orientativo más amplio (±20 %), y solo si no hay 3 candidatos; **0**, registro manual obligatorio. El registro manual sigue siempre disponible. El paso 8 (confianza) queda: ALTO si n ≥ 3 y CV ≤ `θ.cv_max`; MEDIO si n ≥ 3 y CV > `θ.cv_max`, o si n = 1–2; BAJO solo sin cálculo. Detalle en DS-55 (`URBANEX_DEUDA_TECNICA.md`).
+
 ## 7. Impacto de la falta del campo `zone` (N-03, DT-19)
 
 El método exige comparables "del mismo sector" (F1, art. 495 a)) y la valoración de Quito se organiza por **zonas homogéneas** (F3, art. III.5.10). Hoy `Property` no tiene `zone`. En la auditoría del 2026-10-22, las 28 propiedades de desarrollo de entonces no tenían coordenadas (GPS §2); las 4 del seeder sí las tienen.
@@ -212,7 +214,7 @@ En fases con pruebas, cada una con su commit, en la rama `feat/URB-10-11-motor-a
 | # | Pregunta | Decisión |
 |---|---|---|
 | 1 | ¿Se aprueban la estructura de la §3 y el registro de factores de la §4? | **Aprobadas** |
-| 2 | C-02: ¿opción A o B? | **A** (con 1–2 comparables, avalúo manual). **Provisional** hasta que lo confirme el tutor, porque contradice RF-11 |
+| 2 | C-02: ¿opción A o B? | **A** (con 1–2 comparables, avalúo manual). **Provisional** hasta que lo confirme el tutor, porque contradice RF-11. **(2026-12-08) Reemplazada por DS-55:** con 1–2 comparables se calcula con confianza MEDIO y rango más amplio; manual solo con 0. Pendiente de confirmar con el tutor el 2026-12-09 |
 | 3 | `zone`: ¿opción 1 como destino y 2 como provisional? | **Sí.** La lista de zonas queda en N-03 |
 | 4 | ¿`estados_comparables` = disponible, reservador y vendido? | **Aprobado** (N-02) |
 | 5 | ¿Se acepta θ v1 de la §5.1 como provisional? | **Aprobado, EN OBSERVACIÓN** |
@@ -222,5 +224,10 @@ En fases con pruebas, cada una con su commit, en la rama `feat/URB-10-11-motor-a
 - factores por tipo de propiedad, con la intensidad γ de `superficie@1` (§4 y §5.1);
 - comparables sintéticos antes de I-11 (§9);
 - valor exacto guardado y mostrado redondeado a cientos (§3.2, paso 7).
+
+**Ajustes de DS-55 (Pablo, 2026-12-08):**
+- **rango orientativo** en el snapshot de los avalúos nuevos (`sample_size`, `confidence_reason`, `range_pct`, `range_low`, `range_high`): ±10 % con confianza alta, ±15 % con media por dispersión y ±20 % con 1–2 comparables. Va en el código y **no en θ** (θ v1 no cambia). **Provisional, EN OBSERVACIÓN**, sin fuente;
+- **γ** se queda en 1, EN OBSERVACIÓN; la pregunta pasa a la empresa (C-13), con el descuento de oferta, la lista de zonas, la antigüedad máxima y los avalúos de arriendo;
+- el snapshot de los avalúos nuevos guarda el título, la ubicación y la distancia de cada comparable (DT-80).
 
 **Efecto:** **D-04 queda resuelta provisionalmente con DS-21.** DS-02 (registro manual) sigue vigente para los casos sin comparables suficientes. HU-08 completa sigue **POR CONFIRMAR** hasta que el motor esté implementado y validado.
