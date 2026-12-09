@@ -37,6 +37,11 @@ function formatMoney(value: string | null) {
   return Number(value).toLocaleString("es-EC", { style: "currency", currency: "USD" });
 }
 
+// Rango orientativo (DS-55): viene redondeado a cientos, se muestra sin centavos.
+function formatWhole(value: number) {
+  return value.toLocaleString("es-EC", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+}
+
 const CONFIDENCE_BADGE: Record<string, string> = {
   ALTO: "bg-green-50 text-green-800",
   MEDIO: "bg-amber-50 text-amber-800",
@@ -351,7 +356,7 @@ export default function AppraisalPage() {
                         </span>
                         {range && (
                           <span className="mt-1 block text-xs text-slate-600">
-                            Rango orientativo: {formatMoney(String(range.low))} – {formatMoney(String(range.high))} (±
+                            Rango orientativo: {formatWhole(range.low)} – {formatWhole(range.high)} (±
                             {range.percent} %)
                           </span>
                         )}
@@ -477,7 +482,7 @@ export default function AppraisalPage() {
                   {calibratedOutside && draftRange && (
                     <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                       El valor calibrado está fuera del rango orientativo del motor (
-                      {formatMoney(String(draftRange.low))} – {formatMoney(String(draftRange.high))}). Puedes aprobarlo
+                      {formatWhole(draftRange.low)} – {formatWhole(draftRange.high)}). Puedes aprobarlo
                       igual; explica el motivo en la justificación.
                     </p>
                   )}
