@@ -3,6 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
+| Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (transcrito por Claude Code) · Ronda 11: 4 de 10 (V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**); quedan V-117 a V-122; DT-177 (sin corregir); pasos de la guía corregidos en V-115, V-119 y V-120 |
 | Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (desde `develop` `a13e8ab`): HU-40 a HU-43 implementadas (DS-54, C-12); **Ronda 11** (V-113 a V-122) redactada en Pendiente; commits por capa; DT-170 a DT-173 (bloque nuevo aprobado por Pablo); push y PR en borrador por orden de Pablo |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
@@ -81,6 +82,11 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (Ronda 11 parcial)
+- **Hecho:** Ronda 11 del 2026-12-08 registrada (4 de 10): V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**. Nuevo **DT-177** (precio final acordado tras el cierre, sin corregir; DT-174 a DT-176 reservados para la rama del motor). Paso para ver el inmueble corregido en V-115, V-119 y V-120. Orden de la cola y color del aviso: solo nota en V-113. Solo documentación, sin cambios de código.
+- **Falta:** V-117 a V-122 (Pablo); auditoría §11; PostgreSQL No ejecutado (Nivel 1, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** terminar la Ronda 11. El PR #31 sigue en borrador.
 
 ### 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (lote 8: HU-40 a HU-43, desde `develop` `a13e8ab`, worktree `Urbanex-lote8`)
 
@@ -1779,6 +1785,8 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 ### Ronda 11 — Lote 8: HU-40 (confirmar cierre), HU-41 (acuerdo de comisión), HU-42 (revertir reserva caída) y HU-43 (reabrir cierre) (rama `feat/URB-43-46-HU-40-43-cierre-lote8`)
 
+> **Estado (2026-12-08, parcial): 4 de 10 Aprobado por Pablo.** V-113, V-114 y V-115 Aprobado con observación; V-116 Aprobado (22:05 a 22:52). Quedan **V-117 a V-122** Pendiente. Observaciones: DT-177 (precio final acordado tras el cierre, V-114, sin corregir); el paso de la guía para ver el inmueble se corrigió en V-115, V-119 y V-120 (el admin no ve esos inmuebles en `/dashboard`); en V-113, orden de la cola y color del aviso solo como nota. Ninguna HU cambia de estado: siguen en **Pruebas**.
+>
 > **Estado (2026-12-07): las 10 pruebas Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35) y una prueba de punta a punta (V-122). Reglas: DS-54. **Arriendo: No verificado** hasta que el PR #30 de Sebas entre a `develop`, porque hoy todo inmueble se trata como venta (DS-54 punto 1).
 >
 > **Preparación** (worktree `C:\Users\Pablo\Desktop\Urbanex-lote8`):
@@ -1812,7 +1820,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 **Pasos:**
 1. Como **asesor** abre `/dashboard/opportunities` y luego I-06A de **#8 (Iván)**.
 2. Cierra sesión. Como **admin** abre `/dashboard/opportunities` y pulsa "Cola de cierre".
-3. Luego pulsa "Ver todas".
+3. Luego pulsa "Ver todas". 
 4. La segunda capa (el servidor responde 403 si un asesor llama a las acciones) la cubre la prueba automática `ClosingPermissionTests` de `apps/opportunities/tests.py`. Basta su salida (Estándares §4).
 
 **Resultado esperado:**
@@ -1822,7 +1830,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:05 | Como asesor no aparecen "Cola de cierre" ni el recuadro de cierre en Iván (#8). Como admin aparece "Cola de cierre", con el aviso de la cola, y la lista muestra solo #6 Gabriela, #8 Iván y #11 Luis; "Ver todas" vuelve a la lista completa. La capa 403 la cubre la prueba automática (`ClosingPermissionTests`). **Nota (sin ID, decisión de Pablo):** el orden por antigüedad no se pudo comprobar (las tres se crearon el 2026-12-07 a las 16:42 y salen por id), y el aviso de la cola se ve morado, no azul como decía la guía. | **Aprobado** (con observación) |
 
 ### V-114 · HU-40 — Confirmar el cierre: precio final y motivo si se corrige
 
@@ -1841,12 +1849,12 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
-
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:29 | En Gabriela (#6), con 0 y con "abc" sale el aviso de precio y no abre el modal; con 180000 pide motivo y sin motivo no deja confirmar; con "Descuento acordado por reparaciones" confirma el cierre: aviso verde, barra en gris, cerrada el 8-dic 22:29, abono conservado, recuadro con precio del asesor 182.000, confirmado 180.000, motivo, co-intermediación "no" y botón "Reabrir cierre"; historial "Pendiente de cierre → Cierre", cierre directo. El asesor la ve cerrada. **Observación:** después del cierre, "Precio final acordado" sigue mostrando 182.000 (el del asesor) y no el confirmado (180.000): **DT-177**. | **Aprobado** (con observación) |
+ 
 ### V-115 · HU-40 — Efecto del cierre: inmueble Vendido y las demás oportunidades cerradas con motivo
 
 **Pasos:** después de V-114:
-1. Abre `/dashboard` (lista de propiedades del admin) y busca el inmueble **#44**.
+1. Como **asesor**, abre `/dashboard` ("Mis propiedades") y busca el inmueble **#44**. El admin no lo ve en su lista. *(Paso corregido el 2026-12-08, observación de Pablo en V-115.)*
 2. Abre I-06A de **#7 (Hugo)**.
 
 **Resultado esperado:**
@@ -1857,7 +1865,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:45 | El inmueble #44 aparece Vendido (visto desde el panel del asesor). Hugo (#7, congelada) quedó Perdida con el motivo automático y sin botones de avance. El historial de Gabriela muestra el cierre con el precio y el motivo. Visitas: Hugo solo tenía una visita Realizada y ninguna Programada, así que la cancelación no aplica con estos datos. **Observación:** el paso 1 de la guía ("lista de propiedades del admin") no correspondía, porque el admin no ve el inmueble en su lista; paso corregido el 2026-12-08. | **Aprobado** (con observación) |
 
 ### V-116 · HU-41 — Co-intermediación: pasa a Pendiente de comisión
 
@@ -1871,7 +1879,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:52 | En Iván (#8), el recuadro muestra captador asesor.captador.demo, asesor asesor.demo y "Co-intermediación: sí". Confirmé 140.000 y el modal avisó del paso a Pendiente de comisión; quedó en ese estado, con el formulario del acuerdo; historial "Pendiente de cierre → Pendiente de comisión". El inmueble #45 sigue Reservado (letrero "Reservada", ficha sin botones de contacto ni visita). El texto de Perdida bloqueada sale sin código de HU. | **Aprobado** |
 
 ### V-117 · HU-41 — Registrar el acuerdo de comisión (inmutable) y cerrar
 
@@ -1914,7 +1922,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 **Pasos:**
 1. Como **admin** abre I-06A de **#9 (Julia)** → "Revertir la reserva".
 2. Prueba sin motivo; luego escribe `El cliente desistió de la compra` → "Revertir reserva".
-3. Abre I-06A de **#10 (Karen)** y busca el inmueble #46 en `/dashboard`.
+3. Abre I-06A de **#10 (Karen)**. Luego, como **asesor**, busca el inmueble #46 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
 
 **Resultado esperado:**
 - ¿Sin motivo sale "Indica el motivo."?
@@ -1933,7 +1941,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 **Pasos:**
 1. Como **admin** abre I-06A de **#12 (Marta, Cierre)**. Comprueba que **no** aparece "Revertir la reserva".
 2. Pulsa "Reabrir el cierre". Prueba sin motivo; luego escribe `El banco negó el crédito` → "Reabrir".
-3. Mira la consola del backend y el inmueble #48 en `/dashboard`.
+3. Mira la consola del backend. Luego, como **asesor**, busca el inmueble #48 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
 
 **Resultado esperado:**
 - ¿Sin motivo sale "Indica el motivo."?

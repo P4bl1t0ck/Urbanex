@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (con Claude Code) · HU-40: V-113 a V-115 Aprobado con observación; HU-41: V-116 Aprobado (Pablo, 2026-12-08); DT-177; HU-40 a HU-43 siguen en Pruebas |
 | Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: secciones nuevas HU-40, HU-41, HU-42 y HU-43 (PROC-07, DS-54) en **Pruebas**, con criterios Implementado y Verificado por pruebas automáticas; validación visual Pendiente (Ronda 11, V-113 a V-122); arriendo No verificado hasta el PR #30; nota en HU-35 sobre el texto de DT-158 |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · Ronda 10 cerrada: HU-35 (V-104 a V-106) y HU-36 (V-107 tras `51db8d2`, V-108 con observación) **Aprobado** por Pablo; DT-158 y DT-163 validados (nota en HU-31); V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
@@ -717,6 +718,7 @@ Reglas: DS-54.
 
 - **Cola de cierre:** `GET /api/opportunities/?queue=closing`, solo para el admin (403 al asesor). Muestra Pendiente de cierre y Pendiente de comisión, la que más tiempo lleva primero. Prueba: `test_closing_queue_lists_pending_closing_and_commission_oldest_first`.
 - **Sin bloqueo documental:** el cierre no revisa los documentos (DT-164, llega con HU-37). Hallazgo H3, registrado como **DT-172**.
+- **(2026-12-08, nota añadida, Ronda 11 parcial)** V-113, V-114 y V-115 **Aprobado** con observación por Pablo (2026-12-08, 22:05 a 22:45; detalle en `Project_Progress.md`). Observación de V-114: tras el cierre, "Precio final acordado" sigue mostrando el precio del asesor (**DT-177**, sin corregir). V-118 (devolver al asesor) sigue Pendiente. HU-40 sigue en **Pruebas**.
 
 ## HU-41
 
@@ -729,6 +731,7 @@ Reglas: DS-54.
 | Obligatorio antes del cierre co-intermediado | `register_commission()` solo desde Pendiente de comisión; crea `CommissionAgreement` y llama a `finalize_closing()` en la misma transacción. `POST …/commission/` | `test_registers_the_agreement_and_closes`, `test_only_from_pending_commission`, `test_property_not_reserved_is_409` | Implementado y Verificado; V-117 Pendiente |
 | Términos del acuerdo, inmutables | Modelo `CommissionAgreement` (migración `opportunities.0005`): captador, asesor, precio base, % total, % del captador, montos redondeados al centavo (el asesor recibe el resto), notas, quién y cuándo. No se edita ni se borra; restricciones de rango en la base. Al volver a cerrar tras reabrir se registra uno nuevo y vale el último | `test_amounts_are_rounded_and_add_up`, `test_invalid_terms_are_400_and_nothing_changes`, `test_the_agreement_is_immutable`, `test_closing_again_after_reopening_registers_a_new_agreement` | Implementado y Verificado; V-117 Pendiente |
 
+- **(2026-12-08, nota añadida, Ronda 11 parcial)** V-116 **Aprobado** por Pablo (2026-12-08, 22:52): co-intermediación a Pendiente de comisión con el inmueble Reservado. V-117 (registrar el acuerdo) sigue Pendiente. HU-41 sigue en **Pruebas**.
 - **Términos reales de la empresa:** C-12, pregunta abierta. Se guarda el mínimo de DS-54 punto 5.
 - **Documentos:** en Pendiente de comisión también se pueden subir documentos de la transacción (DS-54 punto 11). Prueba: `TransactionDocumentsInPendingCommissionTests`.
 
