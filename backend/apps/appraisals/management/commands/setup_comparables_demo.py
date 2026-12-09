@@ -17,7 +17,7 @@ Comparables sinteticos para desarrollo (DS-23, fase 3 del motor DS-21).
   en el catalogo; tampoco tienen asesor, asi que no aparecen en "Mis propiedades".
 - Rodean a las propiedades de setup_demo_data para cubrir los casos del contexto maestro:
   3+ comparables con baja dispersion, dispersion alta, 1-2 comparables y ninguno.
-- DS-55: casos de 1 y 2 comparables en zonas aisladas (a mas de 1,5 km de todo lo demas, asi
+- DS-55: casos de 0, 1 y 2 comparables en zonas aisladas (a mas de 1,5 km de todo lo demas, asi
   setup_catalog_demo no los altera), cada uno con su propiedad sujeto en captacion del asesor
   demo. Si el asesor demo no existe (falta setup_demo_data), solo se crean los comparables.
 - Es idempotente: identifica cada comparable y cada sujeto por su titulo.
@@ -66,6 +66,9 @@ SUBJECTS = [
      '-0.293000', '-78.476000'),
     ('Departamento en Calderón - 2 comparables', 'departamento', '95000', 85, 2, 2,
      'Calderón, Quito', '-0.096000', '-78.422000'),
+    # Sin comparables: con el catalogo demo cargado, Tumbaco ya tiene terrenos cerca (DT-175).
+    ('Terreno en Pifo - sin comparables', 'terreno', '60000', 400, 0, 0, 'Pifo, Quito',
+     '-0.230000', '-78.338000'),
 ]
 
 

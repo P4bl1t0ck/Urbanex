@@ -642,10 +642,10 @@ class SetupComparablesDemoCommandTests(TestCase):
         self.run_command()
         self.run_command()
         subjects = Property.objects.filter(title__startswith='[DEMO-AVALUO]').order_by('title')
-        self.assertEqual(subjects.count(), 2)
+        self.assertEqual(subjects.count(), 3)
         self.assertEqual({(s.agent_id, s.status) for s in subjects}, {(agent.id, 'captacion')})
         counts = {s.property_type: len(find_candidates(s, THETA_V1)) for s in subjects}
-        self.assertEqual(counts, {'casa': 1, 'departamento': 2})
+        self.assertEqual(counts, {'casa': 1, 'departamento': 2, 'terreno': 0})
 
 
 class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
