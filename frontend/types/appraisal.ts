@@ -26,6 +26,9 @@ export type Appraisal = {
   engine_parameters_version: number | null; // Versión de theta usada (HU-08)
   // [] en los avalúos anteriores al motor; objeto con la traza desde DS-21.
   comparables_snapshot: AppraisalSnapshot | [];
+  // DT-80 (b): título y ubicación actuales de los comparables de avalúos antiguos, cuyo
+  // snapshot solo guarda el id. [] cuando el snapshot ya trae los datos.
+  comparables_current_info: ComparableCurrentInfo[];
   ai_draft_justification: string; // Lo llenará HU-07
   calibrated_value: string | null;
   final_justification: string;
@@ -46,7 +49,11 @@ export type SnapshotComparable = {
   price: string;
   area_m2: string;
   unit_price: string;
-  // Solo cuando el motor calculó (no en la referencia manual de C-02).
+  // DT-80 (a): solo en los avalúos nuevos, copiados al calcular.
+  title?: string;
+  location?: string;
+  distance_km?: string;
+  // Solo cuando el motor calculó (no en la referencia manual anterior a DS-55).
   factors?: SnapshotFactor[];
   total_factor?: string;
   adjusted_unit_price?: string;
@@ -61,8 +68,18 @@ export type AppraisalSnapshot = {
   comparables: SnapshotComparable[];
   manual_reason?: string;
   weighted_unit_price?: string;
-  cv?: string;
+  cv?: string | null; // null con 1 comparable (DS-55)
+  // DS-55, solo en los avalúos nuevos: motivo de la confianza y rango orientativo.
+  sample_size?: number;
+  confidence_reason?: ConfidenceReason;
+  range_pct?: string;
+  range_low?: string;
+  range_high?: string;
 };
+
+export type ConfidenceReason = "baja_dispersion" | "alta_dispersion" | "pocos_comparables";
+
+export type ComparableCurrentInfo = { id: number; title: string; location: string };
 
 // GET /api/appraisals/candidates/?property=<id> (HU-04, pantalla I-11)
 export type ComparableCandidate = {
@@ -81,14 +98,17 @@ export type CandidatesResponse = {
   property: { id: number; title: string; property_type: string; price: string; area_m2: number; has_coordinates: boolean };
   can_calculate: boolean;
   blocker: string | null;
+  notice: string | null; // DS-55: aviso cuando solo hay 1 o 2 candidatos
   parameters_version: number | null;
-  min_comparables: number;
+  min_comparables: number; // mínimo para confianza alta (3)
+  min_selectable: number; // mínimo que se puede elegir: 1 si solo hay 1-2 candidatos, si no 3
   max_comparables: number;
   candidates: ComparableCandidate[];
   suggested_ids: number[];
 };
 
-// POST /api/appraisals/: sin comparables = registro manual (DS-02); con 3 a 5 calcula el motor.
+// POST /api/appraisals/: sin comparables = registro manual (DS-02); con 1 a 5 calcula el motor
+// (1-2 solo si no hay 3 candidatos, DS-55).
 export type AppraisalCreatePayload = {
   property: number;
   comparables?: number[];

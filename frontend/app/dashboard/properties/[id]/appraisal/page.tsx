@@ -4,11 +4,14 @@
 // Ciclo en el servidor: POST (borrador, desde I-11) -> PATCH (calibración) -> POST approve/.
 // El borrador se crea en I-11 (HU-04): con comparables lo calcula el motor (HU-06, DS-21);
 // sin ellos es un registro manual (DS-02). Esta pantalla nunca calcula: solo muestra.
+// DS-55: aviso de confianza media, rango orientativo y aviso suave si el valor calibrado
+// queda fuera de él (no bloquea). DT-80: comparables por título y ubicación, con ayuda por columna.
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ApiError, authFetch } from "@/lib/api";
+import { COLUMN_HELP, comparableLabel, confidenceNotice, isOutsideRange, valueRange } from "@/lib/appraisalConfidence";
 import type { Appraisal, AppraisalCalibratePayload } from "@/types/appraisal";
 import type { Property } from "@/types/property";
 
@@ -268,6 +271,10 @@ export default function AppraisalPage() {
   const shown = draft ?? latestApproved;
   // [] en los avalúos anteriores al motor (DS-21).
   const snapshot = shown && !Array.isArray(shown.comparables_snapshot) ? shown.comparables_snapshot : null;
+  const confidenceText = shown ? confidenceNotice(shown.confidence_level, snapshot) : null;
+  const range = valueRange(snapshot);
+  const draftRange = draft && draft === shown ? range : null;
+  const calibratedOutside = isOutsideRange(calibratedValue, draftRange);
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
@@ -342,6 +349,12 @@ export default function AppraisalPage() {
                         <span className="block text-xs text-slate-500">
                           Exacto: {formatMoney(shown.suggested_value)}
                         </span>
+                        {range && (
+                          <span className="mt-1 block text-xs text-slate-600">
+                            Rango orientativo: {formatMoney(String(range.low))} – {formatMoney(String(range.high))} (±
+                            {range.percent} %)
+                          </span>
+                        )}
                       </>
                     ) : (
                       <span className="text-sm text-slate-700">No disponible (registro manual)</span>
@@ -373,6 +386,11 @@ export default function AppraisalPage() {
                 </div>
               </dl>
 
+              {confidenceText && (
+                <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  {confidenceText}
+                </p>
+              )}
               {snapshot?.manual_reason && (
                 <p className="mt-4 text-sm text-slate-700">Motivo del registro manual: {snapshot.manual_reason}</p>
               )}
@@ -390,11 +408,19 @@ export default function AppraisalPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700">
-                      {snapshot.comparables.map((c) => (
+                      {snapshot.comparables.map((c) => {
+                        const label = comparableLabel(c, shown.comparables_current_info ?? []);
+                        return (
                         <tr key={c.id} className={c.discarded ? "text-slate-400" : ""}>
                           <td className="py-2 pr-3">
-                            #{c.id} · {c.status}
-                            {c.discarded && <span className="ml-1 font-semibold">(atípico, descartado)</span>}
+                            <span className="block font-medium text-slate-800">{label.title}</span>
+                            <span className="block text-slate-500">
+                              {[label.location, STATUS_LABELS[c.status] ?? c.status, c.distance_km && `a ${c.distance_km} km`]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              {label.isCurrentData && " · dato actual"}
+                            </span>
+                            {c.discarded && <span className="font-semibold">(atípico, descartado)</span>}
                           </td>
                           <td className="py-2 pr-3 text-right">{c.area_m2}</td>
                           <td className="py-2 pr-3 text-right">{formatMoney(c.unit_price)}</td>
@@ -404,9 +430,18 @@ export default function AppraisalPage() {
                           </td>
                           <td className="py-2 text-right">{c.weight ?? "—"}</td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
+                  <dl className="mt-3 space-y-1 text-xs text-slate-500">
+                    {COLUMN_HELP.map((column) => (
+                      <div key={column.label}>
+                        <dt className="inline font-semibold text-slate-600">{column.label}:</dt>{" "}
+                        <dd className="inline">{column.help}</dd>
+                      </div>
+                    ))}
+                  </dl>
                   {snapshot.weighted_unit_price && (
                     <p className="mt-2 text-xs text-slate-500">
                       Precio por m² combinado: {formatMoney(snapshot.weighted_unit_price)}. El valor exacto se guarda;
@@ -417,7 +452,7 @@ export default function AppraisalPage() {
               )}
               <p className="mt-4 text-xs text-slate-500">
                 {!snapshot && "Sin comparables (avalúo anterior al motor o registro manual). "}
-                {!shown.ai_draft_justification && "Sin borrador de justificación de IA (HU-07). "}
+                {!shown.ai_draft_justification && "Sin borrador de justificación de IA. "}
                 El valor final lo define el asesor.
               </p>
             </Card>
@@ -439,6 +474,13 @@ export default function AppraisalPage() {
                       className={inputClass}
                     />
                   </Field>
+                  {calibratedOutside && draftRange && (
+                    <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                      El valor calibrado está fuera del rango orientativo del motor (
+                      {formatMoney(String(draftRange.low))} – {formatMoney(String(draftRange.high))}). Puedes aprobarlo
+                      igual; explica el motivo en la justificación.
+                    </p>
+                  )}
                   <Field
                     label="Justificación final"
                     hint="Obligatoria para aprobar. Explica cómo llegaste al valor."
