@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · publicación sin avalúo obligatorio (DS-56) | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32, en borrador): por la respuesta de la empresa (2026-12-10), publicar ya no exige avalúo aprobado: alerta no bloqueante; θ v1 sin cambios de valores (solo fuentes y estados, C-13); base de demo recreada sin cambio de ids; V-131 y V-132 Pendiente; backend 479 OK y `npm test` 54 OK |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (desde `develop` `a13e8ab`): DS-55 implementada (1-2 comparables con confianza media y rango; 0, manual; DT-80 comparables legibles; DT-176 textos sin códigos); validación **V-123 a V-130** redactada en Pendiente, pensada para el tutor (2026-12-09); commits locales, sin push |
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
@@ -81,6 +82,11 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-11 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (publicación sin avalúo obligatorio, DS-56; worktree `Urbanex-motor`)
+- **Hecho:** Fase 0 y respuestas de Pablo (P1 a P6). **DS-56:** publicar ya no exige avalúo aprobado; sin él, alerta no bloqueante en el diálogo "¿Publicar?", en el aviso verde, como etiqueta en "Mis propiedades" y en el Expediente (`backend/apps/users/views.py` y `tests.py`, `frontend/app/dashboard/page.tsx`, `frontend/types/appraisal.ts`, `frontend/lib/appraisalReference.ts`). θ v1 sin cambios de valores: fuentes y estados en el documento del motor y notas en C-13, N-02, N-03 y N-05. Re-avalúo: ya existe (DS-06), sin DT nueva. Base de demo respaldada (`backend/db.backup-2026-12-11.sqlite3`) y recreada, sin cambio de ids. Backend 479 OK, `npm test` 54 OK, build, `tsc` y `eslint` sin errores; PostgreSQL No ejecutado (DT-68).
+- **Falta:** validación visual V-123 a V-132 (Pablo, Pendiente; V-131 y V-132 al final, después de V-128); Pablo avisa a Sebas del cambio en `apps/users` antes del push; repreguntar a la empresa γ y la antigüedad del dato (C-13); actualizar el Anexo 2 de la tesis (criterio de HU-53); auditoría §11 antes de pasar el PR #32 a listo.
+- **Siguiente paso:** Pablo hace la ronda V-123 a V-132 desde este worktree.
 
 ### 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (motor de avalúos: C-02 y DT-80; worktree `Urbanex-motor`, desde `develop` `a13e8ab`)
 - **Hecho:** Fase 0 (2026-12-07) y decisiones de Pablo registradas en **DS-55** (modifica DS-21). Motor: con 1-2 comparables calcula con confianza media, aviso y rango ±20 %; con 3-5, idéntico a `develop` (prueba con huella del snapshot), con rango ±10/±15 %; con 0, manual; corregida la división por cero con 1 comparable. I-11 e I-12: avisos, rango, aviso suave fuera de rango, comparables por título y ubicación con leyenda (DT-80), textos sin códigos (DT-176). Datos de demo: Pifo (0), Conocoto (1) y Calderón (2). Documentos: DS-55, C-02, C-13, DT-174 a DT-176, notas en DT-80, DT-168, N-02, N-03 y N-05 (cerrada), DS-21 §6 y §10, Estado de procesos, Avance de épicas, GPS y Estándares §4. Commits locales `6edcf53` (backend), `cd57f92` (pantallas), `4a96b6c` (demo sin comparables), `061583c` (rango sin centavos) y el de documentos; **sin push**. Suite final: 476 OK en SQLite, `npm test` 50/50 (Estándares §4).
@@ -1777,6 +1783,10 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 > | #1 Casa en Cumbayá | 9 | V-130 | Registro manual aunque haya comparables |
 >
 > **Orden sugerido para el tutor (unos 10 minutos):** V-126 → V-124 → V-125 → V-127 → V-128 → V-123 → V-130 → V-129. Cada propiedad admite un solo borrador: si quieres repetir, aprueba el borrador o usa otra propiedad.
+>
+> **(2026-12-11) Base de demo recreada (Claude Code, a pedido de Pablo).** La base del worktree ya no estaba como al 2026-12-08: tras la demo del 2026-12-09 quedaban un avalúo **aprobado** en #2 La Carolina (`AV-20261209-5CDB85`, 23:09) y un **borrador** en #43 Conocoto, que impedía crear otro en V-124 (DT-74). Se copió `backend\db.sqlite3` a `backend\db.backup-2026-12-11.sqlite3` (respaldo local, fuera del repo; misma huella SHA-256 que el original) y se creó una base nueva con `migrate`, `setup_demo_data`, `setup_catalog_demo` y `setup_comparables_demo`, en ese orden. **Ningún id cambió:** las 45 propiedades coinciden en id, título, estado, tipo y precio, y θ v1 es igual; solo faltan los 2 avalúos del 2026-12-09 (26 en lugar de 28). Recalculado en memoria, sin escribir: #45 con 0 candidatos; #43 ≈ $169.600 (Media, $135.700 – $203.600); #44 ≈ $94.300 (Media, CV 1,77 %); #2 $136.615,70 (Alta, CV 10,79 %, 12 candidatos y 5 preseleccionados); #1 con 9 candidatos. La tabla de arriba sigue valiendo.
+>
+> **(2026-12-11) Dos V nuevas, V-131 y V-132 (DS-56: publicar sin avalúo aprobado), al final de la ronda.** Hazlas **después de V-128**, que **aprueba un avalúo irreversible** (y después de V-130 y V-129): publicar vuelve Disponible a la propiedad, que pasa a ser comparable para otras. Con la base recreada, "Mis propiedades" muestra la etiqueta "Sin avalúo aprobado" en #2, #4, #43, #44 y #45, y no en #1 ni #3 (las 24 del catálogo demo tienen avalúo aprobado).
 
 ### V-123 · HU-04 — Sin comparables: solo el registro manual
 
@@ -1853,6 +1863,26 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 **Pasos:** abre el avalúo de **#1 (Cumbayá, con 9 candidatos)** → "Iniciar avalúo" → "Registrar avalúo manual" → confirma.
 
 **Resultado esperado:** ¿El botón está activo aunque haya comparables, el diálogo dice "Se creará un borrador sin valor sugerido y con confianza baja" y I-12 muestra un registro manual sin tabla de comparables?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-131 · HU-53 (DS-56) — Sin avalúo aprobado: aparece la alerta y se publica igual
+
+**Pasos:** después de V-128. En "Mis propiedades" → "Nueva propiedad": título `[DEMO-DS56] Local en Calderón - sin avalúo`, tipo **Local comercial**, precio `180000`, área `80`, ubicación `Calderón, Quito` con el pin en Calderón (un local lejos de La Mariscal no cambia los comparables de la ronda). En **Multimedia** agrega 1 foto; en **Expediente**, un PDF como **contrato de corretaje** con vencimiento futuro. Guarda. Mira la fila en la tabla, vuelve a abrir **Expediente** y después pulsa **"Publicar"** y confirma.
+
+**Resultado esperado:** ¿La fila nueva muestra la etiqueta ámbar **"Sin avalúo aprobado"** junto a "En captación"? ¿En Expediente la fila dice "Avalúo aprobado (referencia, no obligatorio)" con "Sin avalúo aprobado: se puede publicar igual", y el aviso de abajo dice que está lista para publicar y que "se publicará sin avalúo aprobado"? ¿El diálogo "¿Publicar esta propiedad?" muestra el aviso ámbar **"Esta propiedad se publicará sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado."** con el botón "Publicar" activo? Tras confirmar, ¿el aviso verde dice que se publicó y agrega "Se publicó sin avalúo aprobado…", el estado pasa a **Disponible** y el precio sigue en **$180.000**?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-132 · HU-53 (DS-56) — Con avalúo aprobado no hay alerta; los demás requisitos siguen igual
+
+**Pasos:** después de V-131. En "Mis propiedades", mira **#1 Cumbayá** (tiene el avalúo aprobado del seeder) y pulsa **"Publicar"** → confirma. Después pulsa **"Publicar"** en **#4 Tumbaco** (sin foto ni corretaje).
+
+**Resultado esperado:** ¿#1 **no** tiene la etiqueta "Sin avalúo aprobado"? ¿El diálogo de #1 no muestra el aviso ámbar y, tras confirmar, el aviso verde no menciona el avalúo y el estado pasa a **Disponible**, igual que antes? En #4, ¿el modal "No se puede publicar todavía" lista **solo** la fotografía y el contrato de corretaje (sin el avalúo ni "Ir al avalúo") y Tumbaco sigue **En captación**?
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|

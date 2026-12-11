@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): línea DS-56 al final de la sección del motor en §1; toca dos archivos compartidos (`backend/apps/users/views.py`, `frontend/app/dashboard/page.tsx`), cada uno en su commit; sin migraciones |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva sección en §1 (HU-04, HU-06 y HU-08; DS-55, DT-80), sin migraciones; choque esperado con el PR #30 descrito en la sección |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -282,6 +283,8 @@ Rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (Jira URB-7 y URB-9). **Sin migra
 | `frontend/app/dashboard/properties/[id]/appraisal/comparables/page.tsx` | Pantalla I-11 | Aviso de la API, mínimo elegible, diálogo con confianza media; el manual no envía comparables | Build; visual Pendiente (V-123 a V-126, V-129, V-130) | Pruebas | Bajo | — |
 | `frontend/app/dashboard/properties/[id]/appraisal/page.tsx` | Pantalla I-12 | Aviso de confianza, rango, aviso suave al calibrar, tabla legible con leyenda | Build; visual Pendiente (V-124 a V-129) | Pruebas | Bajo | — |
 | `frontend/types/appraisal.ts` | Tipos | Campos nuevos del snapshot, `comparables_current_info`, `notice`, `min_selectable` | `tsc` | Pruebas | Bajo | Mantener igual al serializer y a `candidates/` |
+
+**(2026-12-11, DS-56, URB-15) Publicar sin avalúo aprobado:** `backend/apps/users/views.py` (compartido; de Sebas, avisado por Pablo) separa `get_missing_publication_requirements()` (foto y corretaje) de `get_publication_warnings()` (alerta `no_approved_appraisal`), que viaja en `warnings` del 200 de publicar y de `publication-requirements` → `frontend/types/appraisal.ts` (`PublicationWarning`, `PublishSuccessResponse`) → `frontend/lib/appraisalReference.ts` (+ `.test.mjs`, nuevos: ids con avalúo aprobado y estados con etiqueta) → `frontend/app/dashboard/page.tsx` (compartido: diálogo "¿Publicar?", aviso verde, etiqueta en "Mis propiedades" con una consulta a `/api/appraisals/`, fila del Expediente). Pruebas: `apps.users.tests` y `npm test`; visual Pendiente (V-131, V-132). Precaución: si vuelve un requisito ligado al avalúo, cambiar ambas funciones y el tipo `MissingRequirementCode`.
 
 ## 2. Mapa de dependencias de Avalúos (HU-04, HU-06, HU-08)
 
