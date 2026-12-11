@@ -120,8 +120,9 @@ export type AppraisalCalibratePayload = {
   final_justification?: string;
 };
 
-// 400 de POST /api/auth/properties/<id>/publish/ (get_missing_publication_requirements)
-export type MissingRequirementCode = "image" | "brokerage_contract" | "appraisal";
+// 400 de POST /api/auth/properties/<id>/publish/ (get_missing_publication_requirements).
+// Desde DS-56 (2026-12-11) el avalúo aprobado no es requisito: es una alerta (PublicationWarning).
+export type MissingRequirementCode = "image" | "brokerage_contract";
 
 export type MissingRequirement = {
   code: MissingRequirementCode;
@@ -133,9 +134,23 @@ export type PublishErrorResponse = {
   missing_requirements?: MissingRequirement[];
 };
 
+// Alertas que no impiden publicar (get_publication_warnings, DS-56).
+export type PublicationWarning = {
+  code: "no_approved_appraisal";
+  message: string;
+};
+
+// 200 de POST /api/auth/properties/<id>/publish/.
+export type PublishSuccessResponse = {
+  detail: string;
+  status: PropertyStatus;
+  warnings: PublicationWarning[];
+};
+
 // GET /api/auth/properties/<id>/publication-requirements/ (DS-15): misma regla que el 400.
 export type PublicationRequirementsResponse = {
   status: PropertyStatus;
   can_publish: boolean;
   missing_requirements: MissingRequirement[];
+  warnings: PublicationWarning[];
 };
