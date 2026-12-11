@@ -121,13 +121,28 @@ def get_missing_publication_requirements(property_obj):
             "message": "El contrato de corretaje está vencido; suba una nueva versión.",
         })
 
-    if not Appraisal.objects.approved().filter(property=property_obj).exists():
-        missing.append({
-            "code": "appraisal",
-            "message": "La propiedad necesita un avalúo aprobado.",
-        })
-
+    # DS-56 (2026-12-11): el avalúo aprobado ya no es requisito; ver get_publication_warnings().
     return missing
+
+
+PUBLISH_WITHOUT_APPRAISAL_MESSAGE = (
+    "Esta propiedad se publicará sin avalúo aprobado. "
+    "El avalúo es una referencia comercial y no fija el precio publicado."
+)
+
+
+def get_publication_warnings(property_obj):
+    '''
+    DS-56 (respuesta de la empresa, 2026-12-10): avisos que no impiden publicar.
+    Sin avalúo aprobado se publica igual (N-05: precio publicado y avalúo son independientes).
+    '''
+    warnings = []
+    if not Appraisal.objects.approved().filter(property=property_obj).exists():
+        warnings.append({
+            "code": "no_approved_appraisal",
+            "message": PUBLISH_WITHOUT_APPRAISAL_MESSAGE,
+        })
+    return warnings
 
 '''
 The Views work to enrute, fetch, grab, get and retrive the information from the database and send it to the Template. 
@@ -611,13 +626,16 @@ class PropertyPublishView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+            # DS-56: los avisos se calculan antes de publicar y no bloquean.
+            warnings = get_publication_warnings(property_obj)
             property_obj.status = 'disponible'
             property_obj.save(update_fields=['status', 'updated_at'])
 
         return Response(
             {
                 "detail": "Propiedad publicada con éxito. Ahora es visible en el catálogo público.",
-                "status": property_obj.status
+                "status": property_obj.status,
+                "warnings": warnings,
             },
             status=status.HTTP_200_OK
         )
@@ -686,6 +704,8 @@ class PropertyPublicationRequirementsView(APIView):
             "status": property_obj.status,
             "can_publish": property_obj.status == 'captacion' and not missing,
             "missing_requirements": missing,
+            # DS-56: avisos que no bloquean (hoy, publicar sin avalúo aprobado).
+            "warnings": get_publication_warnings(property_obj),
         })
 
 
