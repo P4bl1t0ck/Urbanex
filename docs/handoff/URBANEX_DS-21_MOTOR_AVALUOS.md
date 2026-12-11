@@ -125,17 +125,17 @@ Cada factor es una clase registrada por **nombre y versión** (p. ej. `superfici
 | Parámetro | Valor | Fuente | Estado |
 |---|---|---|---|
 | `factores_por_tipo` | `default`: `superficie@1` y `negociacion@1` (los mismos para `casa`, `departamento`, `local` y `terreno` en v1) | §4 | EN OBSERVACIÓN |
-| `superficie.intensidad` (γ) | 1 en todos los tipos | Ajuste de Pablo; con γ = 1 se aplica F5 tal cual | EN OBSERVACIÓN (pregunta para el tutor: ¿suavizar en viviendas?) |
+| `superficie.intensidad` (γ) | 1 en todos los tipos | Ajuste de Pablo; con γ = 1 se aplica F5 tal cual | EN OBSERVACIÓN (pregunta para el tutor: ¿suavizar en viviendas?) **(2026-12-11, DS-56)** La empresa no respondió con una fórmula (compara de forma integral, con IA y visita); sigue EN OBSERVACIÓN y se repregunta (C-13) |
 | `superficie.a`, `superficie.b` | 0,25 y 0,75 | F5 | POR CONFIRMAR (F5 secundaria) |
 | `superficie.min`, `superficie.max` | 0,75 y 1,20 | F5 | POR CONFIRMAR (F5 secundaria) |
-| `factor_oferta` | 1,00 (neutro) | Sin fuente | EN OBSERVACIÓN: **pendiente de una fuente** |
+| `factor_oferta` | 1,00 (neutro) | Sin fuente **(2026-12-11, DS-56)** Empresa, 2026-12-10: no aplica un % fijo (ni 5 ni 10 %); compara con portales, recorre la zona, usa IA y ajusta a criterio (C-13) | ~~EN OBSERVACIÓN: pendiente de una fuente~~ **Confirmado** (2026-12-11, DS-56): se queda en 1,00 |
 | `factor_total_min`, `factor_total_max` | 0,85 y 1,20 | F3 art. III.5.15 (límite del factor total del suelo), **por analogía** | EN OBSERVACIÓN |
 | `desvio_max` (atípicos) | 0,30 (30 % sobre la mediana) | Diseño propio; F5 pide excluir atípicos sin fijar la regla | EN OBSERVACIÓN |
 | `alfa` (peso por ajuste bruto) | 5 | Diseño propio; con 0 se obtiene el promedio de F5 | EN OBSERVACIÓN |
 | `cv_max` (ALTO frente a MEDIO) | 0,15 | F5 ("coeficiente de variación […] 15 %") | POR CONFIRMAR (F5 secundaria) |
 | `estados_comparables` | `disponible`, `reservador`, `vendido` | N-02 (pregunta de negocio). Quedan fuera `captacion` (sin requisitos de HU-53), `no_disponible` y `arrendado` (su precio podría ser un canon de arriendo: falta `operation_type`, DT-19) | **POR CONFIRMAR (N-02)** |
-| `antiguedad_max_dias` | 365 | Diseño propio; F2 solo dice "recientemente" | POR CONFIRMAR (N-02) |
-| `radio_km_sin_zona` | 1,5 | Diseño propio, mientras no exista `zone` (§7) | EN OBSERVACIÓN |
+| `antiguedad_max_dias` | 365 | Diseño propio; F2 solo dice "recientemente" | POR CONFIRMAR (N-02) **(2026-12-11, DS-56)** Pregunta no respondida por la empresa (entendió la edad del inmueble); sigue EN OBSERVACIÓN y se repregunta (C-13) |
+| `radio_km_sin_zona` | 1,5 | Diseño propio, mientras no exista `zone` (§7) | EN OBSERVACIÓN **(2026-12-11, DS-56)** Sigue: la empresa no tiene lista cerrada. Zonas de trabajo anotadas para una lista futura (N-03): Norte de Quito (González Suárez, Bellavista); Cumbayá y Valle de los Chillos cuando conviene; evita el Sur |
 
 El mínimo de 3 y el máximo de 5 comparables **no son θ**: vienen de HU-04, F2 y F5 y quedan en la capa 1.
 
@@ -229,5 +229,7 @@ En fases con pruebas, cada una con su commit, en la rama `feat/URB-10-11-motor-a
 - **rango orientativo** en el snapshot de los avalúos nuevos (`sample_size`, `confidence_reason`, `range_pct`, `range_low`, `range_high`): ±10 % con confianza alta, ±15 % con media por dispersión y ±20 % con 1–2 comparables. Va en el código y **no en θ** (θ v1 no cambia). **Provisional, EN OBSERVACIÓN**, sin fuente;
 - **γ** se queda en 1, EN OBSERVACIÓN; la pregunta pasa a la empresa (C-13), con el descuento de oferta, la lista de zonas, la antigüedad máxima y los avalúos de arriendo;
 - el snapshot de los avalúos nuevos guarda el título, la ubicación y la distancia de cada comparable (DT-80).
+
+**Respuestas de la empresa (DS-56, Pablo, 2026-12-11):** θ v1 **no cambia de valores** ni de versión; solo cambian fuentes y estados de la §5.1: `factor_oferta` 1,00 queda confirmado; radio, antigüedad y γ siguen EN OBSERVACIÓN. Arriendo: la empresa no hace avalúo formal, así que θ v1 es solo para venta y el arriendo se valora a mano. El avalúo municipal (cédula catastral) solo sirve para impuestos: AIVA/GeoQuito no entra a la fórmula. Las fuentes guardadas en la fila de θ v1 de la base (`EngineParameters.sources`) no se reescriben, porque θ es inmutable; la fuente vigente es este documento.
 
 **Efecto:** **D-04 queda resuelta provisionalmente con DS-21.** DS-02 (registro manual) sigue vigente para los casos sin comparables suficientes. HU-08 completa sigue **POR CONFIRMAR** hasta que el motor esté implementado y validado.
