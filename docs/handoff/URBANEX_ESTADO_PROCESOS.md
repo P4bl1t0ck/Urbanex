@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · Ronda 11 completa, 10 de 10 Aprobado por Pablo: HU-40 V-118 Aprobado; HU-41 V-117 Aprobado con observación; HU-42 V-119 y V-121 Aprobado con observación; HU-43 V-120 Aprobado; V-122 de punta a punta Aprobado con observaciones (2026-12-11). DT-178 a DT-187; HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge; arriendo No verificado hasta el PR #30 |
 | Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (con Claude Code) · HU-40: V-113 a V-115 Aprobado con observación; HU-41: V-116 Aprobado (Pablo, 2026-12-08); DT-177; HU-40 a HU-43 siguen en Pruebas |
 | Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: secciones nuevas HU-40, HU-41, HU-42 y HU-43 (PROC-07, DS-54) en **Pruebas**, con criterios Implementado y Verificado por pruebas automáticas; validación visual Pendiente (Ronda 11, V-113 a V-122); arriendo No verificado hasta el PR #30; nota en HU-35 sobre el texto de DT-158 |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · Ronda 10 cerrada: HU-35 (V-104 a V-106) y HU-36 (V-107 tras `51db8d2`, V-108 con observación) **Aprobado** por Pablo; DT-158 y DT-163 validados (nota en HU-31); V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29 |
@@ -719,6 +720,7 @@ Reglas: DS-54.
 - **Cola de cierre:** `GET /api/opportunities/?queue=closing`, solo para el admin (403 al asesor). Muestra Pendiente de cierre y Pendiente de comisión, la que más tiempo lleva primero. Prueba: `test_closing_queue_lists_pending_closing_and_commission_oldest_first`.
 - **Sin bloqueo documental:** el cierre no revisa los documentos (DT-164, llega con HU-37). Hallazgo H3, registrado como **DT-172**.
 - **(2026-12-08, nota añadida, Ronda 11 parcial)** V-113, V-114 y V-115 **Aprobado** con observación por Pablo (2026-12-08, 22:05 a 22:45; detalle en `Project_Progress.md`). Observación de V-114: tras el cierre, "Precio final acordado" sigue mostrando el precio del asesor (**DT-177**, sin corregir). V-118 (devolver al asesor) sigue Pendiente. HU-40 sigue en **Pruebas**.
+- **(2026-12-11, nota añadida, Ronda 11 completa)** V-118 **Aprobado** por Pablo (2026-12-11, ~16:00 a 16:10): devolución con motivo, correo al asesor y reserva conservada. V-122 de punta a punta **Aprobado** con observaciones (2026-12-11, ~16:30 a 18:10; inmueble #49, oportunidad #13): DT-181 a DT-187 y evidencia en DT-164. Los 4 criterios de HU-40 quedan con su validación visual hecha por una persona; HU-40 sigue en **Pruebas** hasta la auditoría §11 y el merge. **Arriendo: No verificado** hasta el PR #30.
 
 ## HU-41
 
@@ -732,6 +734,7 @@ Reglas: DS-54.
 | Términos del acuerdo, inmutables | Modelo `CommissionAgreement` (migración `opportunities.0005`): captador, asesor, precio base, % total, % del captador, montos redondeados al centavo (el asesor recibe el resto), notas, quién y cuándo. No se edita ni se borra; restricciones de rango en la base. Al volver a cerrar tras reabrir se registra uno nuevo y vale el último | `test_amounts_are_rounded_and_add_up`, `test_invalid_terms_are_400_and_nothing_changes`, `test_the_agreement_is_immutable`, `test_closing_again_after_reopening_registers_a_new_agreement` | Implementado y Verificado; V-117 Pendiente |
 
 - **(2026-12-08, nota añadida, Ronda 11 parcial)** V-116 **Aprobado** por Pablo (2026-12-08, 22:52): co-intermediación a Pendiente de comisión con el inmueble Reservado. V-117 (registrar el acuerdo) sigue Pendiente. HU-41 sigue en **Pruebas**.
+- **(2026-12-11, nota añadida, Ronda 11 completa)** V-117 **Aprobado** con observación por Pablo (2026-12-11, ~14:30 a 14:40): errores de los porcentajes, vista previa correcta (3 % y 50 % de $140.000), Cierre e inmueble #45 Vendido, recuadro del acuerdo inmutable sin botones de edición. Observación: la vista previa es pequeña (**DT-178**). HU-41 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 - **Términos reales de la empresa:** C-12, pregunta abierta. Se guarda el mínimo de DS-54 punto 5.
 - **Documentos:** en Pendiente de comisión también se pueden subir documentos de la transacción (DS-54 punto 11). Prueba: `TransactionDocumentsInPendingCommissionTests`.
 
@@ -753,6 +756,7 @@ Reglas: DS-54.
 | Aviso a interesados | Gancho `notify_interest_list()` sin efecto hasta HU-13/HU-14 (DT-167) | `test_interest_list_hook_runs_only_after_the_commit` | Implementado (gancho); el aviso real llega en el Sprint 8 |
 
 - **Caso DT-166** (inmueble que ya no está Reservado): responde 409 y queda atascado hasta decidir C-11 (DS-54 punto 9).
+- **(2026-12-11, nota añadida, Ronda 11 completa)** V-119 y V-121 **Aprobado** con observación por Pablo (2026-12-11, ~16:10 a 16:25): Perdida con motivo, inmueble Disponible, abono fuera del recuadro y la congelada (Karen, #10) liberada. Observaciones: "Motivo" repetido en el aviso (**DT-179**) y falta un precio de referencia en I-06A (**DT-180**; el precio final vacío de Julia es correcto según DS-53). HU-42 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 
 ## HU-43
 
@@ -769,6 +773,8 @@ Reglas: DS-54.
 | Motivo obligatorio | `reopen_closing()` y `POST …/reopen/`, con motivo de hasta 1000 caracteres; correo al asesor en `on_commit` | `test_reason_is_required` | Implementado y Verificado; V-120 Pendiente |
 | La oportunidad vuelve a Reservada y el inmueble a Reservado, sin duplicar el abono | Solo desde Cierre; 409 `property_not_closed` si el inmueble no está Vendido ni Arrendado. Borra `closed_at` y el precio confirmado; el abono vigente se conserva | `test_reopen_back_to_reserved_keeping_history_and_deposit`, `test_auto_closed_opportunities_stay_lost`, `test_only_from_closed`, `test_property_not_closed_is_409` | Implementado y Verificado; V-120 Pendiente |
 | Sin aviso a la lista; la reversión posterior sí libera el inmueble | No llama al gancho; la reversión definitiva usa HU-42 | `test_no_interest_list_notice_on_reopen`, `test_reopen_then_revert_releases_the_property` | Implementado y Verificado; V-121 Pendiente |
+
+- **(2026-12-11, nota añadida, Ronda 11 completa)** V-120 **Aprobado** por Pablo (2026-12-11, ~16:17 a 16:22): reapertura con motivo, Reservada e inmueble Reservado, el mismo abono, historial conservado y correo solo al asesor. V-121 (reversión tras reabrir) **Aprobado** con observación (ver HU-42). HU-43 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 
 ## Plan de reparto (2026-11-08) **[PLAN]**
 
