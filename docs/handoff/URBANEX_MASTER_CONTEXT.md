@@ -2,6 +2,8 @@
 
 **Última actualización aditiva HU-46:** 2026-11-09 · precisión JWT; detalle aditivo al final.
 
+**Última actualización aditiva DS-56:** 2026-12-11 · Pablo (con Claude Code) · notas fechadas en RF-01, I-10B, HU-53 (§10) y la transición `EN_CAPTACION → DISPONIBLE` (§11): el avalúo aprobado deja de ser condición para publicar (respuesta de la empresa).
+
 
 > **Propósito:** Contexto autónomo de programación basado en ProyectoCapstoneV4, el Contexto Maestro original y el backlog definitivo acordado. Conserva los RF/RNF, pantallas y modelos originales y agrega planificación, trazabilidad y controles de implementación. **No sustituye las decisiones aún no resueltas en la tesis.**
 
@@ -59,7 +61,7 @@ Resuelve 5 ejes operativos encadenados:
 - **Reglas estrictas:**
   - Requiere campos obligatorios y **al menos 1 fotografía**.
   - Quien registra la propiedad queda automáticamente como **asesor captador (inmutable)** y **asesor responsable inicial**.
-  - **Condición de publicación (`En captación -> Disponible`):** Debe tener **Avalúo aprobado (`RF-11`)** + **Contrato de corretaje cargado (`RF-10`)**.
+  - **Condición de publicación (`En captación -> Disponible`):** Debe tener **Avalúo aprobado (`RF-11`)** + **Contrato de corretaje cargado (`RF-10`)**. **(2026-12-11, DS-56)** Por respuesta de la empresa, el avalúo aprobado **ya no es condición**: es una referencia comercial y no fija el precio publicado. Sin él se publica con una alerta no bloqueante; foto y contrato de corretaje siguen siendo obligatorios.
   - En estado `Reservado`: Se muestra en el catálogo con indicador, pero se **deshabilitan** el contacto directo (`RF-02`) y el agendamiento de visitas (`RF-04`), habilitando **únicamente** el formulario de interés (`RF-03`) hacia `Lista de Interesados`.
   - Los estados `Vendido` y `Arrendado` **jamás se asignan manualmente**; los asigna el sistema al confirmar el cierre en `RF-07`. La única vía para revertirlos es reabriendo la oportunidad en `RF-07` (regresando el inmueble a `Reservado`) y, si la operación cae definitivamente, aplicando la reversión de reserva para volver a `Disponible`.
   - El paso a `No disponible` es manual (retiro del mercado sin cierre) y **exige registrar un motivo obligatorio**.
@@ -211,7 +213,7 @@ Resuelve 5 ejes operativos encadenados:
 - `I-08`: Agenda semanal de visitas del asesor y modal para registrar el resultado de la visita (`Realizada`, `No asistida`, `Cancelada` — `RF-04`).
 - `I-09`: Configuración de disponibilidad horaria semanal y excepciones puntuales (`RF-09`).
 - `I-10`: Formulario de Registro / Edición de Propiedad en captación (`RF-01`).
-- `I-10B`: Vista 360° de Propiedad Seleccionada (Resumen integral, estado documental y botón de **Publicar Propiedad** que valida Avalúo + Contrato de corretaje).
+- `I-10B`: Vista 360° de Propiedad Seleccionada (Resumen integral, estado documental y botón de **Publicar Propiedad** que valida Avalúo + Contrato de corretaje). **(2026-12-11, DS-56)** El avalúo ya no se valida como requisito: solo se avisa si falta.
 - `I-11`: Módulo de Avalúos — Captura de características estructuradas y selección de 3 a 5 comparables (o botón de Registro Manual si no hay comparables — `RF-11`).
 - `I-12`: Módulo de Avalúos — Resultado del motor paramétrico, indicador de Nivel de Confianza, borrador de IA y formulario de Calibración Final HITL (`RF-11`).
 - `I-13`: Expediente Digital / Gestión Documental (Carga de archivos, historial de versiones, alertas de vigencia y estado de validación — `RF-10`).
@@ -311,7 +313,7 @@ Esta tabla es simultáneamente **backlog**, **matriz HU→URB→RF→pantalla→
 | 2 | URB-12 | HU-07 Recibir el borrador de justificación | EP-2 | 3 | RF-11 | I-12 | `Appraisal` | Borrador IA y edición manual ante falla |
 | 2 | URB-13 | HU-08 Calibrar y aprobar el avalúo | EP-2 | 5 | RF-11 | I-12 | `Appraisal` | Valor calibrado con justificación e historial |
 | 2 | URB-14 | HU-11 Consultar la ficha de detalle | EP-3 | 3 | RF-01 | P-03 | `Property,PropertyMedia` | Ficha consultable; publicar en Sprint 3 |
-| 3 | URB-15 | HU-53 Publicar una propiedad | EP-2 | 3 | RF-01,RF-10,RF-11 | I-10B,P-03 | `Property,Appraisal,Document` | Avalúo aprobado + corretaje y fotografía |
+| 3 | URB-15 | HU-53 Publicar una propiedad | EP-2 | 3 | RF-01,RF-10,RF-11 | I-10B,P-03 | `Property,Appraisal,Document` | Avalúo aprobado + corretaje y fotografía. **(2026-12-11, DS-56)** Corretaje y fotografía; sin avalúo aprobado, alerta no bloqueante |
 | 3 | URB-16 | HU-10 Explorar el catálogo con filtros | EP-3 | 5 | RF-01 | P-01,P-02 | `Property` | Filtros, paginación, estados visibles y SEO |
 | 3 | URB-17 | HU-12 Compartir la ficha | EP-3 | 2 | RF-01 | P-03 | `Property` | Slug estable y metadatos de compartición |
 | 3 | URB-18 | HU-18 Consultar la disponibilidad del asesor | EP-4 | 3 | RF-04,RF-09 | P-07 | `AgentAvailability,AvailabilityException,Visit` | BLOQUEADA hasta completar URB-19 (HU-22); muestra solo franjas libres reales |
@@ -386,7 +388,7 @@ Esta tabla es simultáneamente **backlog**, **matriz HU→URB→RF→pantalla→
 | Estado origen | Acción / condición | Estado destino | Protección |
 |---|---|---|---|
 | Nueva | Asesor/Admin registra ficha | EN_CAPTACION | Captador asignado automáticamente, no público |
-| EN_CAPTACION | Publicar con foto + avalúo aprobado + contrato corretaje | DISPONIBLE | Comprobar todo en backend, transacción |
+| EN_CAPTACION | Publicar con foto + avalúo aprobado + contrato corretaje. **(2026-12-11, DS-56)** Foto + contrato de corretaje; el avalúo aprobado es opcional (alerta) | DISPONIBLE | Comprobar todo en backend, transacción |
 | DISPONIBLE | Abono de reserva aceptado | RESERVADO | Oportunidad RESERVADA en misma transacción |
 | RESERVADO | Reserva revertida por Admin y motivo | DISPONIBLE | Registros de motivos, desbloqueos y notificación al incorporar HU-14 |
 | DISPONIBLE o RESERVADO | Retirada justificada por proceso autorizado | NO_DISPONIBLE | Motivo obligatorio; revisar alcance exacto |

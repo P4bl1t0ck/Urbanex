@@ -15,7 +15,10 @@ el mismo resultado.
 '''
 
 ENGINE_ID = 'DS-21'
-MIN_COMPARABLES = 3  # HU-04, SB-2020-0573 Anexo 1 num. 2.2.4, Norma Tecnica DMQ
+# Minimo para confianza ALTO y para descartar atipicos (HU-04, SB-2020-0573 Anexo 1
+# num. 2.2.4, Norma Tecnica DMQ). Con 1-2 el motor tambien calcula, siempre con confianza
+# MEDIO (DS-55, que modifica C-02 opcion A de DS-21); con 0 el avaluo es manual.
+MIN_COMPARABLES = 3
 MAX_COMPARABLES = 5  # HU-04
 
 CENTS = Decimal('0.01')
@@ -25,6 +28,20 @@ HUNDRED = Decimal('100')
 CONFIDENCE_HIGH = 'ALTO'
 CONFIDENCE_MEDIUM = 'MEDIO'
 CONFIDENCE_LOW = 'BAJO'
+
+# Motivo de la confianza (snapshot de los avaluos nuevos, DS-55).
+REASON_LOW_DISPERSION = 'baja_dispersion'
+REASON_HIGH_DISPERSION = 'alta_dispersion'
+REASON_FEW_COMPARABLES = 'pocos_comparables'
+
+# Banda del rango orientativo alrededor del valor sugerido (DS-55). Provisional, EN
+# OBSERVACION y sin fuente: esta en el codigo y no en theta, asi theta v1 no cambia.
+# Con 1-2 comparables es siempre la mas amplia.
+RANGE_BANDS = {
+    REASON_LOW_DISPERSION: Decimal('0.10'),
+    REASON_HIGH_DISPERSION: Decimal('0.15'),
+    REASON_FEW_COMPARABLES: Decimal('0.20'),
+}
 
 REQUIRED_PARAMS = (
     'factores_por_tipo', 'factor_total_min', 'factor_total_max', 'desvio_max', 'alfa',
@@ -173,7 +190,7 @@ def _manual(subject, comparables, params_version, reason):
             'parameters_version': params_version,
             'subject': _sample_snapshot(subject),
             'manual_reason': reason,
-            # Con 1-2 comparables se guardan como referencia para el asesor (C-02, opcion A).
+            # Desde DS-55 solo se llega aqui sin comparables; la lista queda vacia.
             'comparables': [
                 dict(_sample_snapshot(c), unit_price=str(money(c.price / c.area)))
                 for c in comparables
@@ -185,7 +202,9 @@ def _manual(subject, comparables, params_version, reason):
 def compute(subject, comparables, params, params_version=None):
     '''
     Aplica la capa 1 de DS-21 sobre los comparables confirmados por el asesor.
-    - Menos de 3 comparables: registro manual (C-02, opcion A, provisional).
+    - 3 a 5: calculo de DS-21, confianza ALTO o MEDIO segun el CV.
+    - 1 o 2: el mismo calculo, siempre con confianza MEDIO y el rango mas amplio (DS-55).
+    - Ninguno: registro manual.
     - Mas de 5, de otro tipo o el propio sujeto: EngineError.
     '''
     if subject.area <= 0:
@@ -200,9 +219,9 @@ def compute(subject, comparables, params, params_version=None):
     if any(c.price <= 0 or c.area <= 0 for c in comparables):
         raise EngineError('Todos los comparables deben tener precio y superficie mayores que 0.')
 
-    if len(comparables) < MIN_COMPARABLES:
+    if not comparables:
         return _manual(subject, comparables, params_version,
-                       f'Menos de {MIN_COMPARABLES} comparables (C-02, opción A).')
+                       'No hay comparables del mismo tipo en la zona.')
 
     with localcontext() as ctx:
         ctx.prec = 28
@@ -262,9 +281,19 @@ def _compute(subject, comparables, params, params_version):
 
     values = [row['adjusted_unit_price'] for row in kept_rows]
     mean = sum(values) / len(values)
-    std = (sum((v - mean) ** 2 for v in values) / (len(values) - 1)).sqrt()
-    cv = (std / mean).quantize(CV_STEP)
-    confidence = CONFIDENCE_HIGH if cv <= cv_max else CONFIDENCE_MEDIUM
+    # Con un solo comparable no hay desviacion muestral (n - 1 = 0): sin std ni CV.
+    std = cv = None
+    if len(values) > 1:
+        std = (sum((v - mean) ** 2 for v in values) / (len(values) - 1)).sqrt()
+        cv = (std / mean).quantize(CV_STEP)
+
+    if len(kept_rows) < MIN_COMPARABLES:
+        confidence, reason = CONFIDENCE_MEDIUM, REASON_FEW_COMPARABLES
+    elif cv <= cv_max:
+        confidence, reason = CONFIDENCE_HIGH, REASON_LOW_DISPERSION
+    else:
+        confidence, reason = CONFIDENCE_MEDIUM, REASON_HIGH_DISPERSION
+    band = RANGE_BANDS[reason]
 
     return EngineResult(
         suggested_value=suggested_value,
@@ -291,11 +320,18 @@ def _compute(subject, comparables, params, params_version):
             'median_unit_price': str(median),
             'weighted_unit_price': str(weighted_unit_price),
             'mean_unit_price': str(money(mean)),
-            'std_unit_price': str(money(std)),
-            'cv': str(cv),
+            'std_unit_price': None if std is None else str(money(std)),
+            'cv': None if cv is None else str(cv),
             'confidence_level': confidence,
             'suggested_value': str(suggested_value),
             'display_value': str(round_to_hundreds(suggested_value)),
+            # DS-55 (avaluos nuevos): motivo de la confianza y rango orientativo, redondeado
+            # a cientos como el valor mostrado.
+            'sample_size': len(kept_rows),
+            'confidence_reason': reason,
+            'range_pct': str(band),
+            'range_low': str(round_to_hundreds(suggested_value * (ONE - band))),
+            'range_high': str(round_to_hundreds(suggested_value * (ONE + band))),
         },
     )
 

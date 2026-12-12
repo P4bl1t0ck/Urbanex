@@ -19,8 +19,9 @@ def subject_blocker(property_obj):
     if not property_obj.area_m2 or property_obj.area_m2 <= 0:
         return 'La propiedad no tiene una superficie válida.'
     if property_obj.latitude is None or property_obj.longitude is None:
+        # Sin coordenadas no hay zona (provisional por radio, DS-21 §7). Texto sin codigos (DT-176).
         return ('La propiedad no tiene coordenadas: márcalas en la pestaña Ubicación '
-                '(mientras no exista la zona, DS-21 §7) o registra el avalúo manual.')
+                'o registra el avalúo manual.')
     return None
 
 

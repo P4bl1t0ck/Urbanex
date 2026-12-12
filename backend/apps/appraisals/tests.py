@@ -254,13 +254,14 @@ class EngineCalculatorTests(SimpleTestCase):
         self.assertEqual(result.snapshot['cv'], '0.1979')
         self.assertFalse(any(row['discarded'] for row in result.snapshot['comparables']))
 
-    def test_fewer_than_three_is_manual_with_reference(self):
-        result = compute(self.subject, self.example[:2], THETA_V1)
+    def test_no_comparables_is_manual(self):
+        # DS-55: solo sin comparables el avaluo es manual (antes, tambien con 1-2).
+        result = compute(self.subject, [], THETA_V1)
         self.assertIsNone(result.suggested_value)
         self.assertEqual(result.confidence_level, 'BAJO')
         self.assertTrue(result.is_manual_fallback)
-        self.assertEqual(len(result.snapshot['comparables']), 2)
-        self.assertIn('C-02', result.snapshot['manual_reason'])
+        self.assertEqual(result.snapshot['comparables'], [])
+        self.assertEqual(result.snapshot['manual_reason'], 'No hay comparables del mismo tipo en la zona.')
 
     def test_invalid_selections_are_rejected(self):
         with self.assertRaises(EngineError):
@@ -318,6 +319,195 @@ class EngineCalculatorTests(SimpleTestCase):
         self.assertTrue(same_zone(carolina, near, THETA_V1))
         self.assertFalse(same_zone(carolina, tumbaco, THETA_V1))
         self.assertFalse(same_zone(carolina, sample(4, '1', '1'), THETA_V1))
+
+
+# Huella (SHA-256) del snapshot que daba develop (a13e8ab, antes de DS-55) en cada caso.
+# DS-55 solo agrega claves nuevas; sin ellas, el snapshot de 3 a 5 debe ser identico.
+DEVELOP_SNAPSHOT_HASHES = {
+    'cinco_con_atipico': '5af722f72ecf11060518f3dc5d8854c34358a3a825960f94a20170bc9f6d4ff0',
+    'cuatro': '5aa79614054a40b71a2e02e9df4f86f838dbeb44ba9e9cbf4fdbab4121e309d6',
+    'tres': '029a9bf27ce60eccab98ad07f9ace50c96e40d173a58a86fa9f681fa2d3eeaf2',
+    'tres_dispersos': 'a5a94e139988ef122e4d54100f37db5de979f46ae9b986543bf8640611374fe1',
+    'tres_factor_limitado': 'a4aa9465cd50616acf897a79e6f794a5da1881106a0beb2c6a1aaa34bfcd01a7',
+}
+DS55_SNAPSHOT_KEYS = {'sample_size', 'confidence_reason', 'range_pct', 'range_low', 'range_high'}
+
+
+class EngineFewComparablesTests(SimpleTestCase):
+    '''DS-55 (modifica C-02 de DS-21): 0 manual; 1-2 calcula con confianza MEDIO; 3-5 igual.'''
+
+    def setUp(self):
+        self.subject = sample(100, '148000', '95', status='captacion')
+        self.example = [
+            sample(1, '150000', '100', status='disponible'),
+            sample(2, '128000', '80', status='disponible'),
+            sample(3, '168000', '120'),
+            sample(4, '139500', '90'),
+            sample(5, '92000', '90', status='disponible'),
+        ]
+        self.cases = {
+            'cinco_con_atipico': self.example,
+            'cuatro': self.example[:4],
+            'tres': self.example[:3],
+            'tres_dispersos': [self.example[0], self.example[1], sample(3, '120000', '120')],
+            'tres_factor_limitado': [sample(i, '50000', '10') for i in (21, 22, 23)],
+        }
+
+    def test_three_to_five_give_the_same_snapshot_as_develop(self):
+        import hashlib
+        for name, comparables in self.cases.items():
+            snapshot = compute(self.subject, comparables, THETA_V1, params_version=1).snapshot
+            self.assertTrue(DS55_SNAPSHOT_KEYS <= set(snapshot))
+            before = {key: value for key, value in snapshot.items() if key not in DS55_SNAPSHOT_KEYS}
+            digest = hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
+            self.assertEqual(digest, DEVELOP_SNAPSHOT_HASHES[name], name)
+
+    def test_one_comparable_computes_with_medium_confidence_and_no_cv(self):
+        result = compute(self.subject, self.example[:1], THETA_V1, params_version=1)
+        snapshot = result.snapshot
+        self.assertFalse(result.is_manual_fallback)
+        self.assertEqual(result.confidence_level, 'MEDIO')
+        self.assertEqual(result.suggested_value, Decimal('144304.05'))  # 1518.99 x 95 m2
+        self.assertIsNone(snapshot['cv'])
+        self.assertIsNone(snapshot['std_unit_price'])
+        self.assertEqual(snapshot['sample_size'], 1)
+        self.assertEqual(snapshot['confidence_reason'], 'pocos_comparables')
+        self.assertEqual((snapshot['range_pct'], snapshot['range_low'], snapshot['range_high']),
+                         ('0.20', '115400', '173200'))
+
+    def test_two_comparables_are_always_medium_even_with_low_dispersion(self):
+        result = compute(self.subject, self.example[:2], THETA_V1)
+        self.assertFalse(result.is_manual_fallback)
+        self.assertLess(Decimal(result.snapshot['cv']), Decimal(THETA_V1['cv_max']))
+        self.assertEqual(result.confidence_level, 'MEDIO')
+        self.assertEqual(result.snapshot['confidence_reason'], 'pocos_comparables')
+        self.assertFalse(any(row['discarded'] for row in result.snapshot['comparables']))
+
+    def test_range_band_by_confidence_and_widest_with_one_or_two(self):
+        def width(comparables):
+            snapshot = compute(self.subject, comparables, THETA_V1).snapshot
+            return snapshot['confidence_reason'], snapshot['range_pct']
+        self.assertEqual(width(self.example), ('baja_dispersion', '0.10'))
+        self.assertEqual(width(self.cases['tres_dispersos']), ('alta_dispersion', '0.15'))
+        self.assertEqual(width(self.example[:2]), ('pocos_comparables', '0.20'))
+        five = compute(self.subject, self.example, THETA_V1).snapshot
+        self.assertEqual((five['range_low'], five['range_high']), ('129500', '158200'))
+
+
+class FewComparablesApiTests(AppraisalTestMixin, TestCase):
+    '''DS-55 y DT-80 en la API: candidatos, creacion con 1-2 y comparables legibles.'''
+    url = '/api/appraisals/'
+
+    def setUp(self):
+        super().setUp()
+        with override_settings(DEBUG=True):
+            call_command('setup_comparables_demo', stdout=StringIO())
+        self.client.force_authenticate(user=self.agent)
+        # Mismas coordenadas que los sujetos demo de Conocoto (1 comparable) y Calderon (2).
+        self.house = Property.objects.create(
+            agent=self.agent, title='Casa sujeto Conocoto', description='Prueba',
+            property_type='casa', price=180000, area_m2=200, location='Conocoto',
+            latitude=Decimal('-0.293000'), longitude=Decimal('-78.476000'),
+        )
+        self.flat = Property.objects.create(
+            agent=self.agent, title='Departamento sujeto Calderón', description='Prueba',
+            property_type='departamento', price=95000, area_m2=85, location='Calderón',
+            latitude=Decimal('-0.096000'), longitude=Decimal('-78.422000'),
+        )
+
+    def candidates(self, property_obj):
+        return self.client.get(f'{self.url}candidates/', {'property': property_obj.id}).data
+
+    def assert_no_codes(self, text):
+        for code in ('C-0', 'DS-', 'HU-', 'RF-'):
+            self.assertNotIn(code, text or '')
+
+    def test_candidates_with_one_or_two_allow_calculation_with_notice(self):
+        for property_obj, expected in ((self.house, 1), (self.flat, 2)):
+            data = self.candidates(property_obj)
+            self.assertTrue(data['can_calculate'])
+            self.assertIsNone(data['blocker'])
+            self.assertEqual(len(data['candidates']), expected)
+            self.assertEqual(data['min_selectable'], 1)
+            self.assertEqual(data['min_comparables'], 3)
+            self.assertIn('confianza media', data['notice'])
+            self.assert_no_codes(data['notice'])
+
+    def test_blockers_have_no_codes(self):
+        no_coordinates = self.candidates(self.property)
+        self.assertFalse(no_coordinates['can_calculate'])
+        self.assert_no_codes(no_coordinates['blocker'])
+        lonely = Property.objects.create(
+            agent=self.agent, title='Terreno aislado', description='Prueba', property_type='terreno',
+            price=90000, area_m2=500, location='Lejos',
+            latitude=Decimal('-0.500000'), longitude=Decimal('-78.600000'),
+        )
+        data = self.candidates(lonely)
+        self.assertFalse(data['can_calculate'])
+        self.assertEqual(data['min_selectable'], 3)
+        self.assertIn('Registra el avalúo manual', data['blocker'])
+        self.assert_no_codes(data['blocker'])
+
+    def test_create_with_one_comparable_is_medium_with_range_and_descriptions(self):
+        comparable = Property.objects.get(title='[COMP-SINT] Casa vendida Conocoto 1')
+        response = self.client.post(self.url, {
+            'property': self.house.id, 'comparables': [comparable.id],
+        }, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        data = response.data
+        self.assertEqual(data['confidence_level'], 'MEDIO')
+        self.assertFalse(data['is_manual_fallback'])
+        self.assertIsNotNone(data['suggested_value'])
+        self.assertEqual(data['engine_parameters_version'], 1)
+        snapshot = data['comparables_snapshot']
+        self.assertEqual(snapshot['range_pct'], '0.20')
+        row = snapshot['comparables'][0]
+        self.assertEqual((row['title'], row['location']), (comparable.title, 'Conocoto, Quito'))
+        self.assertEqual(row['distance_km'], '0.20')
+        self.assertEqual(data['comparables_current_info'], [])
+
+    def test_create_with_two_comparables_is_medium(self):
+        ids = list(Property.objects.filter(title__startswith='[COMP-SINT] Departamento vendido Calderon')
+                   .values_list('id', flat=True))
+        response = self.client.post(self.url, {'property': self.flat.id, 'comparables': ids}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['confidence_level'], 'MEDIO')
+        self.assertEqual(response.data['comparables_snapshot']['sample_size'], 2)
+
+    def test_one_or_two_are_rejected_when_three_candidates_exist(self):
+        subject = Property.objects.create(
+            agent=self.agent, title='Departamento La Carolina', description='Prueba',
+            property_type='departamento', price=148000, area_m2=95, location='La Carolina',
+            latitude=Decimal('-0.185700'), longitude=Decimal('-78.483600'),
+        )
+        ids = list(Property.objects.filter(title__startswith='[COMP-SINT] Departamento vendido La Carolina')
+                   .values_list('id', flat=True))[:2]
+        response = self.client.post(self.url, {'property': subject.id, 'comparables': ids}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('elige al menos 3', str(response.data['comparables']))
+        self.assertFalse(Appraisal.objects.filter(property=subject).exists())
+
+    def test_manual_without_comparables_is_always_available(self):
+        response = self.client.post(self.url, {'property': self.flat.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(response.data['is_manual_fallback'])
+        self.assertEqual(response.data['confidence_level'], 'BAJO')
+
+    def test_old_snapshot_shows_current_title_without_rewriting_it(self):
+        comparable = Property.objects.get(title='[COMP-SINT] Casa vendida Conocoto 1')
+        old_snapshot = {'engine': 'DS-21', 'parameters_version': 1, 'comparables': [
+            {'id': comparable.id, 'property_type': 'casa', 'status': 'vendido',
+             'price': '176000', 'area_m2': '210.0', 'unit_price': '838.10'},
+        ]}
+        appraisal = Appraisal.objects.create(
+            property=self.house, agent=self.agent, comparables_snapshot=old_snapshot,
+        )
+        response = self.client.get(f'{self.url}{appraisal.id}/')
+        self.assertEqual(response.data['comparables_current_info'], [
+            {'id': comparable.id, 'title': comparable.title, 'location': 'Conocoto, Quito'},
+        ])
+        appraisal.refresh_from_db()
+        self.assertEqual(appraisal.comparables_snapshot, old_snapshot)
 
 
 class EngineParametersTests(AppraisalTestMixin, TestCase):
@@ -409,7 +599,7 @@ class SetupComparablesDemoCommandTests(TestCase):
         self.run_command()
         self.run_command()
         synthetic = Property.objects.filter(title__startswith='[COMP-SINT]')
-        self.assertEqual(synthetic.count(), 11)
+        self.assertEqual(synthetic.count(), 14)
         self.assertEqual(set(synthetic.values_list('status', flat=True)), {'vendido'})
         self.assertFalse(synthetic.exclude(agent=None).exists())
         response = APIClient().get('/api/auth/properties/')
@@ -420,7 +610,8 @@ class SetupComparablesDemoCommandTests(TestCase):
         self.run_command()
         carolina = sample(1000, '148000', '95', status='captacion',
                           lat=Decimal('-0.185700'), lon=Decimal('-78.483600'))
-        flats = [Sample.from_property(p) for p in self.synthetic('departamento')]
+        flats = [Sample.from_property(p)
+                 for p in self.synthetic('departamento').filter(location='La Carolina, Quito')]
         self.assertTrue(all(same_zone(carolina, flat, THETA_V1) for flat in flats))
         example = [flat for flat in flats if flat.area != Decimal('95.0')]  # los 5 de DS-21 §8
         result = compute(carolina, example, THETA_V1)
@@ -428,13 +619,33 @@ class SetupComparablesDemoCommandTests(TestCase):
         self.assertEqual(result.confidence_level, 'ALTO')
 
         cumbaya = sample(1001, '285000', '240', status='captacion', property_type='casa')
-        houses = [Sample.from_property(p) for p in self.synthetic('casa')]
+        houses = [Sample.from_property(p)
+                  for p in self.synthetic('casa').filter(location='Cumbayá, Quito')]
         self.assertEqual(compute(cumbaya, houses, THETA_V1).confidence_level, 'MEDIO')
 
+        # DS-55: con 2 comparables el motor calcula con confianza MEDIO.
         mariscal = sample(1002, '120000', '80', status='captacion', property_type='local')
         shops = [Sample.from_property(p) for p in self.synthetic('local')]
-        self.assertTrue(compute(mariscal, shops, THETA_V1).is_manual_fallback)
+        shop_result = compute(mariscal, shops, THETA_V1)
+        self.assertFalse(shop_result.is_manual_fallback)
+        self.assertEqual(shop_result.confidence_level, 'MEDIO')
         self.assertFalse(self.synthetic('terreno').exists())
+
+    @override_settings(DEBUG=True)
+    def test_subjects_for_one_and_two_comparables_need_the_demo_agent(self):
+        from apps.users.management.commands.setup_demo_data import AGENT_EMAIL
+        from .services import find_candidates
+        self.run_command()
+        self.assertFalse(Property.objects.filter(title__startswith='[DEMO-AVALUO]').exists())
+        agent = User.objects.create_user(username='asesor.demo', email=AGENT_EMAIL,
+                                         password='Password123!', role='asesor')
+        self.run_command()
+        self.run_command()
+        subjects = Property.objects.filter(title__startswith='[DEMO-AVALUO]').order_by('title')
+        self.assertEqual(subjects.count(), 3)
+        self.assertEqual({(s.agent_id, s.status) for s in subjects}, {(agent.id, 'captacion')})
+        counts = {s.property_type: len(find_candidates(s, THETA_V1)) for s in subjects}
+        self.assertEqual(counts, {'casa': 1, 'departamento': 2, 'terreno': 0})
 
 
 class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
@@ -453,7 +664,7 @@ class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
         # '[COMP-SINT] Departamento vendido La Carolina 5 (atipico)' -> '5'
         self.flats = {
             p.title.split('Carolina ')[1][0]: p
-            for p in Property.objects.filter(title__startswith='[COMP-SINT] Departamento')
+            for p in Property.objects.filter(title__startswith='[COMP-SINT] Departamento vendido La Carolina')
         }
         self.example_ids = [self.flats[k].id for k in ('1', '2', '3', '4', '5')]
         self.client.force_authenticate(user=self.agent)
@@ -476,7 +687,7 @@ class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
             updated_at=timezone.now() - timedelta(days=400))
         response = self.client.get(f'{self.url}candidates/', {'property': self.subject.id})
         self.assertFalse(response.data['can_calculate'])
-        self.assertIn('C-02', response.data['blocker'])
+        self.assertIn('Registra el avalúo manual', response.data['blocker'])
 
         response = self.client.get(f'{self.url}candidates/', {'property': self.property.id})
         self.assertFalse(response.data['can_calculate'])
@@ -505,15 +716,13 @@ class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
         self.assertEqual(appraisal.difference_amount, Decimal('4138.65'))
         self.assertEqual(appraisal.difference_percentage, Decimal('2.88'))
 
-    def test_two_comparables_give_manual_with_reference(self):
+    def test_two_comparables_are_rejected_when_more_are_available(self):
+        # DS-55: con 6 candidatos se eligen de 3 a 5 (antes: manual con 2 de referencia).
         response = self.client.post(self.url, {
             'property': self.subject.id, 'comparables': self.example_ids[:2],
         }, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertIsNone(response.data['suggested_value'])
-        self.assertTrue(response.data['is_manual_fallback'])
-        self.assertIsNone(response.data['engine_parameters_version'])
-        self.assertEqual(len(response.data['comparables_snapshot']['comparables']), 2)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('elige al menos 3', str(response.data['comparables']))
 
     def test_invalid_comparables_are_rejected_without_creating(self):
         house = Property.objects.filter(title__startswith='[COMP-SINT] Casa').first()

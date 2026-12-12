@@ -58,7 +58,7 @@ class AppraisalViewSet(mixins.ListModelMixin,
             return AppraisalCalibrateSerializer
         return AppraisalSerializer
 
-    # Limite de filas que se muestran en I-11; el asesor elige de 3 a 5.
+    # Limite de filas que se muestran en I-11; el asesor elige de 3 a 5 (de 1 a 5 si hay 1-2, DS-55).
     CANDIDATES_SHOWN = 20
 
     @action(detail=False, methods=['get'])
@@ -93,9 +93,18 @@ class AppraisalViewSet(mixins.ListModelMixin,
                 'unit_price': str(money(sample.price / sample.area)),
                 'distance_km': round(distance_km(subject, sample), 2),
             })
-        if not blocker and len(candidates) < MIN_COMPARABLES:
-            blocker = (f'Hay {len(candidates)} comparable(s) del mismo tipo y zona; se necesitan '
-                       f'{MIN_COMPARABLES}. Registra el avalúo manual (C-02).')
+        # DS-55: con 0 candidatos el avaluo es manual; con 1-2 el motor calcula con confianza
+        # media y se pueden elegir de 1 a 5; con 3 o mas se eligen de 3 a 5. Textos sin codigos.
+        notice = None
+        if not blocker and not candidates:
+            blocker = ('No hay propiedades comparables del mismo tipo en la zona. '
+                       'Registra el avalúo manual.')
+        elif not blocker and len(candidates) < MIN_COMPARABLES:
+            notice = (f'Solo hay {len(candidates)} comparable(s) del mismo tipo en la zona. Con 1 o 2 '
+                      'comparables el motor calcula un valor orientativo con confianza media y un '
+                      'margen más amplio. Revísalo antes de calibrar; si no te convence, registra '
+                      'el avalúo manual.')
+        min_selectable = 1 if 0 < len(candidates) < MIN_COMPARABLES else MIN_COMPARABLES
         return Response({
             'property': {
                 'id': property_obj.id,
@@ -108,8 +117,10 @@ class AppraisalViewSet(mixins.ListModelMixin,
             },
             'can_calculate': blocker is None,
             'blocker': blocker,
+            'notice': notice,
             'parameters_version': parameters.version if parameters else None,
             'min_comparables': MIN_COMPARABLES,
+            'min_selectable': min_selectable,
             'max_comparables': MAX_COMPARABLES,
             'candidates': rows,
             'suggested_ids': suggested_ids(candidates),
