@@ -2,7 +2,10 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (transcrito por Claude Code) · Ronda 11 completa: **10 de 10 Aprobado** (V-117 a V-122 el 2026-12-11; con observaciones en V-113, V-114, V-115, V-117, V-119, V-121 y V-122); DT-178 a DT-187 (sin corregir) y notas en DT-164 y DT-172; HU-40 a HU-43 siguen en Pruebas; arriendo No verificado hasta el PR #30 |
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
+| Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (transcrito por Claude Code) · Ronda 11: 4 de 10 (V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**); quedan V-117 a V-122; DT-177 (sin corregir); pasos de la guía corregidos en V-115, V-119 y V-120 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (desde `develop` `a13e8ab`): HU-40 a HU-43 implementadas (DS-54, C-12); **Ronda 11** (V-113 a V-122) redactada en Pendiente; commits por capa; DT-170 a DT-173 (bloque nuevo aprobado por Pablo); push y PR en borrador por orden de Pablo |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
@@ -80,6 +83,38 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-11 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (Ronda 11 completa)
+- **Hecho:** Ronda 11 completa, **10 de 10 Aprobado** por Pablo: V-117 a V-122 el 2026-12-11, con observaciones en V-117, V-119, V-121 y V-122. Inmueble #49 y oportunidad #13 de V-122, leídos de la base en modo solo lectura. Nuevos **DT-178** a **DT-187** (sin corregir); notas en **DT-164** (evidencia y los 5 documentos obligatorios para cerrar una venta, Marco, 2026-12-10, según Pablo) y **DT-172**. Línea base registrada en Estándares §4 (516 OK, SQLite). Solo documentación, sin cambios de código.
+- **Falta:** auditoría §11 en un chat nuevo de solo lectura; video o GIF de V-122 (Nivel 2); PostgreSQL No ejecutado (Nivel 1, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** auditoría §11 del PR #31. Si sale apta, Pablo pasa el PR a listo. El PR sigue en borrador.
+
+### 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (Ronda 11 parcial)
+- **Hecho:** Ronda 11 del 2026-12-08 registrada (4 de 10): V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**. Nuevo **DT-177** (precio final acordado tras el cierre, sin corregir; DT-174 a DT-176 reservados para la rama del motor). Paso para ver el inmueble corregido en V-115, V-119 y V-120. Orden de la cola y color del aviso: solo nota en V-113. Solo documentación, sin cambios de código.
+- **Falta:** V-117 a V-122 (Pablo); auditoría §11; PostgreSQL No ejecutado (Nivel 1, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** terminar la Ronda 11. El PR #31 sigue en borrador.
+
+### 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (lote 8: HU-40 a HU-43, desde `develop` `a13e8ab`, worktree `Urbanex-lote8`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones, registradas como **DS-54**, más **C-12**.
+- HU-40 (confirmar el cierre y devolver al asesor), HU-41 (acuerdo de comisión inmutable), HU-42 (revertir la reserva) y HU-43 (reabrir el cierre), con una sola migración: `opportunities/0005`.
+- Recuadro "Cierre (administrador)" en I-06A y botón "Cola de cierre", ambos solo para el admin.
+- Comando `setup_closing_demo` y **Ronda 11** (V-113 a V-122), en Pendiente.
+- DT-168 parcial.
+- Commits por capa: `ec19e21` modelo · `e0c42eb` API y pruebas · `5058971` comando demo · `a079a51` frontend · más este commit de documentos.
+- Suite y resultados: Estándares §4 (2026-12-07).
+- **IDs (ok de Pablo, 2026-12-07):** bloque DT-170..199 para Pablo y DT-200..229 para Sebas (después de su DT-127..139); DS y V siguen correlativos. H1 a H4 quedaron como DT-170 a DT-173, y la tabla de `AGENTS.md` §4 se actualizó en un commit aparte.
+- Pruebas nuevas al final de `frontend/lib/opportunityPipeline.test.mjs` (autorizado por Pablo). Push de la rama y PR en **borrador** hacia `develop`, por orden de Pablo.
+
+**Falta**
+- **Arriendo: No verificado** hasta que el PR #30 entre a `develop`. Entonces hay que integrar, quitar el valor por defecto de `operation_of()` y añadir las pruebas de arriendo.
+- **Ronda 11:** la hace Pablo.
+- **Auditoría §11:** en un chat nuevo de solo lectura.
+- **PostgreSQL:** No ejecutado (Nivel 1, DT-68). Falta revisar el orden de bloqueos de `finalize_closing()`.
+
+**Siguiente paso**
+- Ronda 11 (Pablo); luego la auditoría §11 y, si sale apta, Pablo pasa el PR a listo.
 
 ### 2026-12-02 (noche, después de la auditoría) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (correcciones de la auditoría §11 del PR #29)
 - **Hecho:** auditoría §11 (chat de solo lectura) sobre `4ea794e`: **Apto con correcciones**, ninguna bloqueante. Decisiones de Pablo como adenda de **DS-53** (Deuda §4). Aplicadas: (1) DT-31 Resuelto; (2) `register_reservation()` impide una segunda reserva aunque el inmueble se retire, se reactive y se publique (409 `property_reserved`); (3) reprogramar y pedir franjas para reprogramar con el inmueble Reservado responden 409 `property_reserved`, y la visita se puede cancelar; (4) descarga del frontend con `revokeObjectURL` diferido; (6) `db_respaldo_v110.sqlite3` sigue en `backend/` (Pablo lo deja ahí, ya tiene su respaldo) y nunca se commitea. Pendiente (5): concurrencia en la suite de PostgreSQL de Nivel 2 (DT-68). Pruebas nuevas: 3 (1 en `apps.opportunities.tests`, 2 en `apps.visits.tests`); con el código anterior fallan (5 fallos), salvo la de cancelar desde el enlace, que protege lo que ya funcionaba. Suite: Estándares §4 (2026-12-02). Commits `a3e15dd` (código) y el de documentación; push de esta rama; comentario de la auditoría publicado en el PR #29 (orden explícita de Pablo, solo ese comentario).
@@ -1752,6 +1787,217 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 23:25 | Abono de 3000, efectivo, sin referencia (se muestra "—"); Diego quedó Reservada. Avanzó a Evaluación documental sin pedir documentos. Con 0 y "abc" el botón siguió deshabilitado; con 142500 el modal mostró el precio y quedó Pendiente de cierre con "Precio final acordado: $142.500,00", sin botón de avance y con el aviso de que el cierre lo confirma el administrador. La sección de documentos dice que la aprobación del administrador llega con HU-37. El precio público del #41 sigue en $180.000, con la etiqueta Reservado y sin formularios en la ficha. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
+
+
+### Ronda 11 — Lote 8: HU-40 (confirmar cierre), HU-41 (acuerdo de comisión), HU-42 (revertir reserva caída) y HU-43 (reabrir cierre) (rama `feat/URB-43-46-HU-40-43-cierre-lote8`)
+
+> **Estado (2026-12-11): Completa: 10 de 10 Aprobado (con observaciones en V-113, V-114, V-115, V-117, V-119, V-121 y V-122).** V-117 a V-122 los hizo Pablo el 2026-12-11 (de ~14:30 a ~18:10; horas aproximadas, según sus notas). Observaciones nuevas registradas como **DT-178** a **DT-187** (sin corregir; ninguna bloquea el PR #31) y evidencia en **DT-164** (paso a Pendiente de cierre sin documentos; lista de los 5 documentos obligatorios de Marco, 2026-12-10, según Pablo). HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge. **Arriendo: No verificado** hasta el PR #30 (DS-54 punto 1). Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Datos ya usados (2026-12-11):** Julia (#9) y Marta (#12) quedaron Perdida, Luis (#11) volvió a Pendiente de cierre con un precio de prueba de 15.000, Iván (#8) quedó en Cierre, y la oportunidad #13 (Chuchito) y el inmueble #49 son los de V-122. Para repetir pruebas hay que correr `setup_closing_demo`. **Ojo:** sobre esta misma base el comando no las recrea, porque omite las oportunidades que ya existen para el mismo contacto e inmueble (`setup_closing_demo.py:119-124`) y reutiliza los inmuebles por título (`:177`). Hay que correrlo sobre una base nueva o recreada.
+>
+> **Estado (2026-12-08, parcial): 4 de 10 Aprobado por Pablo.** V-113, V-114 y V-115 Aprobado con observación; V-116 Aprobado (22:05 a 22:52). Quedan **V-117 a V-122** Pendiente. Observaciones: DT-177 (precio final acordado tras el cierre, V-114, sin corregir); el paso de la guía para ver el inmueble se corrigió en V-115, V-119 y V-120 (el admin no ve esos inmuebles en `/dashboard`); en V-113, orden de la cola y color del aviso solo como nota. Ninguna HU cambia de estado: siguen en **Pruebas**.
+>
+> **Estado (2026-12-07): las 10 pruebas Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35) y una prueba de punta a punta (V-122). Reglas: DS-54. **Arriendo: No verificado** hasta que el PR #30 de Sebas entre a `develop`, porque hoy todo inmueble se trata como venta (DS-54 punto 1).
+>
+> **Preparación** (worktree `C:\Users\Pablo\Desktop\Urbanex-lote8`):
+> - `backend/.env` con `DB_ENGINE=sqlite` y correo `console`. Nunca Supabase ni Resend.
+> - La base del worktree ya tiene `migrate`, incluida `opportunities.0005`.
+> - Ya tiene los datos de `setup_demo_data`, `setup_catalog_demo --agent-id 2`, `setup_reservation_demo --agent-id 2` y `setup_closing_demo --agent-id 2 --admin-id 1`.
+> - Para empezar de cero, vuelve a correr `pipenv run python manage.py setup_closing_demo --agent-id 2 --admin-id 1`. Es idempotente: crea oportunidades nuevas solo si faltan, así que los ids pueden cambiar; el comando los imprime.
+> - Los correos (devolución, reapertura y aviso de visitas) se ven en la consola del backend.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), que lo crea el comando y es el captador del inmueble #45.
+>
+> **Datos** (contactos ficticios; ids de la base del worktree al 2026-12-07):
+>
+> | Oportunidad | Contacto | Inmueble | Estado inicial | Para |
+> |---|---|---|---|---|
+> | #6 | Demo Cierre Gabriela | #44 Casa cierre directo | Pendiente de cierre, $182.000 | V-114, V-115 |
+> | #7 | Demo Congelada Hugo | #44 | En negociación (congelada) | V-115 |
+> | #8 | Demo Comisión Iván | #45 Departamento co-intermediación (captador id 3) | Pendiente de cierre, $140.000 | V-113, V-116, V-117 |
+> | #9 | Demo Reversión Julia | #46 Casa reserva para revertir | Reservada (abono de $5.000) | V-119 |
+> | #10 | Demo Congelada Karen | #46 | En negociación (congelada) | V-119 |
+> | #11 | Demo Devolución Luis | #47 Local para devolver | Pendiente de cierre, $95.000 | V-118 |
+> | #12 | Demo Reapertura Marta | #48 Casa cerrada para reabrir | Cierre (inmueble Vendido), $255.000 | V-120, V-121 |
+>
+> **Orden sugerido:** V-113 → V-114 → V-115 → V-116 → V-117 → V-118 → V-119 → V-120 → V-121 → V-122.
+
+### V-113 · HU-40 a HU-43 — Solo el administrador ve y usa la cola y el panel de cierre (dos capas)
+
+**Pasos:**
+1. Como **asesor** abre `/dashboard/opportunities` y luego I-06A de **#8 (Iván)**.
+2. Cierra sesión. Como **admin** abre `/dashboard/opportunities` y pulsa "Cola de cierre".
+3. Luego pulsa "Ver todas". 
+4. La segunda capa (el servidor responde 403 si un asesor llama a las acciones) la cubre la prueba automática `ClosingPermissionTests` de `apps/opportunities/tests.py`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El asesor **no** ve el botón "Cola de cierre" ni el recuadro "Cierre (administrador)" en #8, solo el estado "Pendiente de cierre"?
+- ¿El admin ve "Cola de cierre", y al pulsarlo la lista muestra solo oportunidades en "Pendiente de cierre" o "Pendiente de comisión" (#6, #8 y #11), la que más tiempo lleva primero, con el aviso azul?
+- ¿"Ver todas" vuelve a la lista completa?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:05 | Como asesor no aparecen "Cola de cierre" ni el recuadro de cierre en Iván (#8). Como admin aparece "Cola de cierre", con el aviso de la cola, y la lista muestra solo #6 Gabriela, #8 Iván y #11 Luis; "Ver todas" vuelve a la lista completa. La capa 403 la cubre la prueba automática (`ClosingPermissionTests`). **Nota (sin ID, decisión de Pablo):** el orden por antigüedad no se pudo comprobar (las tres se crearon el 2026-12-07 a las 16:42 y salen por id), y el aviso de la cola se ve morado, no azul como decía la guía. | **Aprobado** (con observación) |
+
+### V-114 · HU-40 — Confirmar el cierre: precio final y motivo si se corrige
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#6 (Gabriela)**. En el recuadro "Cierre (administrador)", "Precio final confirmado (USD)" viene con `182000`.
+2. Escribe `0` y luego `abc`, y pulsa "Confirmar el cierre" las dos veces.
+3. Cambia el precio a `180000`, deja vacío el motivo y pulsa "Confirmar el cierre".
+4. Escribe el motivo `Descuento acordado por reparaciones` → "Confirmar el cierre" → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Con `0` y `abc` aparece "Indica el precio final (mayor que 0, hasta 2 decimales)." y no se abre el modal?
+- ¿Con 180000 aparece el campo del motivo, y sin motivo sale "El precio cambió: indica el motivo de la corrección."?
+- Con el motivo: ¿el modal explica el cierre, y al confirmar la oportunidad queda en "Cierre"?
+- ¿El recuadro muestra el precio del asesor ($182.000), el precio confirmado ($180.000), el motivo de la corrección y "Cerrada el" con fecha y hora?
+- ¿Al ser el mismo asesor captador, **no** pasa por "Pendiente de comisión"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:29 | En Gabriela (#6), con 0 y con "abc" sale el aviso de precio y no abre el modal; con 180000 pide motivo y sin motivo no deja confirmar; con "Descuento acordado por reparaciones" confirma el cierre: aviso verde, barra en gris, cerrada el 8-dic 22:29, abono conservado, recuadro con precio del asesor 182.000, confirmado 180.000, motivo, co-intermediación "no" y botón "Reabrir cierre"; historial "Pendiente de cierre → Cierre", cierre directo. El asesor la ve cerrada. **Observación:** después del cierre, "Precio final acordado" sigue mostrando 182.000 (el del asesor) y no el confirmado (180.000): **DT-177**. | **Aprobado** (con observación) |
+ 
+### V-115 · HU-40 — Efecto del cierre: inmueble Vendido y las demás oportunidades cerradas con motivo
+
+**Pasos:** después de V-114:
+1. Como **asesor**, abre `/dashboard` ("Mis propiedades") y busca el inmueble **#44**. El admin no lo ve en su lista. *(Paso corregido el 2026-12-08, observación de Pablo en V-115.)*
+2. Abre I-06A de **#7 (Hugo)**.
+
+**Resultado esperado:**
+- ¿El inmueble #44 aparece "Vendido"?
+- ¿Hugo quedó "Perdida", con el motivo "Cerrada automáticamente: el inmueble se vendió por otra oportunidad…", sin aviso de congelada y sin botones de avance?
+- ¿El historial de Gabriela muestra el paso a Cierre con el precio?
+- (Si Hugo tenía visitas programadas, quedan Canceladas.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:45 | El inmueble #44 aparece Vendido (visto desde el panel del asesor). Hugo (#7, congelada) quedó Perdida con el motivo automático y sin botones de avance. El historial de Gabriela muestra el cierre con el precio y el motivo. Visitas: Hugo solo tenía una visita Realizada y ninguna Programada, así que la cancelación no aplica con estos datos. **Observación:** el paso 1 de la guía ("lista de propiedades del admin") no correspondía, porque el admin no ve el inmueble en su lista; paso corregido el 2026-12-08. | **Aprobado** (con observación) |
+
+### V-116 · HU-41 — Co-intermediación: pasa a Pendiente de comisión
+
+**Pasos:** como **admin** abre I-06A de **#8 (Iván)** y confirma el cierre con `140000`, sin cambiarlo → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Antes de confirmar, el recuadro muestra "Captador del inmueble: asesor.captador.demo…", "Asesor de la oportunidad: asesor.demo…" y "Co-intermediación: Sí (requiere acuerdo de comisión)"?
+- ¿El modal avisa que pasará a "Pendiente de comisión"?
+- ¿Tras confirmar, la oportunidad queda en "Pendiente de comisión" con el formulario "Acuerdo de comisión por co-intermediación"?
+- ¿El inmueble #45 sigue **Reservado**, no Vendido?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:52 | En Iván (#8), el recuadro muestra captador asesor.captador.demo, asesor asesor.demo y "Co-intermediación: sí". Confirmé 140.000 y el modal avisó del paso a Pendiente de comisión; quedó en ese estado, con el formulario del acuerdo; historial "Pendiente de cierre → Pendiente de comisión". El inmueble #45 sigue Reservado (letrero "Reservada", ficha sin botones de contacto ni visita). El texto de Perdida bloqueada sale sin código de HU. | **Aprobado** |
+
+### V-117 · HU-41 — Registrar el acuerdo de comisión (inmutable) y cerrar
+
+**Pasos:**
+1. En **#8 (Iván)**, en "Comisión total (% del precio confirmado)" prueba `0`, `101` y `abc`. En "Parte del captador (% de la comisión)" prueba `150`.
+2. Luego escribe comisión `3`, parte del captador `50` y la nota `Acuerdo verbal del 7-dic`.
+3. Revisa la vista previa → "Registrar el acuerdo y cerrar" → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Con los valores inválidos salen los errores "Mayor que 0 y como máximo 100, hasta 2 decimales." y "Entre 0 y 100, hasta 2 decimales.", sin abrir el modal?
+- ¿Con 3 % y 50 % la vista previa muestra comisión $4.200,00, captador $2.100,00 y asesor $2.100,00?
+- ¿Al confirmar, la oportunidad queda en "Cierre" y el inmueble #45 "Vendido"?
+- ¿El recuadro "Acuerdo de comisión" muestra los montos, la nota, quién lo registró y "El acuerdo no se puede editar ni borrar.", sin botones de edición?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~14:30 a 14:40 (horas aproximadas, según las notas de Pablo) | Con el admin, en Iván (#8, Pendiente de comisión): en "Comisión total" probé 0, 101 y abc, y en "Parte del captador" 150; salen "Mayor que 0 y como máximo 100, hasta 2 decimales." y "Entre 0 y 100, hasta 2 decimales." y no se abre el modal. Con comisión 3, captador 50 y nota "Acuerdo verbal del 7-dic", la vista previa muestra comisión $4.200,00, captador $2.100,00 y asesor $2.100,00. Confirmé en el modal: la oportunidad quedó en Cierre (cerrada el 11-dic-2026 a las 14:35). El recuadro "Acuerdo de comisión" de I-06A muestra 3 % de $140.000 = $4.200, captador (asesor.captador.demo) 50 % = $2.100, asesor (asesor.demo) 50 % = $2.100, la nota, "registrado por admin.demo el 11-dic-2026 14:35" y "No se edita ni se borra", sin botones de edición. Como asesor.captador.demo, en "Mis propiedades", el inmueble #45 (Departamento co-intermediación de Iván, precio publicado $142.000) aparece Vendido, con asesor a cargo asesor.captador.demo ($142.000 publicado y $140.000 de precio final es correcto: N-05). **Observación:** la vista previa del acuerdo es pequeña; debería verse más grande y parecida a como la verán los asesores (**DT-178**). Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** (con observación) |
+
+### V-118 · HU-40 — Devolver al asesor con motivo
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#11 (Luis)** → "Devolver al asesor".
+2. En el modal deja el motivo vacío y pulsa "Devolver".
+3. Escribe `Falta la escritura firmada` → "Devolver".
+4. Mira la consola del backend.
+5. Entra como **asesor** y abre #11.
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo." y no se guarda?
+- ¿Con motivo la oportunidad vuelve a "Evaluación documental", el historial dice "Devuelta al asesor por el administrador. Motivo: Falta la escritura firmada" y el inmueble #47 sigue Reservado con el mismo abono?
+- ¿En la consola del backend aparece el correo "Urbanex: el administrador te devolvió una oportunidad" para asesor.demo?
+- ¿El asesor puede volver a avanzar a "Pendiente de cierre" e indicar un nuevo precio?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:00 a 16:10 (horas aproximadas, según las notas de Pablo) | Con el admin, en Luis (#11), "Devolver al asesor": sin motivo sale "Indica el motivo." y no se guarda. Con "Falta la escritura firmada" la oportunidad vuelve a Evaluación documental y el historial dice "Devuelta al asesor por el administrador. Motivo: Falta la escritura firmada" (Pendiente de cierre → Evaluación documental). En la consola del backend aparece el correo para asesor.demo@urbanex.test ("el administrador revisó la oportunidad y te la devolvió… volvió a Evaluación documental"), con #11, el inmueble "Demo L8 local para devolver", el motivo y "Completa lo que falta y vuelve a pasar a Pendiente de cierre con el precio final acordado". Las tildes se ven mal en la consola de Git Bash (codificación de la terminal, no es una falla). Como asesor, el inmueble #47 sigue Reservado con el mismo abono. Como asesor volví a avanzar #11 a Pendiente de cierre con un precio nuevo (15.000, solo de prueba): el historial lo registra el 11-dic a las 16:09 y la barra de etapas se actualiza. Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** |
+
+### V-119 · HU-42 — Revertir una reserva caída: Perdida, inmueble Disponible y se descongelan las demás
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#9 (Julia)** → "Revertir la reserva".
+2. Prueba sin motivo; luego escribe `El cliente desistió de la compra` → "Revertir reserva".
+3. Abre I-06A de **#10 (Karen)**. Luego, como **asesor**, busca el inmueble #46 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo."?
+- ¿Con motivo Julia queda "Perdida" con "Reserva revertida. Motivo: El cliente desistió de la compra"?
+- ¿El recuadro del abono ya no aparece? El abono no se borra: queda guardado como no vigente, y eso lo cubre la prueba automática `RevertReservationApiTests`.
+- ¿El inmueble #46 aparece "Disponible"?
+- ¿Karen ya **no** muestra el aviso de congelada y puede retomar su negociación?
+- (El aviso a la Lista de interesados no se envía todavía: queda listo para HU-14.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:10 a 16:16 (horas aproximadas, según las notas de Pablo) | Con el admin, en Julia (#9, Reservada), "Revertir reserva": sale el modal con la advertencia. Sin motivo sale "Indica el motivo.". Con "El cliente desistió de la compra" queda Perdida; el aviso dice "Oportunidad perdida definitiva. Motivo: Reserva revertida. Motivo: El cliente desistió de la compra"; el recuadro del abono ya no aparece; historial Negociación → Reservada → Perdida. Como asesor, el inmueble #46 ("Casa reserva para revertir") aparece Disponible. Karen (#10) ya no está congelada: está En negociación y permite registrar el abono y reservar. Aparece el texto de que el aviso a la Lista de interesados todavía no se envía (queda listo para HU-14). **Observaciones:** (1) la oportunidad de Julia se ve con datos incompletos (por ejemplo, sin precio). El precio final vacío es **correcto según DS-53** (solo se pide al pasar a Pendiente de cierre; `setup_closing_demo.py:69` la crea Reservada sin precio) y **no es un error de los datos de demo**; lo que falta es un precio de referencia en I-06A (**DT-180**). (2) El aviso repite "Motivo" dos veces (**DT-179**). Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** (con observación) |
+
+### V-120 · HU-43 — Reabrir un cierre con motivo: vuelve a Reservada sin duplicar el abono
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#12 (Marta, Cierre)**. Comprueba que **no** aparece "Revertir la reserva".
+2. Pulsa "Reabrir el cierre". Prueba sin motivo; luego escribe `El banco negó el crédito` → "Reabrir".
+3. Mira la consola del backend. Luego, como **asesor**, busca el inmueble #48 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo."?
+- ¿Con motivo Marta vuelve a "Reservada", el historial conserva el paso a Cierre anterior y añade la reapertura con el motivo? ¿El recuadro del abono muestra el mismo abono del cierre, sin uno nuevo?
+- ¿El inmueble #48 pasa de "Vendido" a "Reservado"?
+- ¿En la consola aparece el correo "Urbanex: se reabrió el cierre de una oportunidad" para asesor.demo y ningún aviso a interesados?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:17 a 16:22 (horas aproximadas, según las notas de Pablo) | Con el admin, en Marta (#12, Cierre, cerrada el 7-dic 16:42, precio final $255.000, abono $5.000 por transferencia del 7-dic, referencia Demo L8): no aparece "Revertir reserva". "Reabrir cierre": sin motivo sale "Indica el motivo."; con "El banco negó el crédito" sale "Cierre reabierto": la oportunidad vuelve a Reservada y el inmueble a Reservado; el recuadro del abono muestra el mismo abono, sin uno nuevo; el historial conserva Pendiente de cierre → Cierre y añade Cierre → Reservada "Cierre reabierto por el administrador. Motivo: El banco negó el crédito". En la consola, el correo "reabrió el cierre de una oportunidad" solo para asesor.demo (oportunidad #12, inmueble "Demo L8 casa cerrada para reabrir", motivo); ningún aviso a interesados. Como asesor, el inmueble #48 pasó de Vendido a Reservado. Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** |
+
+### V-121 · HU-42 y HU-43 — Tras reabrir, la reversión definitiva libera el inmueble
+
+**Pasos:** después de V-120, en **#12 (Marta, Reservada)** pulsa "Revertir la reserva", escribe `La operación se cayó definitivamente` → "Revertir reserva".
+
+**Resultado esperado:**
+- ¿Marta queda "Perdida" con el motivo y el inmueble #48 "Disponible"?
+- ¿Ya no hay botones de cierre ("No hay acciones de cierre para este estado.")?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:22 a 16:25 (horas aproximadas, según las notas de Pablo) | Con el admin, en Marta (#12, Reservada tras V-120), "Revertir reserva" con "La operación se cayó definitivamente": queda Perdida, con "Oportunidad perdida definitiva. Motivo: Reserva revertida. Motivo: La operación se cayó definitivamente"; ya no hay acciones de cierre, ni registrar interacción ni visitas, solo el historial; la barra de etapas pasa a gris; historial Cierre → Reservada → Perdida (16:23, admin.demo). Como asesor (tras recargar), el inmueble #48 aparece Disponible. **Observación:** la misma redacción con "Motivo" repetido que en V-119 (**DT-179**). Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** (con observación) |
+
+### V-122 · Punta a punta — De la captación al cierre, luego reapertura y reversión
+
+**Pasos** (con un inmueble nuevo, como en las rondas anteriores):
+1. **Captación:** como **asesor** registra un inmueble de venta con sus documentos.
+2. **Publicación:** completa el avalúo y publícalo.
+3. **Visita:** sin sesión, solicita una visita desde su ficha pública con un contacto ficticio. Como asesor, confírmala y márcala como realizada.
+4. **Negociación:** desde I-06A avanza a "En negociación".
+5. **Reserva:** registra el abono (queda Reservada y el inmueble Reservado).
+6. **Evaluación documental:** sube un documento de la transacción y avanza.
+7. **Pendiente de cierre:** indica el precio final.
+8. **Cierre:** como **admin**, en "Cola de cierre", confirma el cierre (queda Cierre y el inmueble Vendido).
+9. **Reapertura:** reabre con motivo (Reservada e inmueble Reservado).
+10. **Reversión:** revierte con motivo (Perdida e inmueble Disponible).
+
+**Resultado esperado:**
+- ¿Cada paso deja el estado indicado, la barra de etapas avanza sin saltos y el historial registra cada cambio con su motivo?
+- ¿Tras la reversión el inmueble vuelve a verse Disponible en el catálogo público?
+- Anota el id del inmueble y de la oportunidad.
+- Para la entrega (Nivel 2), aquí va el video o GIF corto del flujo (DS-35).
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:30 a 18:10 (horas aproximadas, según las notas de Pablo) | **Inmueble #49** "Casa Demo Punta a Punta" (La Carolina, departamento de 20 m², venta, precio publicado $12.000). **Oportunidad #13**, contacto ficticio "Chuchito" (contacto #13), canal catálogo web. Ids leídos de la base del worktree, en modo solo lectura, el 2026-12-11. (1) **Captación** (asesor): registré el inmueble de venta con sus documentos. (2) **Publicación:** inicié el avalúo; el motor propuso más de 12 comparables en La Carolina y elegí 5. Resultado: valor sugerido ≈ $33.900, confianza Alta, dispersión 15,56 % (tal como lo vi en pantalla), origen motor paramétrico, θ v1. Calibré con el mismo valor y una justificación, guardé el borrador, aprobé el avalúo y publiqué. (3) **Visita:** en incógnito, la ficha pública muestra los datos y la imagen. Al principio salía "el asesor no tiene horarios libres en los próximos 14 días"; agregué una franja semanal (viernes de 9 a 18, visitas de 90 min). Pedí una visita para el viernes 18-dic a las 9:00 con el contacto ficticio "Chuchito"; en la consola llegaron los dos correos (al contacto y "nueva cita" a asesor.demo). El sistema solo permite registrar el resultado después de la hora de inicio (regla correcta), así que cambié la franja del viernes a 9-20 con visitas de 30 min, reprogramé la visita a hoy a las 18:00 y a esa hora la registré como Realizada ("Visitó el departamento, le interesó y quiere negociar el precio"). (4) **Negociación:** avancé a En negociación desde I-06A. (5) **Reserva:** abono de $6.000, fecha de hoy, depósito, referencia "JIO Carolina": quedó Reservada y el inmueble Reservado (también en la ficha pública). (6) **Evaluación documental:** avancé y subí un documento de la transacción. (7) **Pendiente de cierre:** puse por error $145.000 como precio final (publicado $12.000, avalúo $33.900) y el sistema no avisó. (8) **Cierre** (admin, cola de cierre): corregí el precio final con el motivo "El asesor se equivocó con el precio final confirmado" y confirmé: Cierre (11-dic, ~18:00) e inmueble Vendido (vista del asesor). (9) **Reapertura** (admin), motivo "No está contemplado el valor del motor de avalúos": volvió a Reservada y el inmueble a Reservado (ficha pública, asesor y admin). (10) **Reversión** (admin), motivo "El cliente perdió los fondos" (dato de prueba; texto completo en la base): Perdida e inmueble Disponible en el catálogo público, en la vista del asesor y en la del admin. **Resultado:** cada paso dejó el estado indicado, la barra avanzó sin saltos y el historial registró cada cambio con su motivo. **Observaciones:** "Mis propiedades" sin búsqueda ni filtro (**DT-181**); el valor calibrado no acepta separador de miles (**DT-182**, rama del motor); Disponibilidad difícil de entender (**DT-183**); etiquetas y mensajes de "Registrar visita coordinada" (**DT-184**); formato del celular en la solicitud pública (**DT-185**); I-06A no muestra la visita que falta para En negociación (**DT-186**); sin alerta de coherencia del precio final (**DT-187**); paso a Pendiente de cierre sin documentos (evidencia en **DT-164**). **Video o GIF para el Nivel 2: pendiente.** Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` | **Aprobado** (con observaciones) |
 
 
 ## Estado actual (2026-11-02)

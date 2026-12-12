@@ -4,6 +4,9 @@
 // estado y fecha de apertura. El asesor ve la suya y el admin todas: lo decide el servidor.
 // Lote 4 (DS-50): cada fila enlaza al detalle I-06A (/dashboard/opportunities/<id>), donde se
 // avanza el estado (HU-29) y se registran interacciones (HU-30).
+// Lote 8 (DS-54): botón "Cola de cierre" solo para el admin (A-03): Pendiente de cierre y
+// Pendiente de comisión, lo que más tiempo lleva esperando primero. Al asesor no se le muestra y
+// el servidor le responde 403 si pide ?queue=closing.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -25,7 +28,10 @@ const EMPTY_FILTERS: OpportunityFilters = {
   status: "",
   created_from: "",
   created_to: "",
+  queue: "",
 };
+
+const CLOSING_QUEUE_FILTERS: OpportunityFilters = { ...EMPTY_FILTERS, queue: "closing" };
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("es-EC", {
@@ -165,6 +171,14 @@ export default function OpportunitiesPage() {
     setFilters(EMPTY_FILTERS);
   }
 
+  function showClosingQueue() {
+    setDraft(CLOSING_QUEUE_FILTERS);
+    setPage(1);
+    setFilters(CLOSING_QUEUE_FILTERS);
+  }
+
+  const inClosingQueue = isAdmin && filters.queue === "closing";
+
   const totalPages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1;
   const inputClass =
     "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-blue-600 focus:outline-none";
@@ -182,13 +196,41 @@ export default function OpportunitiesPage() {
               {isAdmin ? "Oportunidades del equipo" : "Mi cartera de oportunidades"}
             </h1>
           </div>
-          <Link
-            href="/dashboard/opportunities/new"
-            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
-          >
-            + Abrir oportunidad
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={showClosingQueue}
+                aria-pressed={inClosingQueue}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition ${
+                  inClosingQueue
+                    ? "bg-indigo-700 text-white hover:bg-indigo-800"
+                    : "border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50"
+                }`}
+              >
+                Cola de cierre
+              </button>
+            )}
+            <Link
+              href="/dashboard/opportunities/new"
+              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800"
+            >
+              + Abrir oportunidad
+            </Link>
+          </div>
         </header>
+
+        {inClosingQueue && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
+            <span>
+              Cola de cierre: oportunidades en &quot;Pendiente de cierre&quot; y &quot;Pendiente de comisión&quot;, lo que más tiempo lleva
+              esperando primero. Abre el detalle para confirmar el cierre, registrar la comisión o devolverla al asesor.
+            </span>
+            <button type="button" onClick={clearFilters} className="font-semibold underline">
+              Ver todas
+            </button>
+          </div>
+        )}
 
         {openedId && (
           <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">

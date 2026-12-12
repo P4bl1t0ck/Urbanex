@@ -16,7 +16,10 @@ from rest_framework.views import APIView
 from apps.appraisals.serializers import to_drf_error
 from .models import Opportunity
 from .serializers import (
+    AdminReasonSerializer,
     AgentOptionSerializer,
+    CommissionCreateSerializer,
+    ConfirmClosingSerializer,
     EligiblePropertySerializer,
     InteractionCreateSerializer,
     InteractionSerializer,
@@ -29,19 +32,27 @@ from .serializers import (
     WebInterestSerializer,
 )
 from .services import (
+    CLOSING_QUEUE_STATUSES,
     InterestNotAccepted,
     OpportunityConflict,
     PropertyReserved,
+    PropertyStateConflict,
     add_interaction,
     advance_status,
     agent_whatsapp_number,
     assignable_agents,
+    confirm_closing,
     eligible_properties,
+    is_admin,
     is_internal_user,
     mark_lost,
     open_manual_opportunity,
+    register_commission,
     register_reservation,
     register_web_interest,
+    reopen_closing,
+    return_to_agent,
+    revert_reservation,
 )
 
 # DT-01: TIME_ZONE sigue en UTC. El rango de fechas de HU-34 se interpreta en hora de Ecuador
@@ -52,6 +63,9 @@ ECUADOR_TZ = ZoneInfo('America/Guayaquil')
 def property_reserved_response(error):
     '''HU-35 (DS-53): 409 con codigo estable para el inmueble Reservado o la oportunidad congelada.'''
     return Response({'code': error.code, 'detail': str(error)}, status=status.HTTP_409_CONFLICT)
+
+
+CLOSING_QUEUE = 'closing'
 
 
 class IsInternalUser(permissions.BasePermission):
@@ -139,6 +153,17 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             409 property_reserved si el inmueble ya esta Reservado (otra reserva o congelada)
     POST /api/opportunities/<id>/status/ -> 409 property_reserved si esta congelada
     POST /api/opportunities/<id>/lose/   -> 400 de Reservada en adelante (HU-42, DT-158)
+
+    Lote 8 (DS-54), A-03. Solo el admin: el asesor recibe 403 en una oportunidad suya y 404 en
+    una ajena; 400 si la transicion no es valida; 409 {"code", "detail"} por el estado del
+    inmueble (property_not_reserved, property_not_closed):
+    GET  /api/opportunities/?queue=closing -> cola de cierre (Pendiente de cierre y de comision)
+    POST /api/opportunities/<id>/close/ {"confirmed_price", "correction_reason"?} -> HU-40
+    POST /api/opportunities/<id>/commission/
+         {"commission_percent", "listing_agent_percent", "notes"?} -> HU-41 (acuerdo y cierre)
+    POST /api/opportunities/<id>/return/ {"reason"} -> HU-40, devolver al asesor
+    POST /api/opportunities/<id>/revert-reservation/ {"reason"} -> HU-42
+    POST /api/opportunities/<id>/reopen/ {"reason"} -> HU-43
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
     http_method_names = ['get', 'post', 'head', 'options']
@@ -159,10 +184,67 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
                 'documents__uploaded_by',  # HU-36 (DS-53)
                 'reservation_deposits__registered_by',  # HU-35 (DS-53)
             )
-        return filter_opportunities(queryset, self.request.query_params)
+        queryset = filter_opportunities(queryset, self.request.query_params)
+        queue = self.request.query_params.get('queue')
+        if queue:
+            if queue != CLOSING_QUEUE:
+                raise serializers.ValidationError({'queue': 'Cola no válida.'})
+            if not is_admin(user):
+                raise PermissionDenied('Solo el administrador ve la cola de cierre.')
+            # Lo que mas tiempo lleva esperando, primero.
+            queryset = (queryset.filter(status__in=CLOSING_QUEUE_STATUSES)
+                        .order_by('last_activity_at', 'id'))
+        return queryset
+
+    def detail_response(self, response_status=status.HTTP_200_OK):
+        # El contexto decide si va el bloque de cierre del admin (DS-54).
+        data = OpportunityDetailSerializer(self.get_object(),
+                                           context={'request': self.request}).data
+        return Response(data, status=response_status)
 
     def retrieve(self, request, pk=None):
-        return Response(OpportunityDetailSerializer(self.get_object()).data)
+        return self.detail_response()
+
+    def admin_action(self, service, input_serializer):
+        '''
+        Lote 8 (DS-54): primero la oportunidad (ajena -> 404), luego el rol (asesor -> 403, antes
+        de mirar los datos), luego la entrada (400) y el servicio (400, 403 o 409).
+        '''
+        opportunity = self.get_object()
+        if not is_admin(self.request.user):
+            raise PermissionDenied('Solo el administrador ejecuta el cierre, la reversión y la '
+                                   'reapertura.')
+        data = input_serializer(data=self.request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            service(opportunity_id=opportunity.pk, user=self.request.user, **data.validated_data)
+        except DjangoPermissionDenied as error:
+            raise PermissionDenied(str(error))
+        except DjangoValidationError as error:
+            raise to_drf_error(error)
+        except PropertyStateConflict as error:
+            return property_reserved_response(error)
+        return self.detail_response()
+
+    @action(detail=True, methods=['post'])
+    def close(self, request, pk=None):
+        return self.admin_action(confirm_closing, ConfirmClosingSerializer)
+
+    @action(detail=True, methods=['post'])
+    def commission(self, request, pk=None):
+        return self.admin_action(register_commission, CommissionCreateSerializer)
+
+    @action(detail=True, methods=['post'], url_path='return')
+    def return_action(self, request, pk=None):
+        return self.admin_action(return_to_agent, AdminReasonSerializer)
+
+    @action(detail=True, methods=['post'], url_path='revert-reservation')
+    def revert_reservation_action(self, request, pk=None):
+        return self.admin_action(revert_reservation, AdminReasonSerializer)
+
+    @action(detail=True, methods=['post'])
+    def reopen(self, request, pk=None):
+        return self.admin_action(reopen_closing, AdminReasonSerializer)
 
     @action(detail=True, methods=['post'], url_path='status')
     def change_status(self, request, pk=None):
@@ -181,7 +263,7 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise to_drf_error(error)
         except PropertyReserved as error:
             return property_reserved_response(error)
-        return Response(OpportunityDetailSerializer(self.get_object()).data)
+        return self.detail_response()
 
     @action(detail=True, methods=['post'])
     def reservation(self, request, pk=None):
@@ -202,8 +284,7 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise to_drf_error(error)
         except PropertyReserved as error:
             return property_reserved_response(error)
-        return Response(OpportunityDetailSerializer(self.get_object()).data,
-                        status=status.HTTP_201_CREATED)
+        return self.detail_response(status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'])
     def lose(self, request, pk=None):
@@ -219,7 +300,7 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise PermissionDenied(str(error))
         except DjangoValidationError as error:
             raise to_drf_error(error)
-        return Response(OpportunityDetailSerializer(self.get_object()).data)
+        return self.detail_response()
 
     @action(detail=True, methods=['get', 'post'])
     def interactions(self, request, pk=None):
