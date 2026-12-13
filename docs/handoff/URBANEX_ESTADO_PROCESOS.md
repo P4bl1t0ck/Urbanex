@@ -2,9 +2,10 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · claves de Jira corregidas en HU-40 a HU-43 (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; HU-40 a HU-43 siguen en **Pruebas** hasta el merge |
 | Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · Ronda 11 completa, 10 de 10 Aprobado por Pablo: HU-40 V-118 Aprobado; HU-41 V-117 Aprobado con observación; HU-42 V-119 y V-121 Aprobado con observación; HU-43 V-120 Aprobado; V-122 de punta a punta Aprobado con observaciones (2026-12-11). DT-178 a DT-187; HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge; arriendo No verificado hasta el PR #30 |
 | Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (con Claude Code) · HU-40: V-113 a V-115 Aprobado con observación; HU-41: V-116 Aprobado (Pablo, 2026-12-08); DT-177; HU-40 a HU-43 siguen en Pruebas |
-| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: secciones nuevas HU-40, HU-41, HU-42 y HU-43 (PROC-07, DS-54) en **Pruebas**, con criterios Implementado y Verificado por pruebas automáticas; validación visual Pendiente (Ronda 11, V-113 a V-122); arriendo No verificado hasta el PR #30; nota en HU-35 sobre el texto de DT-158 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: secciones nuevas HU-40, HU-41, HU-42 y HU-43 (PROC-07, DS-54) en **Pruebas**, con criterios Implementado y Verificado por pruebas automáticas; validación visual Pendiente (Ronda 11, V-113 a V-122); arriendo No verificado hasta el PR #30; nota en HU-35 sobre el texto de DT-158 (2026-12-13: Ronda 11 completa, 10 de 10; auditoría §11 Apto con correcciones, corregida en este commit) |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · Ronda 10 cerrada: HU-35 (V-104 a V-106) y HU-36 (V-107 tras `51db8d2`, V-108 con observación) **Aprobado** por Pablo; DT-158 y DT-163 validados (nota en HU-31); V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevas secciones **HU-35** y **HU-36** (EP-6, PROC-06) en **Pruebas** (DS-53); notas en HU-29 (secuencia completa, repetición V-110 a V-112), HU-31 (DT-158 y DT-163), HU-33 (documentos de la oportunidad, DT-31) y HU-19 (409 con el inmueble Reservado); validación visual Pendiente (V-104 a V-112) |
@@ -698,7 +699,7 @@ Tampoco existe la notificación in-app al admin que pide RF-13.
 
 ## HU-40
 
-**Confirmar el cierre de una oportunidad** · EP-6 · RF-07 · Pantalla A-03: botón "Cola de cierre" en `/dashboard/opportunities` y recuadro "Cierre (administrador)" en I-06A (`/dashboard/opportunities/[id]`) · URB-43, lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-113 a V-115 y V-118)
+**Confirmar el cierre de una oportunidad** · EP-6 · RF-07 · Pantalla A-03: botón "Cola de cierre" en `/dashboard/opportunities` y recuadro "Cierre (administrador)" en I-06A (`/dashboard/opportunities/[id]`) · ~~URB-43~~ URB-44 (clave de Jira corregida el 2026-12-13, auditoría §11; manda Jira, DS-54), lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-113 a V-115 y V-118)
 
 **Proceso (PROC-07, paso 1):**
 1. La oportunidad en Pendiente de cierre entra a la cola del admin.
@@ -724,7 +725,7 @@ Reglas: DS-54.
 
 ## HU-41
 
-**Registrar el acuerdo de comisión** · EP-6 · RF-07 · Pantalla A-03 (recuadro "Cierre (administrador)" en I-06A) · URB-44, lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-116 y V-117)
+**Registrar el acuerdo de comisión** · EP-6 · RF-07 · Pantalla A-03 (recuadro "Cierre (administrador)" en I-06A) · ~~URB-44~~ URB-45 (clave de Jira corregida el 2026-12-13, auditoría §11; manda Jira, DS-54), lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-116 y V-117)
 
 **Proceso (PROC-07, paso 2):** con la oportunidad en Pendiente de comisión, el admin registra el acuerdo, que es inmutable. En el mismo paso la oportunidad pasa a Cierre.
 
@@ -740,7 +741,7 @@ Reglas: DS-54.
 
 ## HU-42
 
-**Revertir una reserva caída** · EP-6 · RF-07 · Pantalla A-03 (recuadro en I-06A) · URB-45, lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-119 y V-121)
+**Revertir una reserva caída** · EP-6 · RF-07 · Pantalla A-03 (recuadro en I-06A) · ~~URB-45~~ URB-46 (clave de Jira corregida el 2026-12-13, auditoría §11; manda Jira, DS-54), lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-119 y V-121)
 
 **Proceso (PROC-07, reversión):** si la reserva cae, el admin la revierte con un motivo obligatorio.
 1. La oportunidad pasa a Perdida.
@@ -760,7 +761,7 @@ Reglas: DS-54.
 
 ## HU-43
 
-**Reabrir una oportunidad cerrada** · EP-6 · RF-07, RF-01 · Pantalla A-03 (recuadro en I-06A) · URB-46, lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-120 y V-121)
+**Reabrir una oportunidad cerrada** · EP-6 · RF-07, RF-01 · Pantalla A-03 (recuadro en I-06A) · ~~URB-46~~ URB-47 (clave de Jira corregida el 2026-12-13, auditoría §11; manda Jira, DS-54), lote 8 · Estado: **Pruebas** (2026-12-07; validación visual Pendiente, V-120 y V-121)
 
 **Proceso (PROC-07, reapertura; Regla D-01):** si una transacción cerrada se cae, el admin la reabre con motivo.
 1. La oportunidad vuelve a Reservada y el inmueble a Reservado, con el mismo abono y el historial del cierre.
