@@ -15,11 +15,15 @@
 //   De Reservada en adelante, "Marcar como perdida" se reemplaza por el aviso de HU-42 (DT-158).
 // - HU-36: sección "Documentos de la transacción" (carga, reemplazo como versión nueva, historial
 //   de versiones y descarga protegida). Sin aprobar ni rechazar (HU-37) ni URL firmada (HU-38).
+// Lote 8 (DS-54): para el admin, el panel ClosingAdminPanel (confirmar cierre, acuerdo de
+// comisión, devolver al asesor, revertir la reserva y reabrir). El asesor no lo ve: el servidor
+// le envía `closing` en null y además responde 403 si llama a esas acciones.
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import AutoGrowTextarea from "@/components/AutoGrowTextarea";
+import ClosingAdminPanel from "@/components/ClosingAdminPanel";
 import Dialog from "@/components/Dialog";
 import { ApiError } from "@/lib/api";
 import { getAuthSessionSnapshot, subscribeToAuthSession } from "@/lib/auth-session";
@@ -118,7 +122,11 @@ export default function OpportunityDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const sessionSnapshot = useSyncExternalStore(subscribeToAuthSession, getAuthSessionSnapshot, () => "");
-  const session = sessionSnapshot ? (JSON.parse(sessionSnapshot) as { access: string | null }) : null;
+  const session = sessionSnapshot
+    ? (JSON.parse(sessionSnapshot) as { access: string | null; role: string | null })
+    : null;
+  // El rol solo decide qué se muestra; los permisos los aplica el servidor.
+  const isAdmin = session?.role === "admin";
   const validId = /^\d+$/.test(id ?? "");
 
   const [reload, setReload] = useState(0);
@@ -523,9 +531,21 @@ export default function OpportunityDetailPage() {
                   Oportunidad perdida (definitiva). Motivo: {data.loss_or_reversion_reason || "—"}
                 </p>
               )}
-              {!progress.inPipeline && data.status !== "PERDIDA" && (
+              {data.status === "PENDIENTE_COMISION" && (
+                <p className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
+                  Pendiente de comisión: el captador del inmueble y el asesor de la oportunidad son distintos. El administrador
+                  registra el acuerdo de comisión para cerrarla.
+                </p>
+              )}
+              {data.status === "CIERRE" && (
+                <p className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+                  Oportunidad cerrada{data.closed_at ? ` el ${formatDateTime(data.closed_at)}` : ""}. El inmueble quedó Vendido o
+                  Arrendado. Solo el administrador puede reabrirla.
+                </p>
+              )}
+              {!progress.inPipeline && !["PERDIDA", "PENDIENTE_COMISION", "CIERRE"].includes(data.status) && (
                 <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                  &quot;{data.status_display}&quot; está fuera de la secuencia de este corte; no se avanza desde aquí.
+                  &quot;{data.status_display}&quot; está fuera de la secuencia de seguimiento; no se avanza desde aquí.
                 </p>
               )}
               {data.agreed_final_price && (
@@ -687,7 +707,7 @@ export default function OpportunityDetailPage() {
                 </div>
               ) : data.status === "PENDIENTE_CIERRE" ? (
                 <p className="mt-5 text-sm text-slate-700">
-                  Pendiente de cierre es el último paso del asesor: el cierre lo confirma el administrador (RF-07, fuera de este corte).
+                  Pendiente de cierre es el último paso del asesor: el administrador confirma el cierre o la devuelve al asesor.
                 </p>
               ) : null}
 
@@ -711,6 +731,21 @@ export default function OpportunityDetailPage() {
                 <p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">{data.mark_lost_blocked_reason}</p>
               )}
             </section>
+
+            {/* Lote 8 (DS-54): acciones de cierre, solo para el admin */}
+            {isAdmin && data.closing && (
+              <ClosingAdminPanel
+                key={`${data.id}-${data.status}-${data.agreed_final_price ?? ""}`}
+                data={data}
+                closing={data.closing}
+                onUpdated={(updated, message) => {
+                  setLoaded({ key: reload, data: updated, error: "", notFound: false });
+                  setNotice(message);
+                }}
+                onAuthError={handleAuthError}
+                onConflict={() => setReload((value) => value + 1)}
+              />
+            )}
 
             {/* HU-36 (DS-53): documentos de la transacción, versionados */}
             {(data.accepts_transaction_documents || documentGroups.length > 0) && (

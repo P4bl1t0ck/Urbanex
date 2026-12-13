@@ -138,3 +138,49 @@ export function groupDocumentVersions(documents: TransactionDocument[]): Documen
   for (const group of groups.values()) group.previous.sort((a, b) => b.version - a.version);
   return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label, "es"));
 }
+
+// ---------------------------------------------------------------------------------------------
+// Lote 8 (DS-54): cierre y acuerdo de comisión (panel del admin en I-06A)
+// ---------------------------------------------------------------------------------------------
+
+// Igual que MAX_ADMIN_REASON_LENGTH del backend (motivos de corrección, devolución, reversión y
+// reapertura, y notas del acuerdo).
+export const MAX_ADMIN_REASON = 1000;
+
+// Porcentaje con hasta 2 decimales. Comisión total: > 0 y <= 100; captador: 0 a 100.
+export function isPercent(text: string, { allowZero = false } = {}) {
+  const value = text.trim();
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(value)) return false;
+  const number = Number(value);
+  return number <= 100 && (allowZero ? number >= 0 : number > 0);
+}
+
+// El motivo de corrección solo es obligatorio si el precio del admin es distinto del del asesor.
+export function priceDiffers(confirmed: string, agreed: string | null) {
+  if (agreed === null || !isPositiveAmount(confirmed)) return false;
+  return Math.round(Number(confirmed) * 100) !== Math.round(Number(agreed) * 100);
+}
+
+function toCents(text: string) {
+  return Math.round(Number(text) * 100);
+}
+
+// Redondeo al centavo, la mitad hacia arriba (como ROUND_HALF_UP del backend).
+function roundCents(value: number) {
+  return Math.floor(value + 0.5 + 1e-9);
+}
+
+// Vista previa de los montos del acuerdo, en centavos. El servidor vuelve a calcularlos y su
+// resultado es el que se guarda.
+export function commissionPreview(base: string, commissionPercent: string, listingPercent: string) {
+  if (!isPositiveAmount(base) || !isPercent(commissionPercent) || !isPercent(listingPercent, { allowZero: true })) {
+    return null;
+  }
+  const total = roundCents((toCents(base) * toCents(commissionPercent)) / 10000);
+  const listing = roundCents((total * toCents(listingPercent)) / 10000);
+  return { total, listing, agent: total - listing };
+}
+
+export function centsToText(cents: number) {
+  return (cents / 100).toFixed(2);
+}
