@@ -7,11 +7,18 @@ import dynamic from "next/dynamic";
 import Dialog from "@/components/Dialog";
 import type { LatLng } from "@/components/MapPicker";
 import { ApiError, authFetch } from "@/lib/api";
+import {
+  NO_APPROVED_APPRAISAL_TAG,
+  PUBLISHED_WITHOUT_APPRAISAL_LINE,
+  propertiesWithApprovedAppraisal,
+  showsNoAppraisalTag,
+} from "@/lib/appraisalReference";
 import type {
   Appraisal,
   MissingRequirement,
   PublicationRequirementsResponse,
   PublishErrorResponse,
+  PublishSuccessResponse,
 } from "@/types/appraisal";
 import type { Property, PropertyImage } from "@/types/property";
 
@@ -239,6 +246,10 @@ export default function DashboardPage() {
   const [publishCandidate, setPublishCandidate] = useState<Property | null>(null);
   const [publishProblem, setPublishProblem] = useState<PublishProblem | null>(null);
   const [publishingId, setPublishingId] = useState<number | null>(null);
+  // DS-56: alertas que no bloquean, consultadas al abrir "¿Publicar?" (por propiedad).
+  const [publishWarnings, setPublishWarnings] = useState<{ propertyId: number; messages: string[] } | null>(null);
+  // DS-56: propiedades del asesor con avalúo aprobado (etiqueta "Sin avalúo aprobado"); null = no se sabe.
+  const [approvedAppraisalIds, setApprovedAppraisalIds] = useState<Set<number> | null>(null);
   const [statusCandidate, setStatusCandidate] = useState<{ property: Property; action: "withdraw" | "reactivate" } | null>(null);
   const [withdrawalReason, setWithdrawalReason] = useState("");
   const [statusError, setStatusError] = useState("");
@@ -303,7 +314,18 @@ export default function DashboardPage() {
       }
     }
 
+    // DS-56: una sola consulta con los avalúos del asesor; si falla, no se muestra la etiqueta.
+    async function loadApprovedAppraisals() {
+      try {
+        const appraisals = await authFetch<Appraisal[]>("/api/appraisals/");
+        if (isActive) setApprovedAppraisalIds(propertiesWithApprovedAppraisal(appraisals));
+      } catch {
+        if (isActive) setApprovedAppraisalIds(null);
+      }
+    }
+
     void loadProperties();
+    void loadApprovedAppraisals();
 
     return () => {
       isActive = false;
@@ -579,15 +601,35 @@ export default function DashboardPage() {
 
   // HU-53: el servidor decide si se puede publicar. Un 400 trae la lista de requisitos
   // faltantes (missing_requirements) y un 409 indica que la propiedad no está en captación.
+  // DS-56: al abrir la confirmación se consulta si falta el avalúo aprobado, solo para avisar.
+  // Si la consulta falla no se muestra nada aquí: el 200 de publicar trae la misma alerta.
+  async function openPublishDialog(property: Property) {
+    setPublishCandidate(property);
+    setPublishWarnings(null);
+    try {
+      const data = await authFetch<PublicationRequirementsResponse>(
+        `/api/auth/properties/${property.id}/publication-requirements/`,
+      );
+      setPublishWarnings({ propertyId: property.id, messages: (data.warnings ?? []).map((w) => w.message) });
+    } catch {
+      setPublishWarnings({ propertyId: property.id, messages: [] });
+    }
+  }
+
   async function handlePublish(property: Property) {
     setPublishingId(property.id);
     setNotice(null);
     try {
-      await authFetch(`/api/auth/properties/${property.id}/publish/`, { method: "POST" });
+      const published = await authFetch<PublishSuccessResponse>(`/api/auth/properties/${property.id}/publish/`, { method: "POST" });
       setProperties((prevProps) =>
         prevProps.map((prop) => (prop.id === property.id ? { ...prop, status: "disponible" } : prop)),
       );
-      setNotice({ kind: "success", title: `"${property.title}" se publicó y ya está disponible en el catálogo.`, lines: [] });
+      const withoutAppraisal = (published?.warnings ?? []).some((w) => w.code === "no_approved_appraisal");
+      setNotice({
+        kind: "success",
+        title: `"${property.title}" se publicó y ya está disponible en el catálogo.`,
+        lines: withoutAppraisal ? [PUBLISHED_WITHOUT_APPRAISAL_LINE] : [],
+      });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         router.replace("/login");
@@ -766,6 +808,12 @@ export default function DashboardPage() {
                            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                              {STATUS_LABELS[property.status] ?? property.status.replace("_", " ")}
                            </span>
+                           {/* DS-56: el avalúo es una referencia; la etiqueta avisa, no bloquea */}
+                           {showsNoAppraisalTag(property.id, property.status, approvedAppraisalIds) && (
+                             <span className="ml-2 inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                               {NO_APPROVED_APPRAISAL_TAG}
+                             </span>
+                           )}
                            {property.status === "no_disponible" && property.unavailability_reason && (
                              <p className="mt-2 max-w-xs whitespace-normal text-xs text-slate-600">
                                Motivo: {property.unavailability_reason}
@@ -806,7 +854,7 @@ export default function DashboardPage() {
                            {property.status === "captacion" && (
                              <button
                                type="button"
-                               onClick={() => setPublishCandidate(property)}
+                               onClick={() => void openPublishDialog(property)}
                                disabled={publishingId !== null}
                                className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60">
                                {publishingId === property.id ? "Publicando..." : "Publicar"}
@@ -1031,13 +1079,18 @@ export default function DashboardPage() {
                          <span className="text-slate-700">Contrato de corretaje</span>
                          <span className="ml-auto text-right text-xs text-slate-500">{corretajeRow.text}</span>
                        </li>
+                       {/* DS-56: el avalúo aprobado es una referencia comercial; no bloquea la publicación */}
                        <li className="flex items-center gap-2">
                          <span
-                           className={`h-2.5 w-2.5 rounded-full ${
-                             appraisalRequirement === "approved" ? "bg-emerald-500" : appraisalRequirement === "draft" ? "bg-amber-400" : "bg-slate-300"
+                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                             appraisalRequirement === "approved"
+                               ? "bg-emerald-500"
+                               : appraisalRequirement === "draft" || appraisalRequirement === "none"
+                                 ? "bg-amber-400"
+                                 : "bg-slate-300"
                            }`}
                          />
-                         <span className="text-slate-700">Avalúo aprobado</span>
+                         <span className="text-slate-700">Avalúo aprobado (referencia, no obligatorio)</span>
                          <span className="ml-auto text-right text-xs text-slate-500">
                            {!editingId
                              ? "Se registra después de guardar la propiedad"
@@ -1046,10 +1099,10 @@ export default function DashboardPage() {
                                : appraisalRequirement === "approved"
                                  ? "Aprobado"
                                  : appraisalRequirement === "draft"
-                                   ? "En borrador"
+                                   ? "En borrador: se puede publicar igual"
                                    : appraisalRequirement === "error"
                                      ? "No se pudo consultar"
-                                     : "Falta"}
+                                     : "Sin avalúo aprobado: se puede publicar igual"}
                            {editingId && (
                              <Link href={`/dashboard/properties/${editingId}/appraisal`} className="ml-2 font-semibold text-blue-700 hover:underline">
                                Abrir avalúo
@@ -1076,7 +1129,9 @@ export default function DashboardPage() {
                              : requirements.data.status !== "captacion"
                                ? `Esta propiedad ya no está en captación (${STATUS_LABELS[requirements.data.status] ?? requirements.data.status}); no se vuelve a publicar.`
                                : requirements.data.can_publish
-                                 ? "Según el servidor está lista para publicar: usa \"Publicar\" en la tabla."
+                                 ? (requirements.data.warnings ?? []).length > 0
+                                   ? "Según el servidor está lista para publicar: usa \"Publicar\" en la tabla. Se publicará sin avalúo aprobado; el avalúo es solo una referencia."
+                                   : "Según el servidor está lista para publicar: usa \"Publicar\" en la tabla."
                                  : `Según el servidor faltan ${requirements.data.missing_requirements.length} requisito(s) para publicar. Lo que agregues aquí cuenta después de guardar.`}
                        </p>
                      )}
@@ -1234,8 +1289,18 @@ export default function DashboardPage() {
        >
          <p>
            &quot;{publishCandidate?.title}&quot; pasará a <strong>Disponible</strong> y será visible para cualquier
-           persona en el catálogo público. El servidor comprobará antes la foto, el contrato de corretaje y el avalúo aprobado.
+           persona en el catálogo público. El servidor comprobará antes la foto y el contrato de corretaje.
          </p>
+         {/* DS-56: alerta no bloqueante; "Publicar" sigue activo */}
+         {publishCandidate && publishWarnings?.propertyId !== publishCandidate.id && (
+           <p className="mt-3 text-slate-500">Consultando el avalúo...</p>
+         )}
+         {publishCandidate && publishWarnings?.propertyId === publishCandidate.id &&
+           publishWarnings.messages.map((message) => (
+             <p key={message} role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+               {message}
+             </p>
+           ))}
        </Dialog>
 
        <Dialog
@@ -1257,11 +1322,7 @@ export default function DashboardPage() {
                    return (
                      <li key={`${item.code}-${item.message}`} className="flex items-start justify-between gap-3 rounded-lg bg-amber-50 px-3 py-2 text-amber-900">
                        <span>{item.message}</span>
-                       {item.code === "appraisal" ? (
-                         <Link href={`/dashboard/properties/${publishProblem.property.id}/appraisal`} className="shrink-0 font-semibold text-blue-700 hover:underline">
-                           Ir al avalúo
-                         </Link>
-                       ) : fix ? (
+                       {fix ? (
                          <button type="button" onClick={() => fixRequirement(publishProblem.property, fix.tab)} className="shrink-0 font-semibold text-blue-700 hover:underline">
                            {fix.label}
                          </button>

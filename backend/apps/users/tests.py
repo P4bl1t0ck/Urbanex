@@ -34,7 +34,11 @@ from apps.users.models import (
     UserActivationToken,
 )
 from apps.users.serializers import PropertySerializer
-from apps.users.views import get_missing_publication_requirements
+from apps.users.views import (
+    PUBLISH_WITHOUT_APPRAISAL_MESSAGE,
+    get_missing_publication_requirements,
+    get_publication_warnings,
+)
 # Create your tests here.
 User = get_user_model()
 
@@ -91,6 +95,8 @@ class UrbanexCoreTests(TestCase):
         self.client.force_authenticate(user=self.agent)
         response = self.client.post(f"/api/auth/properties/{property_obj.id}/publish/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # DS-56: con avalúo aprobado no hay alerta.
+        self.assertEqual(response.data["warnings"], [])
 
         property_obj.refresh_from_db()
         self.assertEqual(property_obj.status, "disponible")
@@ -237,12 +243,51 @@ class UrbanexCoreTests(TestCase):
         self._add_approved_appraisal(property_obj)
         self._publish_and_expect_rejection(property_obj, "brokerage_contract")
 
-    def test_publish_rejected_with_draft_appraisal_only(self):
+    # TEST DS-56 (2026-12-11): el avalúo aprobado es una referencia; sin él se publica con alerta.
+    def _publish_and_expect_warning(self, property_obj):
+        self.client.force_authenticate(user=self.agent)
+        response = self.client.post(f"/api/auth/properties/{property_obj.id}/publish/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(
+            response.data["warnings"],
+            [{"code": "no_approved_appraisal", "message": PUBLISH_WITHOUT_APPRAISAL_MESSAGE}],
+        )
+        property_obj.refresh_from_db()
+        self.assertEqual(property_obj.status, "disponible")
+
+    def test_publish_without_appraisal_succeeds_with_warning(self):
         property_obj = self._create_property("captacion")
         self._add_image(property_obj)
         self._add_corretaje(property_obj)
-        Appraisal.create_draft(property=property_obj, agent=self.agent)
-        self._publish_and_expect_rejection(property_obj, "appraisal")
+        self._publish_and_expect_warning(property_obj)
+        self.assertFalse(Appraisal.objects.filter(property=property_obj).exists())
+
+    def test_publish_with_draft_appraisal_only_succeeds_with_warning(self):
+        property_obj = self._create_property("captacion")
+        self._add_image(property_obj)
+        self._add_corretaje(property_obj)
+        draft = Appraisal.create_draft(property=property_obj, agent=self.agent)
+        self._publish_and_expect_warning(property_obj)
+        # Publicar no toca el borrador: sigue abierto para calibrarlo después.
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, Appraisal.Status.BORRADOR)
+
+    def test_publish_does_not_change_price_or_appraisal(self):
+        # N-05: el precio publicado y el avalúo son independientes.
+        property_obj = self._create_property("captacion")
+        self._add_image(property_obj)
+        self._add_corretaje(property_obj)
+        appraisal = self._add_approved_appraisal(property_obj)
+        property_obj.price = Decimal("180000.00")
+        property_obj.save(update_fields=["price"])
+        self.client.force_authenticate(user=self.agent)
+        response = self.client.post(f"/api/auth/properties/{property_obj.id}/publish/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["warnings"], [])
+        property_obj.refresh_from_db()
+        appraisal.refresh_from_db()
+        self.assertEqual(property_obj.price, Decimal("180000.00"))
+        self.assertEqual(appraisal.calibrated_value, Decimal("150000.00"))
 
     def test_publish_rejected_lists_all_missing_requirements(self):
         property_obj = self._create_property("captacion")
@@ -250,7 +295,8 @@ class UrbanexCoreTests(TestCase):
         response = self.client.post(f"/api/auth/properties/{property_obj.id}/publish/")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         codes = [item["code"] for item in response.data["missing_requirements"]]
-        self.assertEqual(codes, ["image", "brokerage_contract", "appraisal"])
+        # DS-56: el avalúo ya no es un requisito que falte.
+        self.assertEqual(codes, ["image", "brokerage_contract"])
 
     def test_publish_only_from_captacion(self):
         property_obj = self._create_property("disponible")
@@ -269,7 +315,9 @@ class UrbanexCoreTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertFalse(response.data["can_publish"])
         codes = [item["code"] for item in response.data["missing_requirements"]]
-        self.assertEqual(codes, ["image", "brokerage_contract", "appraisal"])
+        self.assertEqual(codes, ["image", "brokerage_contract"])
+        # DS-56: la falta de avalúo aprobado es una alerta, no un requisito.
+        self.assertEqual([item["code"] for item in response.data["warnings"]], ["no_approved_appraisal"])
         # Consultar no cambia el estado
         property_obj.refresh_from_db()
         self.assertEqual(property_obj.status, "captacion")
@@ -283,6 +331,21 @@ class UrbanexCoreTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(response.data["can_publish"])
         self.assertEqual(response.data["missing_requirements"], [])
+        self.assertEqual(response.data["warnings"], [])
+
+    def test_requirements_without_appraisal_allow_publishing_with_warning(self):
+        # DS-56: con foto y corretaje se puede publicar; el Expediente muestra la alerta.
+        property_obj = self._create_property("captacion")
+        self._add_image(property_obj)
+        self._add_corretaje(property_obj)
+        response = self._get_requirements(property_obj, self.agent)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data["can_publish"])
+        self.assertEqual(response.data["missing_requirements"], [])
+        self.assertEqual(
+            response.data["warnings"],
+            [{"code": "no_approved_appraisal", "message": PUBLISH_WITHOUT_APPRAISAL_MESSAGE}],
+        )
 
     def test_requirements_match_publish_rejection(self):
         # El Expediente muestra exactamente lo mismo que respondería el 400 de publicar
@@ -453,7 +516,8 @@ class PropertyWithdrawalApiTests(TestCase):
         self.assertEqual(self.client.post(self.url + "reactivate/", {}, format="json").status_code, 409)
         response = self.client.post(self.url + "publish/", {}, format="json")
         self.assertEqual(response.status_code, 400)
-        self.assertEqual({item["code"] for item in response.data["missing_requirements"]}, {"image", "brokerage_contract", "appraisal"})
+        # DS-56: el avalúo aprobado ya no es requisito.
+        self.assertEqual({item["code"] for item in response.data["missing_requirements"]}, {"image", "brokerage_contract"})
         self.property.refresh_from_db()
         self.assertEqual(self.property.status, "captacion")
 
@@ -969,6 +1033,10 @@ class SetupDemoDataCommandTests(TestCase):
         property_obj = Property.objects.get(title__contains=title_fragment)
         return {item["code"] for item in get_missing_publication_requirements(property_obj)}
 
+    def _warning_codes(self, title_fragment):
+        property_obj = Property.objects.get(title__contains=title_fragment)
+        return {item["code"] for item in get_publication_warnings(property_obj)}
+
     def test_requires_demo_password(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(CommandError):
@@ -1000,9 +1068,12 @@ class SetupDemoDataCommandTests(TestCase):
         self.assertEqual(properties.count(), 4)
         self.assertFalse(properties.exclude(status="captacion").exists())
         self.assertEqual(self._missing_codes("Cumbayá"), set())
-        self.assertEqual(self._missing_codes("La Carolina"), {"appraisal"})
+        # DS-56: a La Carolina solo le falta el avalúo, que ya no bloquea (sale como alerta).
+        self.assertEqual(self._missing_codes("La Carolina"), set())
+        self.assertEqual(self._warning_codes("La Carolina"), {"no_approved_appraisal"})
+        self.assertEqual(self._warning_codes("Cumbayá"), set())
         self.assertEqual(self._missing_codes("La Mariscal"), {"brokerage_contract"})
-        self.assertEqual(self._missing_codes("Tumbaco"), {"image", "brokerage_contract", "appraisal"})
+        self.assertEqual(self._missing_codes("Tumbaco"), {"image", "brokerage_contract"})
         # El seeder usa el flujo manual y no fija un valor sugerido del motor.
         appraisal = Appraisal.objects.approved().get(property__title__contains="Cumbayá")
         self.assertIsNone(appraisal.suggested_value)

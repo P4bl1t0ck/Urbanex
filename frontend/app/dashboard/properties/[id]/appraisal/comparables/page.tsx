@@ -1,8 +1,9 @@
 "use client";
 
-// Pantalla I-11 (HU-04): el asesor confirma de 3 a 5 comparables y el motor (HU-06, DS-21)
-// crea el borrador con el valor sugerido. Sin comparables suficientes ofrece el registro
-// manual (DS-02, C-02). Crear un avalúo genera un folio que no se puede eliminar (DS-11),
+// Pantalla I-11 (HU-04): el asesor confirma de 3 a 5 comparables (de 1 a 5 si solo hay 1-2,
+// DS-55) y el motor (HU-06, DS-21) crea el borrador con el valor sugerido. Sin comparables
+// ofrece solo el registro manual (DS-02); el manual siempre está disponible y nunca envía
+// comparables (DS-55). Crear un avalúo genera un folio que no se puede eliminar (DS-11),
 // por eso se confirma en un modal.
 
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Dialog from "@/components/Dialog";
 import { ApiError, authFetch } from "@/lib/api";
+import { engineDialogText } from "@/lib/appraisalConfidence";
 import type { Appraisal, AppraisalCreatePayload, CandidatesResponse } from "@/types/appraisal";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -95,9 +97,8 @@ export default function ComparablesPage() {
     setBusy(true);
     setError("");
     const payload: AppraisalCreatePayload = { property: Number(propertyId) };
-    // Con 1-2 marcados, el registro manual los guarda como referencia (C-02, opción A).
-    const keepAsReference = mode === "manual" && selected.length > 0 && selected.length < (data?.min_comparables ?? 3);
-    if (mode === "engine" || keepAsReference) payload.comparables = selected;
+    // El registro manual nunca envía comparables (DS-55); el cálculo, los marcados.
+    if (mode === "engine") payload.comparables = selected;
     try {
       await authFetch<Appraisal>("/api/appraisals/", { method: "POST", body: JSON.stringify(payload) });
       router.push(`/dashboard/properties/${propertyId}/appraisal`);
@@ -138,7 +139,8 @@ export default function ComparablesPage() {
   }
 
   const count = selected.length;
-  const inRange = count >= data.min_comparables && count <= data.max_comparables;
+  const minSelectable = data.min_selectable ?? data.min_comparables;
+  const inRange = count >= minSelectable && count <= data.max_comparables;
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 lg:px-8">
@@ -167,6 +169,11 @@ export default function ComparablesPage() {
             {data.blocker}
           </div>
         )}
+        {data.notice && (
+          <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+            {data.notice}
+          </div>
+        )}
         {error && (
           <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
             {error}
@@ -177,12 +184,12 @@ export default function ComparablesPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-semibold text-slate-900">Candidatos del mismo tipo y zona</h2>
             <p className={`text-sm font-semibold ${inRange ? "text-green-700" : "text-slate-500"}`}>
-              {count} seleccionado(s) · elige de {data.min_comparables} a {data.max_comparables}
+              {count} seleccionado(s) · elige de {minSelectable} a {data.max_comparables}
             </p>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Vienen preseleccionados los de superficie más parecida. Zona provisional: hasta 1,5 km de distancia
-            (DS-21 §7). Parámetros del motor: versión {data.parameters_version ?? "—"}.
+            Vienen preseleccionados los de superficie más parecida. Zona provisional: hasta 1,5 km de distancia.
+            Parámetros del motor: versión {data.parameters_version ?? "—"}.
           </p>
 
           {data.candidates.length === 0 ? (
@@ -260,10 +267,8 @@ export default function ComparablesPage() {
       >
         <p>
           {pending === "engine"
-            ? `El motor calculará el valor sugerido con ${count} comparable(s) y creará un borrador.`
-            : count > 0 && count < data.min_comparables
-              ? `Se creará un borrador sin valor sugerido, con confianza baja; los ${count} comparable(s) marcados quedan como referencia.`
-              : "Se creará un borrador sin valor sugerido y con confianza baja."}{" "}
+            ? engineDialogText(count, data.min_comparables)
+            : "Se creará un borrador sin valor sugerido y con confianza baja."}{" "}
           El avalúo recibe un folio que no se puede eliminar.
         </p>
       </Dialog>
