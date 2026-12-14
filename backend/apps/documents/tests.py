@@ -1,6 +1,6 @@
 import shutil
 import tempfile
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 from pathlib import Path
 from unittest import mock
 
@@ -15,7 +15,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
 from apps.users.models import Property
-from .models import Document, private_storage
+from .models import Document, ecuador_today, private_storage
 
 User = get_user_model()
 
@@ -161,11 +161,40 @@ class DocumentModelTests(TestCase):
             first.validate_document(admin=self.admin, approved=True)
 
     def test_expiring_soon_uses_30_day_window(self):
-        soon = self.upload(expiration_date=timezone.localdate() + timedelta(days=30))
+        # Lote 9 (DS-57): con el dia de Ecuador, como el modelo (antes fallaba de noche).
+        soon = self.upload(expiration_date=ecuador_today() + timedelta(days=30))
         self.upload(doc_type=Document.DocType.ESCRITURA,
-                    expiration_date=timezone.localdate() + timedelta(days=31))
+                    expiration_date=ecuador_today() + timedelta(days=31))
         self.assertTrue(soon.is_expiring_soon)
         self.assertEqual(list(Document.objects.expiring_soon()), [soon])
+
+    def test_expiration_uses_the_ecuador_day_not_utc(self):
+        # Lote 9 (DS-57, Q4 b): 21:00 del 13-12 en Ecuador ya es 14-12 en UTC (DT-01). Un
+        # documento que vence el 13-12 sigue vigente ese dia, hasta la medianoche de Ecuador.
+        night = datetime(2026, 12, 14, 2, 0, tzinfo=dt_timezone.utc)
+        document = self.upload(issue_date=date(2026, 1, 1), expiration_date=date(2026, 12, 13))
+        with mock.patch('django.utils.timezone.now', return_value=night):
+            self.assertEqual(ecuador_today(), date(2026, 12, 13))
+            self.assertFalse(document.is_expired)
+            self.assertEqual(document.days_to_expiration, 0)
+            self.assertTrue(document.is_expiring_soon)
+            self.assertEqual(list(Document.objects.expiring_soon()), [document])
+        next_day = night + timedelta(days=1)
+        with mock.patch('django.utils.timezone.now', return_value=next_day):
+            self.assertTrue(document.is_expired)
+            self.assertFalse(Document.objects.expiring_soon().exists())
+
+    def test_a_new_version_starts_pending_and_keeps_the_old_decision(self):
+        # HU-37: al subir una version nueva, la vigente vuelve a Pendiente; la anterior conserva
+        # su validacion en el historial.
+        first = self.upload()
+        first.validate_document(admin=self.admin, approved=True)
+        second = self.upload()
+        first.refresh_from_db()
+        self.assertEqual(second.validation_status, Document.ValidationStatus.PENDIENTE)
+        self.assertIsNone(second.validated_by)
+        self.assertEqual((first.validation_status, first.is_current_version),
+                         (Document.ValidationStatus.APROBADO, False))
 
 
 class DocumentApiTests(TestCase):
