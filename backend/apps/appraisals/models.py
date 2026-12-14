@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .engine import EngineError, Sample, compute, validate_params
+from .engine.calculator import MIN_COMPARABLES, distance_km
 from .services import find_candidates, subject_blocker
 
 '''
@@ -21,9 +22,10 @@ Ciclo de vida: BORRADOR -> APROBADO.
 - Un avaluo APROBADO jamas se modifica ni se elimina; recalibrar = crear un avaluo nuevo
   (historial acumulativo, HU-50).
 
-El motor de calculo (HU-04, HU-06) es el de DS-21 (D-04 resuelta provisionalmente): con 3 a 5
-comparables confirmados el avaluo nace con valor sugerido; sin ellos, como registro manual de
-confianza baja (degradacion de RF-11 / RNF-07, DS-02). HU-07 (borrador de IA) sigue pendiente.
+El motor de calculo (HU-04, HU-06) es el de DS-21 (D-04 resuelta provisionalmente), con DS-55:
+con 3 a 5 comparables confirmados el avaluo nace con valor sugerido; con 1-2 (solo si no hay 3
+candidatos) tambien, con confianza media; sin comparables, como registro manual de confianza
+baja (degradacion de RF-11 / RNF-07, DS-02). HU-07 (borrador de IA) sigue pendiente.
 '''
 
 # Campos que se pueden tocar mientras el avaluo esta en BORRADOR. status, approved_at y
@@ -42,6 +44,26 @@ CENTS = Decimal('0.01')
 
 def generate_folio():
     return f'AV-{timezone.localdate():%Y%m%d}-{uuid.uuid4().hex[:6].upper()}'
+
+
+def _with_descriptions(snapshot, property_obj, comparables):
+    '''
+    DT-80: copia el titulo, la ubicacion y la distancia de cada comparable en el snapshot del
+    avaluo nuevo, tal como estaban al calcular. Va aqui y no en el motor, que es puro y no
+    necesita esos datos para el valor. Los snapshots ya guardados no se reescriben.
+    '''
+    subject = Sample.from_property(property_obj)
+    by_id = {comparable.id: comparable for comparable in comparables}
+    for row in snapshot.get('comparables', []):
+        comparable = by_id.get(row['id'])
+        if comparable is None:
+            continue
+        row['title'] = comparable.title
+        row['location'] = comparable.location
+        sample = Sample.from_property(comparable)
+        if subject.has_coordinates() and sample.has_coordinates():
+            row['distance_km'] = f'{distance_km(subject, sample):.2f}'
+    return snapshot
 
 
 class AppraisalQuerySet(models.QuerySet):
@@ -272,8 +294,8 @@ class Appraisal(models.Model):
         Unica via para iniciar un avaluo (HU-08). Falla si ya hay un borrador abierto.
         - comparables=None: registro manual de confianza baja (DS-02, boton "Registro manual").
         - comparables=[Property, ...]: los confirmados por el asesor en I-11 (HU-04). El motor
-          (HU-06, DS-21) calcula con 3 a 5; con 0 a 2 queda manual (C-02, opcion A) y guarda
-          los encontrados como referencia. El resultado se escribe al crear, nunca despues.
+          (HU-06, DS-21) calcula con 3 a 5, y con 1-2 si no hay mas candidatos (DS-55, confianza
+          media); con 0 queda manual. El resultado se escribe al crear, nunca despues.
         El borrador de IA (HU-07) sigue pendiente.
         '''
         if cls.objects.filter(property=property, status=cls.Status.BORRADOR).exists():
@@ -310,6 +332,11 @@ class Appraisal(models.Model):
                 'No son comparables válidos (tipo, estado, antigüedad o zona): '
                 + ', '.join(f'#{pk}' for pk in sorted(invalid)) + '.'
             )})
+        # DS-55: 1-2 comparables solo cuando no hay 3 candidatos; si los hay, se usan 3 a 5.
+        if 0 < len(comparables) < MIN_COMPARABLES <= len(candidates):
+            raise ValidationError({'comparables': (
+                f'Hay {len(candidates)} comparables disponibles: elige al menos {MIN_COMPARABLES}.'
+            )})
         try:
             result = compute(
                 Sample.from_property(property_obj),
@@ -323,7 +350,7 @@ class Appraisal(models.Model):
         self.suggested_value = result.suggested_value
         self.confidence_level = result.confidence_level
         self.is_manual_fallback = result.is_manual_fallback
-        self.comparables_snapshot = result.snapshot
+        self.comparables_snapshot = _with_descriptions(result.snapshot, property_obj, comparables)
         self.engine_parameters = None if result.is_manual_fallback else parameters
 
     def calibrate(self, *, calibrated_value=None, final_justification=None):
