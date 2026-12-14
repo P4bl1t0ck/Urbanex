@@ -2877,3 +2877,206 @@ class DocumentAlertsServiceTests(DocumentsTestMixin, TestCase):
     def test_rental_opportunities_have_no_closing_alerts(self):
         with mock.patch('apps.opportunities.services.operation_of', return_value='arriendo'):
             self.assertEqual(self.kinds(), [])
+
+
+def validate_url(document_id):
+    return f'/api/documents/{document_id}/validate/'
+
+
+DOCUMENT_ALERTS_URL = '/api/opportunities/document-alerts/'
+
+
+class DocumentValidationApiTests(DocumentsTestMixin, TestCase):
+    '''HU-37 (RF-10, DS-57): POST /api/documents/<id>/validate/, solo el admin.'''
+
+    def setUp(self):
+        super().setUp()
+        self.docs = self.documents(statuses={doc: PENDIENTE for doc, _s, _l in CLOSING_DOCUMENTS})
+
+    def validate(self, doc_type='ESCRITURA', user=None, **data):
+        self.client.force_authenticate(user or self.admin)
+        payload = {'decision': APROBADO, **data}
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(validate_url(self.docs[doc_type].pk), payload, format='json')
+
+    def detail(self, user):
+        self.client.force_authenticate(user)
+        return self.client.get(detail_url(self.opp.pk)).data
+
+    def test_admin_approves_the_five_and_the_detail_is_ready(self):
+        self.assertFalse(self.detail(self.admin)['closing_documents']['ready'])
+        for doc_type, scope, _label in CLOSING_DOCUMENTS:
+            with self.subTest(doc_type=doc_type, scope=scope):
+                response = self.validate(doc_type)
+                self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+                self.assertEqual((response.data['validation_status'],
+                                  response.data['validated_by'], response.data['rejection_reason']),
+                                 (APROBADO, self.admin.pk, ''))
+        detail = self.detail(self.admin)
+        self.assertTrue(detail['closing_documents']['ready'])
+        self.assertEqual(detail['advance_blocked_reason'], '')
+        self.assertTrue(detail['can_validate_documents'])
+
+    def test_rejection_needs_a_reason_and_the_agent_sees_it(self):
+        response = self.validate('PREDIAL', decision=RECHAZADO, reason='  ')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(str(response.data['reason'][0]), 'Indica el motivo del rechazo.')
+        self.assertEqual(len(mail.outbox), 0)
+
+        response = self.validate('PREDIAL', decision=RECHAZADO, reason='Es del año pasado.')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data['rejection_reason'], 'Es del año pasado.')
+        self.assertEqual([message.to for message in mail.outbox], [[self.agent.email]])
+
+        detail = self.detail(self.agent)
+        self.assertFalse(detail['can_validate_documents'])
+        predial = next(doc for doc in detail['documents'] if doc['doc_type'] == 'PREDIAL')
+        self.assertEqual((predial['validation_status'], predial['rejection_reason'],
+                          predial['validated_by']['id']),
+                         (RECHAZADO, 'Es del año pasado.', self.admin.pk))
+        item = next(item for item in detail['closing_documents']['items']
+                    if item['doc_type'] == 'PREDIAL')
+        self.assertEqual((item['state'], item['rejection_reason']), ('rejected', 'Es del año pasado.'))
+        self.assertNotRegex(detail['closing_documents']['blocked_reason'], CODE_PATTERN)
+
+    def test_the_agent_who_sees_the_document_gets_403(self):
+        # Asignado (documento de la transaccion) y captador (corretaje del inmueble).
+        for doc_type in ('ESCRITURA', 'CORRETAJE'):
+            with self.subTest(doc_type=doc_type):
+                response = self.validate(doc_type, user=self.agent)
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                self.docs[doc_type].refresh_from_db()
+                self.assertEqual(self.docs[doc_type].validation_status, PENDIENTE)
+
+    def test_an_agent_who_does_not_see_it_gets_404(self):
+        for doc_type in ('ESCRITURA', 'CORRETAJE'):
+            with self.subTest(doc_type=doc_type):
+                response = self.validate(doc_type, user=self.other_agent)
+                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.client.force_authenticate(self.admin)
+        missing = self.client.post(validate_url('00000000-0000-0000-0000-000000000000'),
+                                   {'decision': APROBADO}, format='json')
+        self.assertEqual(missing.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_invalid_decision_and_replaced_version_are_400(self):
+        response = self.validate(decision='PENDIENTE')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(str(response.data['decision'][0]), 'Elige aprobar o rechazar.')
+
+        old = self.docs['ESCRITURA']
+        Document.objects.filter(pk=old.pk).update(is_current_version=False)
+        response = self.validate()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('ya fue reemplazada', str(response.data['document']))
+
+    def test_the_admin_can_change_the_decision(self):
+        self.validate('GRAVAMENES', decision=RECHAZADO, reason='Ilegible.')
+        response = self.validate('GRAVAMENES')
+        self.assertEqual((response.data['validation_status'], response.data['rejection_reason']),
+                         (APROBADO, ''))
+
+    def test_document_summary_has_the_expiration_data(self):
+        detail = self.detail(self.agent)
+        escritura = next(doc for doc in detail['documents'] if doc['doc_type'] == 'ESCRITURA')
+        expected = self.docs['ESCRITURA'].expiration_date
+        self.assertEqual((escritura['expiration_date'], escritura['is_expired'],
+                          escritura['is_expiring_soon'], escritura['days_to_expiration'],
+                          escritura['validated_by'], escritura['validated_at']),
+                         (expected.isoformat(), False, False,
+                          (expected - local_today()).days, None, None))
+
+
+class DocumentAlertsApiTests(DocumentsTestMixin, TestCase):
+    '''HU-39 (RF-10, DS-57): GET /api/opportunities/document-alerts/.'''
+
+    def setUp(self):
+        super().setUp()
+        self.documents(skip=('PREDIAL',))
+
+    def alerts(self, user):
+        self.client.force_authenticate(user)
+        return self.client.get(DOCUMENT_ALERTS_URL)
+
+    def test_the_agent_sees_his_alerts_and_another_agent_none(self):
+        response = self.alerts(self.agent)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        alert = response.data['alerts'][0]
+        self.assertEqual((alert['kind'], alert['doc_type'], alert['opportunity']['id']),
+                         ('missing', 'PREDIAL', self.opp.pk))
+        self.assertNotRegex(alert['message'] + alert['kind_display'], CODE_PATTERN)
+        self.assertEqual(self.alerts(self.other_agent).data['count'], 0)
+
+    def test_the_admin_sees_all(self):
+        response = self.alerts(self.admin)
+        self.assertEqual((response.status_code, response.data['count']), (status.HTTP_200_OK, 1))
+
+    def test_needs_a_session(self):
+        self.client.force_authenticate(None)
+        response = self.client.get(DOCUMENT_ALERTS_URL)
+        self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED,
+                                             status.HTTP_403_FORBIDDEN))
+
+
+class SetupDocumentsDemoCommandTests(SetupClosingDemoCommandTests):
+    '''Lote 9 (DS-57, Q11 a): los 5 casos de documentos, solo SQLite local e idempotente.'''
+
+    def run_command(self, **kwargs):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        output = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('setup_documents_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    # Las heredadas del lote 8 no aplican a este comando.
+    test_creates_the_closing_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_it_needs_demo_password = None
+
+    def test_creates_the_five_cases_and_is_idempotent(self):
+        users_before = list(User.objects.order_by('pk').values())
+        output = self.run_command(agent_id=self.agent.pk)
+        self.assertIn('Oportunidades creadas: 5', output)
+        states = {}
+        for opportunity in Opportunity.objects.select_related('contact'):
+            self.assertEqual(opportunity.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+            self.assertEqual(opportunity.property.status, 'reservador')
+            info = closing_documents_status(opportunity)
+            states[opportunity.contact.full_name] = sorted(
+                (item['doc_type'], item['state']) for item in info['items']
+                if item['state'] != 'ok')
+        self.assertEqual(states, {
+            'Demo Documentos Ana': [],
+            'Demo Documentos Bruno': [('CEDULA_CATASTRAL', 'missing')],
+            'Demo Documentos Carla': [('PREDIAL', 'rejected')],
+            'Demo Documentos Diego': [('GRAVAMENES', 'expired')],
+            'Demo Documentos Elena': [('ESCRITURA', 'pending')],
+        })
+        # Caso A: listo para el cierre, con el corretaje "por vencer" en las alertas.
+        alerts = document_alerts(self.agent)['alerts']
+        self.assertIn(('expiring', 'CORRETAJE', 'Demo Documentos Ana'),
+                      [(a['kind'], a['doc_type'], a['opportunity']['contact_name'])
+                       for a in alerts if a['opportunity']])
+        self.assertEqual([message.to for message in mail.outbox], [[self.agent.email]])
+        documents_before = Document.objects.count()
+
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk))
+        self.assertEqual(Opportunity.objects.count(), 5)
+        self.assertEqual(Document.objects.count(), documents_before)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_documents_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
