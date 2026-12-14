@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): sección del motor, columna Valid.: ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (2026-12-13; V-131 con observación); fila nueva para DS-56 (HU-53, URB-13). Sin cambio de HU ni puntos |
 | Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): EP-2, **HU-53** cambia por **DS-56** (el avalúo aprobado ya no bloquea la publicación; alerta no bloqueante): implementado y verificado con pruebas, **0 validado** (V-131 y V-132 Pendiente). HU-53 sigue En Curso; los conteos de HU y puntos no cambian |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva §5F (EP-2, DS-55): 6 cambios implementados y verificados, 0 validados (V-123 a V-130 Pendiente); sin puntos nuevos hasta la confirmación de C-02 por el tutor |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · §5E: **4/4 criterios validados** (Ronda 10 completa: V-107 tras `51db8d2` y V-108 con observación); DT-158 y DT-163 validados; sigue **0/2 HU · 0/6 pts** hasta la auditoría §11 y el merge del PR #29 |
@@ -367,12 +368,13 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 
 | Cambio | Impl. | Verif. | Valid. | Evidencia |
 |---|:-:|:-:|:-:|---|
-| 0 comparables: solo registro manual | ✔ | ✔ (SQLite) | Pendiente | `test_no_comparables_is_manual`, `test_blockers_have_no_codes`; V-123 Pendiente |
-| 1-2 comparables: cálculo con confianza media, aviso y rango ±20 % | ✔ | ✔ (SQLite) | Pendiente | `EngineFewComparablesTests`, `FewComparablesApiTests`; V-124 y V-125 Pendiente |
-| 3-5 comparables: resultados iguales a `develop` | ✔ | ✔ (SQLite) | Pendiente | `test_three_to_five_give_the_same_snapshot_as_develop`; V-126 Pendiente |
-| Comparables legibles con ayuda por columna (DT-80) | ✔ | ✔ (SQLite, `npm test`) | Pendiente | `test_old_snapshot_shows_current_title_without_rewriting_it`, `appraisalConfidence.test.mjs`; V-127 Pendiente |
-| Aviso suave fuera del rango al calibrar | ✔ | ✔ (`npm test`) | Pendiente | `isOutsideRange`; V-128 Pendiente |
-| Textos sin códigos (DT-176) y registro manual siempre disponible | ✔ | ✔ (SQLite, `npm test`) | Pendiente | `assert_no_codes`, `test_manual_without_comparables_is_always_available`; V-129 y V-130 Pendiente |
+| 0 comparables: solo registro manual | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_no_comparables_is_manual`, `test_blockers_have_no_codes`; V-123 ~~Pendiente~~ Aprobado |
+| 1-2 comparables: cálculo con confianza media, aviso y rango ±20 % | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `EngineFewComparablesTests`, `FewComparablesApiTests`; V-124 y V-125 ~~Pendiente~~ Aprobado |
+| 3-5 comparables: resultados iguales a `develop` | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_three_to_five_give_the_same_snapshot_as_develop`; V-126 ~~Pendiente~~ Aprobado |
+| Comparables legibles con ayuda por columna (DT-80) | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_old_snapshot_shows_current_title_without_rewriting_it`, `appraisalConfidence.test.mjs`; V-127 ~~Pendiente~~ Aprobado |
+| Aviso suave fuera del rango al calibrar | ✔ | ✔ (`npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `isOutsideRange`; V-128 ~~Pendiente~~ Aprobado |
+| Textos sin códigos (DT-176) y registro manual siempre disponible | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `assert_no_codes`, `test_manual_without_comparables_is_always_available`; V-129 y V-130 ~~Pendiente~~ Aprobado |
+| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado |
 
 | Métrica | Valor |
 |---|---|

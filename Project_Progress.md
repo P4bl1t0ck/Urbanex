@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · ronda del motor 10 de 10 | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (V-131 con observación); observaciones de la base y de las capturas en V-130 y V-131; nueva **DT-199**; clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56) |
 | Última actualización · publicación sin avalúo obligatorio (DS-56) | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32, en borrador): por la respuesta de la empresa (2026-12-10), publicar ya no exige avalúo aprobado: alerta no bloqueante; θ v1 sin cambios de valores (solo fuentes y estados, C-13); base de demo recreada sin cambio de ids; V-131 y V-132 Pendiente; backend 479 OK y `npm test` 54 OK |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (desde `develop` `a13e8ab`): DS-55 implementada (1-2 comparables con confianza media y rango; 0, manual; DT-80 comparables legibles; DT-176 textos sin códigos); validación **V-123 a V-130** redactada en Pendiente, pensada para el tutor (2026-12-09); commits locales, sin push |
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
@@ -82,6 +83,11 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (ronda del motor e integración de `develop`)
+- **Hecho:** ronda V-123 a V-132 **completa**: 10 de 10 **Aprobado** por Pablo (2026-12-13), V-131 con observación; V-130 y V-131 con captura. Observaciones de la base: el registro manual de V-130 quedó aprobado (#1, $120.000) y #46 se publicó con un registro manual aprobado de $1.750.000. Nueva **DT-199** (mapa de ubicación al registrar una propiedad). Clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56 y DT-174; los commits viejos con URB-15 no se reescriben). Observaciones de Pablo para DT-181 y DT-187, que llegan con `develop`.
+- **Falta:** integrar `develop` (`985184b`) y correr las pruebas; auditoría §11 del PR #32; aviso a Sebas antes del merge; C-02 con el tutor; repreguntas de C-13; Anexo 2 (HU-53); PostgreSQL No ejecutado (Nivel 1, DT-68); decidir si V-131 se repite con una propiedad sin ningún avalúo (ver su observación).
+- **Siguiente paso:** merge de `develop`, pruebas y auditoría §11 del PR #32 en un chat nuevo de solo lectura.
 
 ### 2026-12-11 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (publicación sin avalúo obligatorio, DS-56; worktree `Urbanex-motor`)
 - **Hecho:** Fase 0 y respuestas de Pablo (P1 a P6). **DS-56:** publicar ya no exige avalúo aprobado; sin él, alerta no bloqueante en el diálogo "¿Publicar?", en el aviso verde, como etiqueta en "Mis propiedades" y en el Expediente (`backend/apps/users/views.py` y `tests.py`, `frontend/app/dashboard/page.tsx`, `frontend/types/appraisal.ts`, `frontend/lib/appraisalReference.ts`). θ v1 sin cambios de valores: fuentes y estados en el documento del motor y notas en C-13, N-02, N-03 y N-05. Re-avalúo: ya existe (DS-06), sin DT nueva. Base de demo respaldada (`backend/db.backup-2026-12-11.sqlite3`) y recreada, sin cambio de ids. Backend 479 OK, `npm test` 54 OK, build, `tsc` y `eslint` sin errores; PostgreSQL No ejecutado (DT-68).
@@ -1787,6 +1793,8 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 > **(2026-12-11) Base de demo recreada (Claude Code, a pedido de Pablo).** La base del worktree ya no estaba como al 2026-12-08: tras la demo del 2026-12-09 quedaban un avalúo **aprobado** en #2 La Carolina (`AV-20261209-5CDB85`, 23:09) y un **borrador** en #43 Conocoto, que impedía crear otro en V-124 (DT-74). Se copió `backend\db.sqlite3` a `backend\db.backup-2026-12-11.sqlite3` (respaldo local, fuera del repo; misma huella SHA-256 que el original) y se creó una base nueva con `migrate`, `setup_demo_data`, `setup_catalog_demo` y `setup_comparables_demo`, en ese orden. **Ningún id cambió:** las 45 propiedades coinciden en id, título, estado, tipo y precio, y θ v1 es igual; solo faltan los 2 avalúos del 2026-12-09 (26 en lugar de 28). Recalculado en memoria, sin escribir: #45 con 0 candidatos; #43 ≈ $169.600 (Media, $135.700 – $203.600); #44 ≈ $94.300 (Media, CV 1,77 %); #2 $136.615,70 (Alta, CV 10,79 %, 12 candidatos y 5 preseleccionados); #1 con 9 candidatos. La tabla de arriba sigue valiendo.
 >
 > **(2026-12-11) Dos V nuevas, V-131 y V-132 (DS-56: publicar sin avalúo aprobado), al final de la ronda.** Hazlas **después de V-128**, que **aprueba un avalúo irreversible** (y después de V-130 y V-129): publicar vuelve Disponible a la propiedad, que pasa a ser comparable para otras. Con la base recreada, "Mis propiedades" muestra la etiqueta "Sin avalúo aprobado" en #2, #4, #43, #44 y #45, y no en #1 ni #3 (las 24 del catálogo demo tienen avalúo aprobado).
+>
+> **(2026-12-13) Ronda: 10 de 10, completa.** V-123 a V-132 **Aprobado** por Pablo (`asesor.demo`, 2026-12-13; transcrito por Claude Code); V-131 con observación. Horas según las notas de Pablo (~18:05 a ~20:00); la base registra horas más tardías en V-126, V-128 y V-130 a V-132, anotadas en cada fila. Evidencia: V-123 a V-129 con el texto dictado por Pablo (sin captura guardada, Nivel 1); V-130 y V-131 con su captura; V-132 sin captura. En la carpeta de evidencias de Pablo también hay `V-123.png` a `V-129.png` (guardadas entre las 20:20 y las 20:27), que esas filas no citan: **POR CONFIRMAR** con Pablo si se agregan. Estado de la base después de la ronda (consulta de solo lectura, horas de Ecuador): avalúo **aprobado** en #45 Pifo (18:08), #43 Conocoto (19:39), #1 Cumbayá (registro manual de V-130, 20:29, además del del seeder) y #46 Local en Calderón (registro manual, 20:54, $1.750.000); borradores abiertos en #44 Calderón (18:24) y #2 La Carolina (19:29). #1 y #46 están **Disponible**; el resto de la demo, en captación. La etiqueta "Sin avalúo aprobado" sale hoy solo en #2, #4 y #44. HU-04, HU-06, HU-08 y el cambio de HU-53 (DS-56) siguen en **Pruebas** hasta la auditoría §11 y el merge (Pablo, 2026-12-13).
 
 ### V-123 · HU-04 — Sin comparables: solo el registro manual
 
@@ -1796,7 +1804,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:05–18:10 | En #45 Pifo, antes de iniciar, el aviso amarillo de que la propiedad no tiene avalúo. I-11: "No hay propiedades comparables del mismo tipo en la zona. Registra el avalúo manual.", tabla sin comparables y "Calcular y crear borrador" deshabilitado. "Registrar avalúo manual" creó el borrador; I-12: valor sugerido "No disponible (registro manual)", confianza Baja, origen registro manual, motivo sin códigos, precio actual de publicación $60.000. Fuera de la guía: calibró $61.000 ("No se encuentra en otras propiedades") y lo aprobó (~18:08; base: `AV-20261213-FD163B`): "Diferencia con el motor: no aplica, sin valor de motor"; aparece en el historial. Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-124 · HU-04 y HU-06 — Con 1 comparable el motor calcula con confianza media
 
@@ -1806,7 +1814,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:15 | En #43 Conocoto: I-11 con el aviso de un solo comparable ("con 1 o 2 comparables el motor calcula un valor orientativo con confianza media y un margen más amplio… si no te convence, registra el avalúo manual") y "1 seleccionado(s) · elige de 1 a 5"; el diálogo, lo esperado. I-12: ≈ $169.600 (exacto $169.640), rango $135.700 – $203.600 (±20 %), confianza Media, aviso "Confianza media: el valor se calculó con solo 1 comparable…", sin CV. Comparable "Casa Av. Conocoto", 210 m². Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-125 · HU-06 — Con 2 comparables, siempre confianza media aunque los precios se parezcan
 
@@ -1816,7 +1824,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:25 | En #44 Calderón: I-11 con el aviso de 2 comparables (amarillo, letras café) y los dos (Departamento vendido Calderón 1 y 2) marcados. I-12: ≈ $94.300 (exacto $94.309), confianza Media con CV 1,77 %, aviso de pocos comparables, rango $75.400 – $113.200 (±20 %), explicación de columnas debajo de la tabla. El CV se muestra con 2 comparables (la guía no lo prohíbe). Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-126 · HU-04 y HU-06 — Con 3 a 5 todo sigue igual y no se puede elegir 1-2
 
@@ -1826,7 +1834,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:35 (nota de Pablo; la base registra el borrador a las 19:29) | En #2 La Carolina: con 2 marcados, el contador dice "elige de 3 a 5" y "Calcular y crear borrador" queda deshabilitado, sin aviso de pocos comparables. Con los 5 sugeridos: ≈ $136.600 (exacto $136.615,70), confianza Alta, CV 10,79 %, rango $123.000 – $150.300 (±10 %), sin aviso de confianza; tabla con los 5 comparables. Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-127 · DT-80 — Comparables legibles en I-12, con ayuda por columna
 
@@ -1836,7 +1844,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:40 | En el I-12 de #2 y de #44, cada fila muestra el título y debajo ubicación, estado y distancia ("Calderón, Quito · vendido · a 0,7 km"; en #2 "Sector Demo… Quito · disponible · a 0,0 km") en vez de "#40 · vendido". Debajo de la tabla, la explicación de USD/m², Factor, USD/m² ajustado y Peso. No hubo atípicos en esos cálculos: la fila gris no se pudo ver. Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-128 · HU-08 — Aviso suave si el valor calibrado queda fuera del rango
 
@@ -1846,7 +1854,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:50 (nota de Pablo; la base registra la aprobación a las 19:39) | En el borrador de #43, con un valor fuera del rango, el aviso ámbar "El valor calibrado está fuera del rango orientativo del motor ($135.700 – $203.600). Puedes aprobarlo igual…" sin bloquear los botones (primero escribió 25.000 por error, también fuera del rango, y el aviso salió igual). Con $170.000 el aviso desaparece. Guardó con justificación y aprobó: "Diferencia con el motor: $360 (0,21 %)" frente al sugerido exacto $169.640, y el aviso de que un avalúo aprobado no se modifica (para cambiarlo, una reevaluación). **Irreversible:** #43 queda con avalúo aprobado (`AV-20261213-7F7249`). Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-129 · DT-176 — Textos sin códigos en I-11 e I-12
 
@@ -1856,7 +1864,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:00 | Leyó avisos, bloqueos, el texto bajo la tabla de I-11 y el pie de I-12 durante V-123 a V-128: ningún código como HU-07, DS-21 §7, C-02 o RF-11. Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 ### V-130 · HU-08 — El registro manual siempre está disponible
 
@@ -1866,7 +1874,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:30 (nota de Pablo; la base registra el borrador a las 19:53) | En #1 Cumbayá (9 candidatos), sin seleccionar comparables, "Registrar avalúo manual" está activo aunque hay comparables; el diálogo dice "Se creará un borrador sin valor sugerido y con confianza baja"; I-12 muestra el registro manual sin tabla de comparables. Según la nota de Pablo, el borrador no se aprobó, para no afectar V-132. **Observación (Claude Code, consulta de solo lectura y captura, 2026-12-13):** la base y la captura muestran que el registro manual `AV-20261214-B6E3A6` de #1 **sí quedó aprobado**, a las 20:29, con valor calibrado $120.000 y justificación "Criterio Bajo Prueba-130" (la captura lo muestra en "Avalúo aprobado" y en "Historial de avalúos aprobados", junto al del seeder). Es inmutable y queda en el historial de #1. No cambia lo que comprueba V-130 (botón activo, diálogo e I-12 sin tabla) ni el resultado de V-132 (#1 tiene avalúo aprobado de todos modos); el precio publicado de #1 sigue en $285.000 (DS-56, N-05). Evidencia: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-130.png` (archivo guardado a las 20:31: I-12 de #1 con el registro manual). | **Aprobado** |
 
 ### V-131 · HU-53 (DS-56) — Sin avalúo aprobado: aparece la alerta y se publica igual
 
@@ -1876,7 +1884,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:40–20:00 (nota de Pablo; la base registra la creación de #46 a las 20:35 y su última modificación a las 20:56) | Creó "[DEMO-DS56] Local en Calderón - sin avalúo" (**#46**): Local comercial, $180.000, 80 m², Calderón con el pin, 1 foto y contrato de corretaje (PDF) con vencimiento futuro. La fila mostró la etiqueta ámbar "Sin avalúo aprobado" junto a "En captación". En Expediente: "Avalúo aprobado (referencia, no obligatorio)", "Sin avalúo aprobado: se puede publicar igual" y el aviso de que está lista para publicar. El diálogo "¿Publicar esta propiedad?" mostró el aviso ámbar "Esta propiedad se publicará sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado." con "Publicar" activo. Tras confirmar, el aviso verde dijo que se publicó y que está disponible en el catálogo. Aparte, una propiedad sin foto ni expediente mostró el modal "No se puede publicar todavía" con lo que faltaba. Estado **Disponible** y precio **$180.000**: verificado en la base (consulta de solo lectura, 2026-12-13). Frase extra "Se publicó sin avalúo aprobado…" del aviso verde: no anotada por Pablo. **Observación de Pablo:** sus notas no dicen si el aviso verde agregaba esa frase ni si el precio siguió en $180.000. **Observación (Claude Code, consulta de solo lectura y captura, 2026-12-13):** #46 tiene un registro manual `AV-20261214-6EB5CE` **aprobado** a las 20:54, con valor calibrado **$1.750.000** (justificación "Justificacion final de la prueba 131"), antes de su última modificación (20:56, probablemente la publicación; la base no guarda la hora de publicar). La captura (21:00) muestra el aviso verde "…se publicó y ya está disponible en el catálogo." **sin** la frase "Se publicó sin avalúo aprobado…", coherente con que al publicar ya hubiera un avalúo aprobado. La base no permite saber si el diálogo con el aviso ámbar se vio antes o después de aprobar ese avalúo. El precio publicado no cambió con el avalúo, como pide DS-56. Evidencia: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-131.png` (archivo guardado a las 21:00: "Mis propiedades" con el aviso verde de #46; la fila de #46 no entra en la captura). | **Aprobado** con observación |
 
 ### V-132 · HU-53 (DS-56) — Con avalúo aprobado no hay alerta; los demás requisitos siguen igual
 
@@ -1886,7 +1894,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
 
 ## Estado actual (2026-11-02)

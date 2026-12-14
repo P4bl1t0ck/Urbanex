@@ -313,7 +313,7 @@ Esta tabla es simultáneamente **backlog**, **matriz HU→URB→RF→pantalla→
 | 2 | URB-12 | HU-07 Recibir el borrador de justificación | EP-2 | 3 | RF-11 | I-12 | `Appraisal` | Borrador IA y edición manual ante falla |
 | 2 | URB-13 | HU-08 Calibrar y aprobar el avalúo | EP-2 | 5 | RF-11 | I-12 | `Appraisal` | Valor calibrado con justificación e historial |
 | 2 | URB-14 | HU-11 Consultar la ficha de detalle | EP-3 | 3 | RF-01 | P-03 | `Property,PropertyMedia` | Ficha consultable; publicar en Sprint 3 |
-| 3 | URB-15 | HU-53 Publicar una propiedad | EP-2 | 3 | RF-01,RF-10,RF-11 | I-10B,P-03 | `Property,Appraisal,Document` | Avalúo aprobado + corretaje y fotografía. **(2026-12-11, DS-56)** Corretaje y fotografía; sin avalúo aprobado, alerta no bloqueante |
+| 3 | URB-15 | HU-53 Publicar una propiedad | EP-2 | 3 | RF-01,RF-10,RF-11 | I-10B,P-03 | `Property,Appraisal,Document` | Avalúo aprobado + corretaje y fotografía. **(2026-12-11, DS-56)** Corretaje y fotografía; sin avalúo aprobado, alerta no bloqueante. **(2026-12-13)** En Jira la clave es **URB-13** (DT-174, DS-56) |
 | 3 | URB-16 | HU-10 Explorar el catálogo con filtros | EP-3 | 5 | RF-01 | P-01,P-02 | `Property` | Filtros, paginación, estados visibles y SEO |
 | 3 | URB-17 | HU-12 Compartir la ficha | EP-3 | 2 | RF-01 | P-03 | `Property` | Slug estable y metadatos de compartición |
 | 3 | URB-18 | HU-18 Consultar la disponibilidad del asesor | EP-4 | 3 | RF-04,RF-09 | P-07 | `AgentAvailability,AvailabilityException,Visit` | BLOQUEADA hasta completar URB-19 (HU-22); muestra solo franjas libres reales |
