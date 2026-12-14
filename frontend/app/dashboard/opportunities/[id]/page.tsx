@@ -18,6 +18,10 @@
 // Lote 8 (DS-54): para el admin, el panel ClosingAdminPanel (confirmar cierre, acuerdo de
 // comisión, devolver al asesor, revertir la reserva y reabrir). El asesor no lo ve: el servidor
 // le envía `closing` en null y además responde 403 si llama a esas acciones.
+// Lote 9 (DS-57): sección "Documentos para el cierre" con los 5 documentos de una venta (4 de la
+// transacción y el corretaje vigente del inmueble), su estado y lo que falta. Solo el admin ve
+// "Aprobar" y "Rechazar" (con motivo); el asesor ve el estado y el motivo. El servidor responde
+// 403 si un asesor lo intenta. Enlace a la página de alertas de documentos.
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -35,8 +39,17 @@ import {
   listTransactionDocuments,
   markOpportunityLost,
   registerReservation,
+  reviewDocument,
   uploadTransactionDocument,
 } from "@/lib/opportunities";
+import {
+  MAX_REJECTION_REASON,
+  TONE_CLASSES,
+  expirationText,
+  rejectionReasonProblem,
+  reviewActions,
+  stateTone,
+} from "@/lib/documentChecklist";
 import {
   MAX_INTERACTION_NOTES,
   MAX_RESERVATION_REFERENCE,
@@ -52,6 +65,7 @@ import {
   LOSS_REASONS,
   RESERVATION_METHODS,
   TRANSACTION_DOC_TYPES,
+  type ClosingDocumentItem,
   type InteractionCreatePayload,
   type LossReason,
   type OpportunityDetail,
@@ -163,6 +177,13 @@ export default function OpportunityDetailPage() {
   const [documentErrors, setDocumentErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [fileInputKey, setFileInputKey] = useState(0);
+
+  // Lote 9: aprobar o rechazar (solo el admin). El rechazo pide motivo en un diálogo.
+  const [rejecting, setRejecting] = useState<ClosingDocumentItem | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejectError, setRejectError] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewError, setReviewError] = useState("");
 
   const canLoad = Boolean(session?.access) && validId;
   const loading = canLoad && loaded?.key !== reload;
@@ -329,6 +350,45 @@ export default function OpportunityDetailPage() {
     } catch (err) {
       if (handleAuthError(err)) return;
       setDocumentErrors({ detail: err instanceof Error ? err.message : "No se pudo descargar el archivo." });
+    }
+  }
+
+  function closeRejectDialog() {
+    setRejecting(null);
+    setRejectReason("");
+    setRejectError("");
+  }
+
+  async function review(item: ClosingDocumentItem, approved: boolean) {
+    if (!item.document_id) return;
+    if (!approved) {
+      const problem = rejectionReasonProblem(rejectReason);
+      if (problem) {
+        setRejectError(problem);
+        return;
+      }
+    }
+    setReviewing(true);
+    setReviewError("");
+    try {
+      await reviewDocument(item.document_id, approved
+        ? { decision: "APROBADO" }
+        : { decision: "RECHAZADO", reason: rejectReason.trim() });
+      setNotice(approved
+        ? `${item.label}: aprobado.`
+        : `${item.label}: rechazado. Se avisó por correo al asesor para que suba una versión nueva.`);
+      closeRejectDialog();
+      setReload((value) => value + 1);
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      const byField = fieldErrors(err);
+      const message = byField.reason ?? byField.document ?? byField.decision
+        ?? (err instanceof Error ? err.message : "No se pudo guardar la decisión.");
+      if (!approved) setRejectError(message);
+      else setReviewError(message);
+      setReload((value) => value + 1); // Pudo cambiar la versión vigente mientras tanto
+    } finally {
+      setReviewing(false);
     }
   }
 
@@ -687,12 +747,16 @@ export default function OpportunityDetailPage() {
                   {data.advance_blocked_reason && (
                     <p className="mt-3 text-sm text-amber-900">
                       {data.advance_blocked_reason}{" "}
-                      {!data.is_frozen && <Link href="/dashboard/agenda" className="font-semibold underline">Ver agenda</Link>}
+                      {data.next_status === "PENDIENTE_CIERRE" ? (
+                        <a href="#closing-docs-title" className="font-semibold underline">Ver documentos para el cierre</a>
+                      ) : (
+                        !data.is_frozen && <Link href="/dashboard/agenda" className="font-semibold underline">Ver agenda</Link>
+                      )}
                     </p>
                   )}
-                  {data.next_status === "PENDIENTE_CIERRE" && (
+                  {data.next_status === "PENDIENTE_CIERRE" && !data.advance_blocked_reason && (
                     <p className="mt-3 text-xs text-slate-500">
-                      La comprobación de documentos críticos llega con la validación del administrador (HU-37).
+                      Los documentos para el cierre están aprobados y vigentes.
                     </p>
                   )}
                   {advanceError && <p role="alert" className="mt-3 text-sm text-red-700">{advanceError}</p>}
@@ -747,13 +811,109 @@ export default function OpportunityDetailPage() {
               />
             )}
 
+            {/* Lote 9 (DS-57): documentos para el cierre (DT-164, DT-172) y validación del admin (HU-37) */}
+            {(data.accepts_transaction_documents || data.status === "PENDIENTE_CIERRE") && (
+              <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="closing-docs-title">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 id="closing-docs-title" className="text-lg font-bold text-slate-900">Documentos para el cierre</h2>
+                  <Link href="/dashboard/documents/alerts" className="text-sm font-semibold text-blue-700 hover:underline">
+                    Ver alertas de documentos
+                  </Link>
+                </div>
+                {!data.closing_documents.applies ? (
+                  <p className="mt-3 text-sm text-slate-600">
+                    En arriendo todavía no hay una lista de documentos obligatorios: el cierre no se detiene por documentos.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-500">
+                      Para pasar a Pendiente de cierre y para cerrar, los 5 deben estar aprobados por el administrador y vigentes (el
+                      último día de vigencia todavía vale). El contrato de corretaje es el del expediente del inmueble.
+                    </p>
+                    {data.closing_documents.ready ? (
+                      <p role="status" className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                        Los 5 documentos están aprobados y vigentes.
+                      </p>
+                    ) : (
+                      <p role="status" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                        {data.closing_documents.blocked_reason}
+                      </p>
+                    )}
+                    {reviewError && <p role="alert" className="mt-3 text-sm text-red-700">{reviewError}</p>}
+                    <ul className="mt-4 space-y-3">
+                      {data.closing_documents.items.map((item) => {
+                        const summary = data.documents.find((doc) => doc.id === item.document_id) ?? null;
+                        const actions = reviewActions(summary?.validation_status ?? null);
+                        return (
+                          <li key={item.doc_type} className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="font-semibold text-slate-900">{item.label}</p>
+                              <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${TONE_CLASSES[stateTone(item.state)]}`}>
+                                {item.state_display}
+                              </span>
+                            </div>
+                            {item.problem && <p className="mt-1 text-slate-700">{item.problem[0].toUpperCase() + item.problem.slice(1)}.</p>}
+                            {item.version !== null && item.expiration_date && (
+                              <p className="mt-1 text-xs text-slate-500">
+                                Versión {item.version} · Vigencia {formatDate(item.expiration_date)}
+                                {item.expiring_soon || item.state === "expired" ? ` · ${expirationText(item.days_to_expiration)}` : ""}
+                                {summary?.validated_by && summary.validated_at
+                                  ? ` · Decidido por ${summary.validated_by.name} el ${formatDateTime(summary.validated_at)}`
+                                  : ""}
+                              </p>
+                            )}
+                            {item.state === "rejected" && item.rejection_reason && (
+                              <p className="mt-1 text-red-800">Motivo del rechazo: {item.rejection_reason}</p>
+                            )}
+                            {item.state !== "ok" && (
+                              <p className="mt-1 text-xs text-slate-500">
+                                {item.scope === "property"
+                                  ? "Lo sube el asesor del inmueble en su expediente."
+                                  : item.doc_type === "ESCRITURA"
+                                    ? "Se sube en \"Documentos de la transacción\" con el tipo \"Escrituras\": debe incluir la razón de inscripción."
+                                    : "Se sube en \"Documentos de la transacción\"."}
+                              </p>
+                            )}
+                            {data.can_validate_documents && item.document_id && (actions.canApprove || actions.canReject) && (
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                {actions.canApprove && (
+                                  <button
+                                    type="button"
+                                    disabled={reviewing}
+                                    onClick={() => review(item, true)}
+                                    className="rounded-lg bg-green-700 px-3 py-1 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+                                  >
+                                    Aprobar
+                                  </button>
+                                )}
+                                {actions.canReject && (
+                                  <button
+                                    type="button"
+                                    disabled={reviewing}
+                                    onClick={() => setRejecting(item)}
+                                    className="rounded-lg border border-red-300 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                                  >
+                                    Rechazar
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+              </section>
+            )}
+
             {/* HU-36 (DS-53): documentos de la transacción, versionados */}
             {(data.accepts_transaction_documents || documentGroups.length > 0) && (
               <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="deal-docs-title">
                 <h2 id="deal-docs-title" className="text-lg font-bold text-slate-900">Documentos de la transacción</h2>
                 <p className="text-xs text-slate-500">
                   Solo los ven el asesor de la oportunidad y el administrador. Reemplazar crea una versión nueva: nada se borra y la
-                  vigente es la más reciente. La aprobación del administrador llega con HU-37.
+                  vigente es la más reciente. El administrador aprueba o rechaza la vigente en &quot;Documentos para el cierre&quot;.
                 </p>
                 {documentErrors.detail && <p role="alert" className="mt-3 text-sm text-red-700">{documentErrors.detail}</p>}
                 {documents?.error && <p role="alert" className="mt-3 text-sm text-red-700">{documents.error}</p>}
@@ -1152,6 +1312,27 @@ export default function OpportunityDetailPage() {
           />
         </label>
         {lossError && <p role="alert" className="mt-2 text-sm text-red-700">{lossError}</p>}
+      </Dialog>
+      <Dialog
+        open={rejecting !== null}
+        title={`¿Rechazar "${rejecting?.label ?? ""}"?`}
+        confirmLabel="Rechazar"
+        tone="danger"
+        busy={reviewing}
+        onConfirm={() => rejecting && review(rejecting, false)}
+        onCancel={closeRejectDialog}
+      >
+        <p>El asesor verá el motivo y recibirá un correo para subir una versión nueva. Puedes cambiar tu decisión después.</p>
+        <label className="mt-3 block text-sm font-medium text-slate-800">
+          Motivo del rechazo
+          <AutoGrowTextarea
+            value={rejectReason}
+            onValueChange={setRejectReason}
+            maxLength={MAX_REJECTION_REASON}
+            placeholder="Qué hay que corregir"
+          />
+        </label>
+        {rejectError && <p role="alert" className="mt-2 text-sm text-red-700">{rejectError}</p>}
       </Dialog>
     </main>
   );

@@ -7,6 +7,7 @@
 // Lote 8 (DS-54): botón "Cola de cierre" solo para el admin (A-03): Pendiente de cierre y
 // Pendiente de comisión, lo que más tiempo lleva esperando primero. Al asesor no se le muestra y
 // el servidor le responde 403 si pide ?queue=closing.
+// Lote 9 (DS-57): enlace a "Alertas de documentos" (/dashboard/documents/alerts) para los dos roles.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -197,6 +198,12 @@ export default function OpportunitiesPage() {
             </h1>
           </div>
           <div className="flex flex-wrap gap-3">
+            <Link
+              href="/dashboard/documents/alerts"
+              className="rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 shadow-sm transition hover:bg-amber-50"
+            >
+              Alertas de documentos
+            </Link>
             {isAdmin && (
               <button
                 type="button"
