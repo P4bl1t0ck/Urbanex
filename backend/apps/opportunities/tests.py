@@ -1,3 +1,5 @@
+import shutil
+import tempfile
 from datetime import datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -8,6 +10,8 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files.storage import FileSystemStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.conf import settings
@@ -3080,3 +3084,79 @@ class SetupDocumentsDemoCommandTests(SetupClosingDemoCommandTests):
         with self.assertRaises(CommandError):
             self.run_command(agent_id=999999)
         self.assertFalse(Opportunity.objects.exists())
+
+
+class ClosingDocumentsEndToEndTests(ReservationTestMixin, TestCase):
+    '''
+    Lote 9 (DS-57): una sola prueba corta de principio a fin por la API. Reserva, Evaluacion
+    documental, bloqueo por documentos, el admin aprueba los 5, Pendiente de cierre y cierre.
+    Los archivos van a una carpeta temporal, nunca a private_media.
+    '''
+
+    def setUp(self):
+        super().setUp()
+        tmp_dir = tempfile.mkdtemp()
+        patcher = mock.patch.object(Document._meta.get_field('file'), 'storage',
+                                    FileSystemStorage(location=tmp_dir))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(shutil.rmtree, tmp_dir, ignore_errors=True)
+
+    def upload(self, doc_type, scope):
+        today = local_today()
+        owner = ({'opportunity': self.opp.pk} if scope == 'opportunity'
+                 else {'property': self.property.pk})
+        self.client.force_authenticate(self.agent)
+        return self.client.post('/api/documents/', {
+            **owner, 'doc_type': doc_type,
+            'file': SimpleUploadedFile(f'{doc_type.lower()}.pdf', b'%PDF' + b'0' * 1024,
+                                       content_type='application/pdf'),
+            'issue_date': today.isoformat(),
+            'expiration_date': (today + timedelta(days=365)).isoformat(),
+        }, format='multipart')
+
+    def advance_to_pending_closing(self):
+        self.client.force_authenticate(self.agent)
+        return self.advance(Opportunity.Status.PENDIENTE_CIERRE, agreed_final_price='150000.00')
+
+    def test_reservation_to_closing_with_the_five_documents(self):
+        # 1. El asesor reserva y pasa la oportunidad a Evaluacion documental.
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+        response = self.advance(Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+        # 2. Sube los 5 documentos; quedan pendientes y no puede avanzar.
+        uploaded = {}
+        for doc_type, scope, _label in CLOSING_DOCUMENTS:
+            response = self.upload(doc_type, scope)
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            uploaded[doc_type] = response.data['id']
+        response = self.advance_to_pending_closing()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('documents', response.data)
+
+        # 3. El asesor no puede aprobar; el admin aprueba los 5.
+        self.client.force_authenticate(self.agent)
+        response = self.client.post(validate_url(uploaded['ESCRITURA']),
+                                    {'decision': APROBADO}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(self.admin)
+        for doc_type, document_id in uploaded.items():
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(validate_url(document_id), {'decision': APROBADO},
+                                            format='json')
+            self.assertEqual(response.status_code, status.HTTP_200_OK, (doc_type, response.data))
+        self.assertEqual(len(mail.outbox), 0)
+
+        # 4. Ahora avanza a Pendiente de cierre y el admin confirma el cierre.
+        response = self.advance_to_pending_closing()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.client.force_authenticate(self.admin)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(action_url(self.opp.pk, 'close'),
+                                        {'confirmed_price': '150000.00'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.CIERRE, 'vendido'))
