@@ -407,7 +407,7 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 | Comparables legibles con ayuda por columna (DT-80) | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_old_snapshot_shows_current_title_without_rewriting_it`, `appraisalConfidence.test.mjs`; V-127 ~~Pendiente~~ Aprobado |
 | Aviso suave fuera del rango al calibrar | ✔ | ✔ (`npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `isOutsideRange`; V-128 ~~Pendiente~~ Aprobado |
 | Textos sin códigos (DT-176) y registro manual siempre disponible | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `assert_no_codes`, `test_manual_without_comparables_is_always_available`; V-129 y V-130 ~~Pendiente~~ Aprobado |
-| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado |
+| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado; **(2026-12-13, nota añadida), 22:25)** V-131 repetida con #47, sin avalúo: Aprobado, sin observación |
 
 | Métrica | Valor |
 |---|---|

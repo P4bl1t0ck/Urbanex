@@ -241,7 +241,7 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
 
 **Publicar una propiedad** · EP-2 · RF-01, RF-10, RF-11 · Pantallas I-10B y P-03 · Sprint 3 (URB-15)
 
-> **Nota (2026-12-13, ronda del motor):** la clave de Jira de HU-53 es **URB-13**; URB-15 es HU-11, de Sebas (verificado por Pablo en Jira el 2026-12-13; DS-56 y DT-174). DS-56 validada por Pablo el 2026-12-13: V-131 **Aprobado** con observación (#46 se publicó con un registro manual aprobado; ver la fila de V-131) y V-132 **Aprobado**. El cambio de HU-53 sigue en **Pruebas** hasta la auditoría §11 y el merge.
+> **Nota (2026-12-13, ronda del motor):** la clave de Jira de HU-53 es **URB-13**; URB-15 es HU-11, de Sebas (verificado por Pablo en Jira el 2026-12-13; DS-56 y DT-174). DS-56 validada por Pablo el 2026-12-13: V-131 **Aprobado** con observación (#46 se publicó con un registro manual aprobado; ver la fila de V-131) y V-132 **Aprobado**. **(2026-12-13, nota añadida), 22:25)** V-131 repetida por Pablo con #47, sin ningún avalúo: **Aprobado**, con capturas; la observación queda resuelta. El cambio de HU-53 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 
 | Criterio | Implementación | Resultado |
 |---|---|---|
