@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
@@ -378,6 +379,8 @@ def advance_blocker(opportunity):
     Motivo por el que no se puede dar el siguiente paso por falta de visitas, o '' si no falta
     nada (el precio de Pendiente de cierre se pide en el mismo paso). Lo usan advance_status()
     y el detalle de I-06A, para deshabilitar el boton con el mismo criterio que la API.
+    Lote 9 (DT-164, DS-57): a Pendiente de cierre, los 5 documentos de la venta aprobados y
+    vigentes (closing_documents_status); en arriendo no se bloquea (Q5 a).
     '''
     from apps.visits.models import Visit  # apps.visits importa este modulo: evitar el ciclo
 
@@ -386,6 +389,8 @@ def advance_blocker(opportunity):
         return FROZEN_MESSAGE
     if expected == Opportunity.Status.RESERVADA:
         return ''  # El paso a Reservada es el registro del abono (HU-35), no este boton
+    if expected == Opportunity.Status.PENDIENTE_CIERRE:
+        return closing_documents_blocker(opportunity)  # DT-164 (DS-57)
     visits = Visit.objects.filter(opportunity=opportunity)
     if (expected == Opportunity.Status.VISITA_PROGRAMADA
             and not visits.filter(status__in=(Visit.Status.PROGRAMADA,
@@ -418,7 +423,8 @@ def advance_status(*, opportunity_id, user, target_status, agreed_final_price=No
     El precio solo se acepta en el paso a PENDIENTE_CIERRE. PermissionDenied si no es el
     asesor asignado ni el admin (la vista ya filtra la cartera y responde 404 antes).
     Lote 7 (DS-53): a RESERVADA solo con register_reservation(); RESERVADA ->
-    EVALUACION_DOCUMENTAL -> PENDIENTE_CIERRE sin comprobacion documental (DT-164, HU-37).
+    EVALUACION_DOCUMENTAL -> PENDIENTE_CIERRE. Lote 9 (DS-57, DT-164): ese ultimo paso exige
+    los documentos de la venta (400 con la clave documents y el mismo texto de I-06A).
     Una oportunidad congelada (inmueble Reservado por otra) no avanza: PropertyReserved (409).
     '''
     with transaction.atomic():
@@ -450,7 +456,8 @@ def advance_status(*, opportunity_id, user, target_status, agreed_final_price=No
 
         blocker = advance_blocker(opportunity)
         if blocker:
-            raise ValidationError({'status': blocker})
+            key = 'documents' if expected == Opportunity.Status.PENDIENTE_CIERRE else 'status'
+            raise ValidationError({key: blocker})
 
         update_fields = []
         if expected == Opportunity.Status.PENDIENTE_CIERRE:
@@ -879,10 +886,16 @@ def closing_actions(opportunity):
     if status in RESERVATION_HOLDING_STATUSES and not reserved:
         blocked = (f'El inmueble está "{opportunity.property.get_status_display()}" y no '
                    '"Reservado": no se puede cerrar ni revertir la reserva.')
+    # Lote 9 (DT-172, DS-57): mismo texto que la API; devolver y revertir siguen disponibles.
+    documents_blocked = (closing_documents_blocker(opportunity)
+                         if status in CLOSING_QUEUE_STATUSES else '')
     return {
-        'can_confirm_closing': status == Opportunity.Status.PENDIENTE_CIERRE and reserved,
+        'can_confirm_closing': (status == Opportunity.Status.PENDIENTE_CIERRE and reserved
+                                and not documents_blocked),
         'can_register_commission': (status == Opportunity.Status.PENDIENTE_COMISION and reserved
-                                    and opportunity.property.agent_id is not None),
+                                    and opportunity.property.agent_id is not None
+                                    and not documents_blocked),
+        'documents_blocked_reason': documents_blocked,
         'can_return_to_agent': status in CLOSING_QUEUE_STATUSES,
         'can_revert_reservation': status in RESERVATION_HOLDING_STATUSES and reserved,
         'can_reopen': (status == Opportunity.Status.CIERRE
@@ -930,6 +943,7 @@ def confirm_closing(*, opportunity_id, user, confirmed_price, correction_reason=
       Sin captador -> CIERRE sin comision compartida, con nota en el historial.
     Errores: PermissionDenied (no es admin); ValidationError (400) por datos o estado;
     PropertyStateConflict (409) si el inmueble no esta Reservado.
+    Lote 9 (DT-172, DS-57): 400 {'documents': ...} si los documentos de la venta ya no cumplen.
     '''
     if confirmed_price is None or confirmed_price <= 0:
         raise ValidationError({'confirmed_price': (
@@ -950,6 +964,7 @@ def confirm_closing(*, opportunity_id, user, confirmed_price, correction_reason=
                            'cierre: la oportunidad debe estar en "Pendiente de cierre".')
             raise ValidationError({'status': message})
         property_obj = lock_reserved_property(opportunity, 'confirmar el cierre')
+        require_closing_documents(opportunity)  # DT-172 (DS-57)
 
         agreed = opportunity.agreed_final_price
         corrected = agreed is not None and confirmed_price != agreed
@@ -996,6 +1011,7 @@ def register_commission(*, opportunity_id, user, commission_percent, listing_age
     Base: el precio confirmado por el admin. Montos en USD redondeados al centavo; el asesor de
     la oportunidad recibe lo que no va al captador. El acuerdo es inmutable.
     Errores: PermissionDenied; ValidationError (400); PropertyStateConflict (409).
+    Lote 9 (DT-172, DS-57): 400 {'documents': ...} si los documentos de la venta ya no cumplen.
     '''
     errors = {}
     if commission_percent is None or not 0 < commission_percent <= 100:
@@ -1020,6 +1036,7 @@ def register_commission(*, opportunity_id, user, commission_percent, listing_age
                 'comisión: la oportunidad debe estar en "Pendiente de comisión".'
             )})
         property_obj = lock_reserved_property(opportunity, 'registrar el acuerdo de comisión')
+        require_closing_documents(opportunity)  # DT-172 (DS-57)
         listing_agent = property_obj.agent
         if listing_agent is None:
             raise ValidationError({'status': (
@@ -1214,3 +1231,304 @@ def send_reopened_notice(opportunity_id, reason):
                'inmueble a Reservado, con el mismo abono.'),
         next_step='Retoma la operación con el cliente.',
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 9 (DS-57): HU-37 validar un documento, bloqueo documental del cierre (DT-164 y DT-172) y
+# HU-39 alertas de documentos (RF-10, RF-06, RF-07; I-06A, I-13).
+# ---------------------------------------------------------------------------------------------
+
+# Los 5 documentos obligatorios para cerrar una venta (empresa, Marco, 2026-12-10, segun Pablo;
+# nota de DT-164). Q2 (a): el corretaje es el del inmueble; Q2b (a): los otros 4 cuentan solo si
+# estan en los documentos de la transaccion. Q3 (a): la escritura es el tipo Escrituras actual.
+CLOSING_DOCUMENTS = (
+    ('ESCRITURA', 'opportunity', 'Escritura con razón de inscripción'),
+    ('GRAVAMENES', 'opportunity', 'Certificado de gravámenes'),
+    ('CEDULA_CATASTRAL', 'opportunity', 'Cédula catastral'),
+    ('PREDIAL', 'opportunity', 'Comprobante del predial'),
+    ('CORRETAJE', 'property', 'Contrato de corretaje'),
+)
+DOC_MISSING = 'missing'
+DOC_REJECTED = 'rejected'
+DOC_EXPIRED = 'expired'
+DOC_PENDING = 'pending'
+DOC_OK = 'ok'
+DOC_EXPIRING = 'expiring'  # Solo alertas (HU-39): aprobado y vigente, pero vence en <= 30 dias
+DOC_STATE_DISPLAY = {
+    DOC_MISSING: 'Falta',
+    DOC_REJECTED: 'Rechazado',
+    DOC_EXPIRED: 'Vencido',
+    DOC_PENDING: 'Pendiente de aprobación',
+    DOC_OK: 'Aprobado y vigente',
+    DOC_EXPIRING: 'Por vencer',
+}
+CLOSING_DOCUMENTS_MESSAGE = 'Faltan documentos aprobados y vigentes para el cierre: '
+DOCUMENT_REJECTED_SUBJECT = 'Urbanex: el administrador rechazó un documento'
+# HU-39 (H39-Q2 a): el corretaje vigente de los inmuebles que siguen en el mercado.
+ALERT_PROPERTY_STATUSES = ('captacion', 'disponible', RESERVED_PROPERTY_STATUS)
+# Orden de las alertas: lo que ya bloquea primero.
+ALERT_ORDER = (DOC_EXPIRED, DOC_REJECTED, DOC_MISSING, DOC_PENDING, DOC_EXPIRING)
+
+
+def closing_document_problem(state, scope, document):
+    '''Por que un documento no cumple, en palabras y sin codigos (DT-168).'''
+    if state == DOC_MISSING:
+        return ('no se ha cargado en el expediente del inmueble' if scope == 'property'
+                else 'no se ha cargado en los documentos de la transacción')
+    if state == DOC_REJECTED:
+        return 'el administrador lo rechazó'
+    if state == DOC_EXPIRED:
+        return f'venció el {document.expiration_date:%d/%m/%Y}'
+    if state == DOC_PENDING:
+        return 'falta la aprobación del administrador'
+    return ''
+
+
+def document_state(document, today):
+    '''Estado de la version vigente para el cierre. Rechazado pesa mas que vencido o pendiente.'''
+    from apps.documents.models import Document
+
+    if document is None:
+        return DOC_MISSING
+    if document.validation_status == Document.ValidationStatus.RECHAZADO:
+        return DOC_REJECTED
+    if document.expiration_date < today:  # Q4 (b): el ultimo dia de vigencia todavia vale
+        return DOC_EXPIRED
+    if document.validation_status == Document.ValidationStatus.PENDIENTE:
+        return DOC_PENDING
+    return DOC_OK
+
+
+def document_item(doc_type, scope, label, document, today):
+    from apps.documents.models import EXPIRATION_ALERT_DAYS
+
+    state = document_state(document, today)
+    days = (document.expiration_date - today).days if document else None
+    return {
+        'doc_type': doc_type,
+        'label': label,
+        'scope': scope,
+        'state': state,
+        'state_display': DOC_STATE_DISPLAY[state],
+        'problem': closing_document_problem(state, scope, document),
+        'document_id': str(document.pk) if document else None,
+        'version': document.version if document else None,
+        'rejection_reason': document.rejection_reason if document else '',
+        'expiration_date': document.expiration_date.isoformat() if document else None,
+        'days_to_expiration': days,
+        'expiring_soon': days is not None and 0 <= days <= EXPIRATION_ALERT_DAYS,
+    }
+
+
+def current_documents(documents):
+    '''Version vigente por tipo; usa el prefetch del detalle si lo hay.'''
+    return {doc.doc_type: doc for doc in documents if doc.is_current_version}
+
+
+def closing_documents_status(opportunity, *, today=None):
+    '''
+    DT-164, DT-172 y HU-39 (DS-57): que falta y que vence de los 5 documentos de una venta.
+    Devuelve un dict listo para la API:
+    - applies: False en arriendo (Q5 a: la empresa no dio lista; no se bloquea, No verificado).
+    - ready: True si no hay nada que impida el cierre.
+    - blocked_reason: el mensaje de I-06A, de advance_status() y del cierre ('' si ready).
+    - items: un elemento por documento, con su estado y si vence en 30 dias o menos.
+    Lo reutilizan document_alerts() (HU-39) y, en el lote 10, el recordatorio de HU-32.
+    '''
+    operation = operation_of(opportunity.property)
+    if operation != DEFAULT_OPERATION:
+        return {'operation': operation, 'applies': False, 'ready': True, 'blocked_reason': '',
+                'items': []}
+    today = today or local_today()
+    by_scope = {
+        'opportunity': current_documents(opportunity.documents.all()),
+        'property': current_documents(opportunity.property.documents.all()),
+    }
+    items = [document_item(doc_type, scope, label, by_scope[scope].get(doc_type), today)
+             for doc_type, scope, label in CLOSING_DOCUMENTS]
+    problems = [f'{item["label"]} ({item["problem"]})' for item in items
+                if item['state'] != DOC_OK]
+    return {
+        'operation': operation,
+        'applies': True,
+        'ready': not problems,
+        'blocked_reason': (CLOSING_DOCUMENTS_MESSAGE + '; '.join(problems) + '.') if problems
+        else '',
+        'items': items,
+    }
+
+
+def closing_documents_blocker(opportunity):
+    return closing_documents_status(opportunity)['blocked_reason']
+
+
+def require_closing_documents(opportunity):
+    '''DT-172: el cierre y la comision responden 400 si los documentos ya no cumplen.'''
+    blocker = closing_documents_blocker(opportunity)
+    if blocker:
+        raise ValidationError({'documents': blocker})
+
+
+class DocumentNotFound(Exception):
+    '''Documento inexistente o que el usuario no ve: la API responde 404.'''
+
+
+def review_document(*, document_id, user, approved, reason=''):
+    '''
+    HU-37 (RF-10, DS-57). El admin aprueba o rechaza la version vigente de un documento, de la
+    transaccion o del expediente del inmueble, y lo devuelve.
+    - PermissionDenied (403) si no es admin; la vista ya respondio 404 si el asesor no lo ve.
+    - Rechazar exige motivo (hasta 1000 caracteres); al aprobar se borra el motivo anterior.
+    - Una version reemplazada no se valida (400). Q10 (a): el admin puede cambiar su decision
+      sobre la misma version; queda solo la ultima.
+    - Al rechazar, correo al asesor (Q7 a, on_commit): el de la oportunidad o el captador.
+    La regla la aplica Document.validate_document(); aqui no se duplica.
+    '''
+    from apps.documents.models import Document
+
+    require_admin(user, 'aprueba o rechaza documentos')
+    reason = '' if approved else clean_admin_reason(reason,
+                                                    message='Indica el motivo del rechazo.')
+    with transaction.atomic():
+        document = Document.objects.select_for_update().filter(pk=document_id).first()
+        if document is None:
+            raise DocumentNotFound()
+        if not document.is_current_version:
+            raise ValidationError({'document': (
+                'Esta versión ya fue reemplazada: solo se aprueba o rechaza la versión vigente.'
+            )})
+        document.validate_document(admin=user, approved=approved, reason=reason)
+        if not approved:
+            transaction.on_commit(lambda: send_document_rejected_notice(document.pk))
+    return document
+
+
+def send_document_rejected_notice(document_id):
+    '''Q7 (a): aviso al asesor que debe reemplazar el documento. Un fallo solo se loguea.'''
+    from apps.documents.models import Document
+
+    document = (Document.objects.select_related('opportunity__assigned_agent',
+                                                'opportunity__contact', 'opportunity__property',
+                                                'property__agent')
+                .filter(pk=document_id).first())
+    if document is None:
+        return
+    if document.opportunity_id:
+        opportunity = document.opportunity
+        recipient = opportunity.assigned_agent
+        where = (f'Oportunidad #{opportunity.pk}: {opportunity.contact.full_name} · '
+                 f'"{opportunity.property.title}" ({opportunity.property.location})')
+        next_step = ('Sube una versión nueva en "Documentos de la transacción" de la '
+                     'oportunidad.')
+    else:
+        recipient = document.property.agent
+        where = f'Inmueble: "{document.property.title}" ({document.property.location})'
+        next_step = 'Sube una versión nueva en el expediente del inmueble.'
+    if recipient is None or not recipient.email:
+        return
+    body = (
+        f'Hola {user_label(recipient)}:\n\n'
+        f'El administrador rechazó el documento "{document.get_doc_type_display()}" '
+        f'(versión {document.version}).\n\n'
+        f'{where}\n'
+        f'Motivo: {document.rejection_reason}\n\n'
+        f'{next_step}\n\nUrbanex'
+    )
+    try:
+        send_mail(DOCUMENT_REJECTED_SUBJECT, body, settings.DEFAULT_FROM_EMAIL, [recipient.email])
+    except Exception:  # pylint: disable=broad-except
+        logger.exception('No se pudo avisar del rechazo del documento %s.', document_id)
+
+
+def alert_message(item):
+    if item['state'] == DOC_EXPIRING or (item['state'] in (DOC_PENDING, DOC_REJECTED)
+                                         and item['expiring_soon']):
+        days = item['days_to_expiration']
+        when = 'vence hoy' if days == 0 else ('vence mañana' if days == 1
+                                               else f'vence en {days} días')
+        if item['state'] == DOC_EXPIRING:
+            return f'{item["label"]}: {when}.'
+        return f'{item["label"]}: {item["problem"]}; además {when}.'
+    return f'{item["label"]}: {item["problem"]}.'
+
+
+def document_alerts(user, *, today=None):
+    '''
+    HU-39 (RF-10, DS-57). Alertas calculadas al consultar (H39-Q1 a): sin modelo ni tarea
+    programada, asi que no se duplican y siempre estan al dia.
+    - Oportunidades de venta desde Reservada (H39-Q2 a): cada uno de los 5 documentos que falta,
+      esta pendiente, rechazado o vencido, o que vence en 30 dias o menos (incluido el dia 30).
+    - Inmuebles en captacion, disponibles o reservados: el corretaje vigente vencido o que vence
+      en 30 dias o menos.
+    El asesor ve las de sus oportunidades y las de sus inmuebles (captador); el admin, todas
+    (H39-Q4). Fecha de Ecuador (Q4 b).
+    '''
+    from apps.documents.models import EXPIRATION_ALERT_DAYS, Document
+
+    today = today or local_today()
+    alerts = []
+    opportunities = (visible_opportunities(user)
+                     .filter(status__in=TRANSACTION_DOCUMENT_STATUSES)
+                     .select_related('contact', 'property', 'assigned_agent')
+                     .prefetch_related('documents', 'property__documents'))
+    listed = set()  # El corretaje de una oportunidad no se repite como alerta del inmueble
+    for opportunity in opportunities:
+        status_info = closing_documents_status(opportunity, today=today)
+        for item in status_info['items']:
+            if item['state'] == DOC_OK and not item['expiring_soon']:
+                continue
+            kind = DOC_EXPIRING if item['state'] == DOC_OK else item['state']
+            alerts.append(document_alert(kind, item, opportunity=opportunity,
+                                         property_obj=opportunity.property))
+            listed.add(item['document_id'])
+
+    properties = Property.objects.filter(status__in=ALERT_PROPERTY_STATUSES)
+    if not is_admin(user):
+        properties = properties.filter(agent=user)
+    brokerage = (Document.objects.current()
+                 .filter(property__in=properties, doc_type=Document.DocType.CORRETAJE,
+                         expiration_date__lte=today + timedelta(days=EXPIRATION_ALERT_DAYS))
+                 .select_related('property'))
+    for document in brokerage:
+        if str(document.pk) in listed:
+            continue
+        # Aqui solo cuenta la fecha (H39-Q2 a); el rechazo ya impide publicar (DS-04).
+        kind = DOC_EXPIRED if document.expiration_date < today else DOC_EXPIRING
+        item = {**document_item(document.doc_type, 'property', 'Contrato de corretaje',
+                                document, today),
+                'state': kind,
+                'problem': closing_document_problem(kind, 'property', document)}
+        alerts.append(document_alert(kind, item, opportunity=None,
+                                     property_obj=document.property))
+
+    alerts.sort(key=lambda alert: (ALERT_ORDER.index(alert['kind']),
+                                   alert['days_to_expiration']
+                                   if alert['days_to_expiration'] is not None else -10**6))
+    return {'today': today.isoformat(), 'alert_days': EXPIRATION_ALERT_DAYS,
+            'count': len(alerts), 'alerts': alerts}
+
+
+def document_alert(kind, item, *, opportunity, property_obj):
+    return {
+        'kind': kind,
+        'kind_display': DOC_STATE_DISPLAY[kind],
+        'message': alert_message({**item, 'state': kind}),
+        'doc_type': item['doc_type'],
+        'label': item['label'],
+        'scope': item['scope'],
+        'document_id': item['document_id'],
+        'expiration_date': item['expiration_date'],
+        'days_to_expiration': item['days_to_expiration'],
+        'opportunity': ({
+            'id': opportunity.pk,
+            'contact_name': opportunity.contact.full_name,
+            'status': opportunity.status,
+            'status_display': opportunity.get_status_display(),
+            'assigned_agent': user_label(opportunity.assigned_agent),
+        } if opportunity else None),
+        'property': {
+            'id': property_obj.pk,
+            'title': property_obj.title,
+            'status_display': property_obj.get_status_display(),
+        },
+    }
