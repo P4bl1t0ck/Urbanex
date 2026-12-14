@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: HU-37 pasa a **Pruebas** (nota del lote 9 en su sección); nueva sección **HU-39** (URB-43) en **Pruebas** (DS-57); nota en HU-40 (el cierre ya revisa los documentos, DT-172); validación visual Pendiente (V-133 a V-138) |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): nota de DS-56 en el criterio de HU-04; notas de HU-04, HU-06 y HU-08 con las capturas de V-123 a V-129; errata en HU-53 |
 | Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · claves de Jira corregidas en HU-40 a HU-43 (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; HU-40 a HU-43 siguen en **Pruebas** hasta el merge |
 | Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · Ronda 11 completa, 10 de 10 Aprobado por Pablo: HU-40 V-118 Aprobado; HU-41 V-117 Aprobado con observación; HU-42 V-119 y V-121 Aprobado con observación; HU-43 V-120 Aprobado; V-122 de punta a punta Aprobado con observaciones (2026-12-11). DT-178 a DT-187; HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge; arriendo No verificado hasta el PR #30 |
@@ -124,7 +125,8 @@ Validación por dimensión: **Aprobado** · **Fallido** · **Pendiente** · **No
 | [HU-23](#hu-23) | Registrar o reprogramar una visita coordinada | EP-4 | 4 | **Pruebas** (lotes 5 y 6, 2026-11-13: visita coordinada y reprogramación en I-08; DS-52) | Aprobado (ídem) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25; sigue en Pruebas hasta la auditoría §11 y el merge del PR #26) | ~~Pendiente (V-102, V-103)~~ Aprobado (V-102, V-103, Pablo, 2026-11-25) |
 | [HU-35](#hu-35) | Registrar el abono de reserva | EP-6 | 6 | **Pruebas** (lote 7, 2026-11-28: `ReservationDeposit`, `register_reservation()` y formulario en I-06A; DS-53) | Aprobado (suite SQLite de Estándares §4, 2026-11-28; PostgreSQL No ejecutado, DT-68) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) | ~~Pendiente (V-104 a V-106)~~ Aprobado (V-104 a V-106, Pablo, 2026-12-01) |
 | [HU-36](#hu-36) | Cargar la documentación de la transacción | EP-6 | 7 | **Pruebas** (lote 7, 2026-11-28: `Document.opportunity`, `GET/POST /api/documents/?opportunity=` y sección en I-06A; DS-53) | Aprobado (ídem) | ~~Pendiente (V-107, V-108)~~ ~~V-107 Fallido (Pablo, 2026-12-01: no descargaba la versión reemplazada; corregido el 2026-12-02, por repetir) · V-108 Pendiente~~ Aprobado (V-107 al repetir tras `51db8d2` y V-108, Pablo, 2026-12-02; V-108 con observación en (c), sin ID) | ~~Pendiente (V-107, V-108)~~ ~~V-107 Fallido (por repetir la descarga de la versión 1) · V-108 Pendiente~~ Aprobado (V-107 y V-108, Pablo, 2026-12-02) |
-| [HU-37](#hu-37) | Validar un documento | EP-6 | 7 | En Curso (regla de modelo adelantada) | Aprobado (solo modelo) | Pendiente | No aplicable aún |
+| [HU-37](#hu-37) | Validar un documento | EP-6 | 7 | ~~En Curso (regla de modelo adelantada)~~ **Pruebas** (lote 9, 2026-12-14: `POST /api/documents/<id>/validate/`, bloqueo documental del avance y del cierre, sección en I-06A; DS-57) | ~~Aprobado (solo modelo)~~ Aprobado (suite SQLite de Estándares §4, 2026-12-14; PostgreSQL No ejecutado, DT-68) | Pendiente (V-133 a V-136) | ~~No aplicable aún~~ Pendiente (V-133 a V-136) |
+| [HU-39](#hu-39) | Recibir alertas documentales | EP-6 | 7 | **Pruebas** (lote 9, 2026-12-14: alertas calculadas al consultar y página "Alertas de documentos"; DS-57) | Aprobado (ídem) | Pendiente (V-137, V-138) | Pendiente (V-137, V-138) |
 | [HU-44](#hu-44) | Gestionar usuarios internos | EP-1 | 1 | **Pruebas** | Pendiente de cierre técnico (suite 116/116 ejecutada en SQLite; suite PostgreSQL local no ejecutada) | V-33..V-39 Pendiente | V-33..V-42 Pendiente; no marcar como validada |
 | [HU-45](#hu-45) | Desbloquear una cuenta | EP-1 | 1 | Pruebas | Aprobado (120 pruebas backend en SQLite en memoria) | Aprobado (V-43; Sebas confirmó el flujo de desbloqueo y login el 2026-11-04) | Aprobado (V-43; Sebas, 2026-11-04, después del último ajuste) |
 | [HU-46](#hu-46) | Iniciar sesión y recuperar contraseña | EP-1 | 1 | En Curso | Aprobado (login e inactivos) | Pendiente (recuperación pendiente) | Pendiente |
@@ -368,6 +370,30 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
 ~~Pregunta de negocio abierta (N-01)~~ **Resuelta 2026-10-24 (DS-04):** un `CORRETAJE` vigente en estado `RECHAZADO` **impide publicar**; uno `PENDIENTE` lo permite. Implementado en HU-53.
 
 En la base de desarrollo no hay ningún usuario con rol `admin`, así que esta regla no se puede validar en la interfaz sin preparar datos. **(2026-10-27)** `setup_demo_data` crea `admin.demo@urbanex.test` (DT-14, FX-15); la regla sigue sin endpoint ni UI (Sprint 7).
+
+**(2026-12-14, lote 9, nota añadida)** Estado: ~~En Curso~~ **Pruebas** (validación visual Pendiente, V-133 a V-136) · URB-41 · Reglas: DS-57 · Pantalla: I-06A, sección "Documentos para el cierre" (I-13 queda para HU-38).
+
+**Proceso (PROC-06, paso 3):** el asesor sube los documentos; el admin aprueba o rechaza, con motivo, la versión vigente. Mientras alguno de los 5 documentos de la venta no esté aprobado y vigente, la oportunidad no pasa a Pendiente de cierre ni se cierra.
+
+| Criterio (Anexo 2; RF-10) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Solo el administrador valida | `review_document()` (`backend/apps/opportunities/services.py:1376`) sobre `Document.validate_document()`; `POST /api/documents/<uuid>/validate/` (`backend/apps/documents/views.py:75`): 403 al asesor que ve el documento, 404 si no lo ve o no existe, 400 si la decisión no vale, falta el motivo o la versión fue reemplazada. El detalle trae `can_validate_documents` (solo el admin): el asesor no ve los botones. Rechazo con motivo (hasta 1000) y correo en `on_commit` al asesor de la oportunidad o al captador; el admin puede cambiar su decisión | `DocumentValidationApiTests` (7), `ReviewDocumentServiceTests` (8), `npm test` (`documentChecklist`, 5) | Implementado y Verificado; visual Pendiente (V-133, V-134) |
+| Un documento rechazado o faltante bloquea el avance | `closing_documents_status()` y `closing_documents_blocker()` (`services.py:1328` y `:1361`): los 5 documentos de la venta (DS-57 punto 1), aprobados y vigentes con el día de Ecuador. Bloquea Evaluación documental → Pendiente de cierre (DT-164) y confirmar el cierre o registrar la comisión (DT-172) con 400 `documents`, con el mismo texto en I-06A y en el recuadro del admin. Arriendo no se bloquea (No verificado hasta el PR #30) | `ClosingDocumentsStatusTests` (7), `AdvanceWithDocumentsApiTests` (4), `ClosingDocumentsBlockTests` (5), `ClosingDocumentsEndToEndTests` (1) | Implementado y Verificado; visual Pendiente (V-135, V-136) |
+
+## HU-39
+
+**Recibir alertas documentales** · EP-6 · RF-10, RF-16 · Pantalla: página "Alertas de documentos" (`/dashboard/documents/alerts`), enlazada desde la cartera (I-06) y desde I-06A · URB-43 (según Pablo; el contexto maestro §10 dice URB-42; manda Jira, DS-57), lote 9 · Estado: **Pruebas** (2026-12-14; validación visual Pendiente, V-137 y V-138)
+
+**Proceso (PROC-06, paso 5):** el asesor y el admin ven qué documentos faltan, están pendientes, rechazados o vencidos, o vencen en 30 días o menos, para resolverlos antes de que frenen el cierre.
+
+| Criterio (backlog §10 del contexto maestro: "Aviso faltante o vencimiento <=30 días"; Anexo 2 **POR CONFIRMAR**) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| Aviso de un documento faltante o con problema | `document_alerts()` (`backend/apps/opportunities/services.py:1455`) calcula al consultar, sin modelo ni tarea programada: en cada oportunidad de venta desde Reservada, cada uno de los 5 documentos que falta, está pendiente, rechazado o vencido. `GET /api/opportunities/document-alerts/` (`backend/apps/opportunities/views.py:375`) | `DocumentAlertsServiceTests` (7), `DocumentAlertsApiTests` (3) | Implementado y Verificado; visual Pendiente (V-137) |
+| Aviso de vencimiento en 30 días o menos (el día 30 cuenta) | Mismo cálculo con el día de Ecuador; también el corretaje vencido o por vencer de los inmuebles en captación, disponibles o reservados, sin repetir el de una oportunidad | `test_problems_and_the_30_day_window`, `test_brokerage_of_properties_on_the_market`, `test_the_brokerage_of_an_opportunity_is_not_repeated` | Implementado y Verificado; visual Pendiente (V-137) |
+| Cada rol ve lo suyo (DS-57, H39-Q4) | El asesor, sus oportunidades y los inmuebles que captó; el admin, todo; sin sesión, rechazado | `test_visibility_by_role`, `test_the_agent_sees_his_alerts_and_another_agent_none`, `test_the_admin_sees_all`, `test_needs_a_session` | Implementado y Verificado; visual Pendiente (V-138) |
+
+- Sin correo ni recordatorio programado (H39-Q1 a): el `Reminder` del contexto maestro no se usa. Sin enlace en el menú (DT-189).
+- Arriendo: sin alertas de cierre (`test_rental_opportunities_have_no_closing_alerts`); No verificado hasta el PR #30.
 
 ## HU-44
 
@@ -736,6 +762,7 @@ Reglas: DS-54.
 - **Sin bloqueo documental:** el cierre no revisa los documentos (DT-164, llega con HU-37). Hallazgo H3, registrado como **DT-172**.
 - **(2026-12-08, nota añadida, Ronda 11 parcial)** V-113, V-114 y V-115 **Aprobado** con observación por Pablo (2026-12-08, 22:05 a 22:45; detalle en `Project_Progress.md`). Observación de V-114: tras el cierre, "Precio final acordado" sigue mostrando el precio del asesor (**DT-177**, sin corregir). V-118 (devolver al asesor) sigue Pendiente. HU-40 sigue en **Pruebas**.
 - **(2026-12-11, nota añadida, Ronda 11 completa)** V-118 **Aprobado** por Pablo (2026-12-11, ~16:00 a 16:10): devolución con motivo, correo al asesor y reserva conservada. V-122 de punta a punta **Aprobado** con observaciones (2026-12-11, ~16:30 a 18:10; inmueble #49, oportunidad #13): DT-181 a DT-187 y evidencia en DT-164. Los 4 criterios de HU-40 quedan con su validación visual hecha por una persona; HU-40 sigue en **Pruebas** hasta la auditoría §11 y el merge. **Arriendo: No verificado** hasta el PR #30.
+- **(2026-12-14, nota añadida, lote 9)** El cierre ya revisa los documentos (DT-172, DS-57): `confirm_closing()` responde 400 si alguno de los 5 documentos de la venta dejó de estar aprobado y vigente, y el recuadro del admin muestra el motivo con "Devolver al asesor" disponible. Pruebas `ClosingDocumentsBlockTests` (5); visual Pendiente (V-136). Las pruebas del lote 8 cargan los documentos con un helper común sin cambiar lo que comprueban (H6). HU-40 sigue en **Pruebas**.
 
 ## HU-41
 

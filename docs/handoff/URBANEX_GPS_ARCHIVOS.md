@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva sección del lote 9 en §1 (HU-37 y HU-39; DS-57), sin migraciones y sin archivos de §3; toca `apps/documents` (sin dueño en `AGENTS.md` §4) y `setup_closing_demo.py` del lote 8 |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): línea DS-56 de §1: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp |
 | Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): línea DS-56 al final de la sección del motor en §1; toca dos archivos compartidos (`backend/apps/users/views.py`, `frontend/app/dashboard/page.tsx`), cada uno en su commit; sin migraciones |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva sección en §1 (HU-04, HU-06 y HU-08; DS-55, DT-80), sin migraciones; choque esperado con el PR #30 descrito en la sección |
@@ -105,6 +106,8 @@ Sebas incorporó personalmente en `Project_Progress.md`, ampliación V-44, su co
 |---|---|---|---|---|---|---|
 | `backend/apps/documents/models.py` (`validate_document`) | Modelo | Solo admin, solo versión vigente, rechazo con motivo | 3 pruebas | En Curso | Bajo | Endpoint y UI corresponden al Sprint 7 |
 | — | Endpoint / UI | **No existe** | — | — | — | — |
+
+**(2026-12-14, lote 9)** El endpoint y la pantalla ya existen: ver la sección del lote 9 al final de §1.
 
 ### HU-08 · Calibrar y aprobar el avalúo (modelo base, 2026-10-24) → [estado](URBANEX_ESTADO_PROCESOS.md#hu-08)
 
@@ -302,6 +305,22 @@ Rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (Jira URB-7 y URB-9). **Sin migra
 | `frontend/types/appraisal.ts` | Tipos | Campos nuevos del snapshot, `comparables_current_info`, `notice`, `min_selectable` | `tsc` | Pruebas | Bajo | Mantener igual al serializer y a `candidates/` |
 
 **(2026-12-11, DS-56, ~~URB-15~~ URB-13, clave corregida el 2026-12-13) Publicar sin avalúo aprobado:** `backend/apps/users/views.py` (compartido; de Sebas; ~~avisado por Pablo~~ **(2026-12-13)** Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp) separa `get_missing_publication_requirements()` (foto y corretaje) de `get_publication_warnings()` (alerta `no_approved_appraisal`), que viaja en `warnings` del 200 de publicar y de `publication-requirements` → `frontend/types/appraisal.ts` (`PublicationWarning`, `PublishSuccessResponse`) → `frontend/lib/appraisalReference.ts` (+ `.test.mjs`, nuevos: ids con avalúo aprobado y estados con etiqueta) → `frontend/app/dashboard/page.tsx` (compartido: diálogo "¿Publicar?", aviso verde, etiqueta en "Mis propiedades" con una consulta a `/api/appraisals/`, fila del Expediente). Pruebas: `apps.users.tests` y `npm test`; visual Pendiente (V-131, V-132); **(2026-12-13)** Aprobado por Pablo (V-131 con observación; repetida a las 22:25 con #47, sin avalúo: Aprobado). Precaución: si vuelve un requisito ligado al avalúo, cambiar ambas funciones y el tipo `MissingRequirementCode`.
+
+### HU-37 y HU-39 · Validar documentos, bloqueo documental del cierre y alertas (lote 9, 2026-12-14, DS-57) → estado [HU-37](URBANEX_ESTADO_PROCESOS.md#hu-37) · [HU-39](URBANEX_ESTADO_PROCESOS.md#hu-39)
+
+Rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`; `ba1edaa` integrado en `28744f7`). **Sin migraciones** ni dependencias. Ningún archivo de §3 tocado (`settings.py`, `config/urls.py`, `SiteNav.tsx`, `lib/api.ts`). Toca `backend/apps/documents/`, que no tiene dueño en `AGENTS.md` §4 (según Pablo, él avisa a Sebas). Choque posible con el PR #30 de Sebas en `frontend/app/dashboard/opportunities/page.tsx` y, cuando entre, en `operation_of()` (arriendo).
+
+| Ruta | Capa | Responsabilidad | Evidencia | Estado | Riesgo | Precauciones |
+|---|---|---|---|---|---|---|
+| `backend/apps/documents/models.py` | Modelo | `ecuador_today()`; `is_expired`, `days_to_expiration` y `expiring_soon` con el día de Ecuador (el último día vale) | 2 pruebas nuevas en `apps/documents/tests.py` | Pruebas | Bajo | Sin migración. Para vigencias no usar `timezone.localdate()` (UTC, DT-01, DT-190) |
+| `backend/apps/documents/serializers.py`, `views.py` | API | `DocumentReviewSerializer`; `POST <uuid>/validate/`: 404 si no lo ve, 403 si no es admin, 400 por la entrada; llama a `review_document()` | `DocumentValidationApiTests` (7) | Pruebas | Medio | El orden 404 → 403 → 400 es a propósito: no cambiarlo sin cambiar las pruebas |
+| `backend/apps/opportunities/services.py` (bloque del lote 9, desde `CLOSING_DOCUMENTS`) | Servicio | Los 5 documentos de la venta y el estado de cada uno; `closing_documents_status()`, `closing_documents_blocker()`, `require_closing_documents()`; `review_document()` y correo de rechazo en `on_commit`; `document_alerts()`. Lo llaman `advance_blocker()`, `advance_status()`, `confirm_closing()`, `register_commission()` y `closing_actions()` | `ClosingDocumentsStatusTests` (7), `AdvanceWithDocumentsApiTests` (4), `ClosingDocumentsBlockTests` (5), `ReviewDocumentServiceTests` (8), `DocumentAlertsServiceTests` (7), `ClosingDocumentsEndToEndTests` (1) | Pruebas | Alto | Un solo texto de bloqueo para la API, I-06A y el recuadro del admin. El estado del inmueble (409) se revisa antes que los documentos |
+| `backend/apps/opportunities/serializers.py`, `views.py` | API | Detalle con `closing_documents` y `can_validate_documents`; resumen de documentos con vigencia y quién decidió; `GET document-alerts/` | `DocumentValidationApiTests`, `DocumentAlertsApiTests` (3) | Pruebas | Medio | `can_validate_documents` solo oculta los botones; el servidor vuelve a comprobarlo (403) |
+| `backend/apps/opportunities/management/commands/setup_documents_demo.py` (nuevo) y `setup_closing_demo.py` | Datos de prueba | Los 5 casos del lote 9 (en regla, falta, rechazado, vencido y pendiente); el del lote 8 ahora carga y aprueba los 5 documentos antes de Pendiente de cierre | `SetupDocumentsDemoCommandTests` (2), `SetupClosingDemoCommandTests` (3) | Pruebas | Bajo | Solo con `DEBUG` y SQLite; usan los servicios reales |
+| `frontend/app/dashboard/opportunities/[id]/page.tsx` | Pantalla I-06A | Sección "Documentos para el cierre" con el estado de cada documento; "Aprobar" y "Rechazar" (diálogo con motivo) solo con `can_validate_documents`; enlace a las alertas; sin textos con códigos de HU | Build, `tsc`, `eslint`; visual Pendiente (V-133 a V-136) | Pruebas | Medio | DT-169 sin tocar |
+| `frontend/components/ClosingAdminPanel.tsx` | Componente A-03 | Aviso con `documents_blocked_reason` y enlace a la sección | Build; visual Pendiente (V-136) | Pruebas | Bajo | — |
+| `frontend/app/dashboard/documents/alerts/page.tsx` (nuevo), `frontend/app/dashboard/opportunities/page.tsx` | Pantalla | Página "Alertas de documentos" con filtros por tipo; botón en la cartera para los dos roles | Build; visual Pendiente (V-137, V-138) | Pruebas | Bajo | Sin enlace en `SiteNav.tsx` (DT-189) |
+| `frontend/types/opportunity.ts`, `frontend/lib/opportunities.ts`, `frontend/lib/documentChecklist.ts` (+ `.test.mjs`, nuevos) | Tipos/Lógica | Tipos del estado documental y de las alertas; `reviewDocument()`, `getDocumentAlerts()`; motivo, botones, vigencia, colores y filtros | `npm test` (5 pruebas nuevas) | Pruebas | Bajo | `MAX_REJECTION_REASON` igual que el backend (1000) |
 
 ## 2. Mapa de dependencias de Avalúos (HU-04, HU-06, HU-08)
 

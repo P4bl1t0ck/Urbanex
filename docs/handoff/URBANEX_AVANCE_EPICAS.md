@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): §6, DS-55 en la fila C-02; §5G, errata en la fila DS-56 |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): sección del motor, columna Valid.: ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (2026-12-13; V-131 con observación); fila nueva para DS-56 (HU-53, URB-13). Sin cambio de HU ni puntos |
 | Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · §5F: claves de Jira corregidas (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; sigue **0/4 HU · 0/14 pts** en Pruebas hasta el merge |
@@ -413,6 +414,27 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 | Métrica | Valor |
 |---|---|
 | HU completas / puntos | Sin cambio: HU-04, HU-06 y HU-08 siguen en **Pruebas**, completas **POR CONFIRMAR** |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
+
+## 5H. EP-6 — Validar documentos y alertas documentales: lote 9 (2026-12-14)
+
+Composición (contexto maestro §10; EP-6 tiene 44 pts):
+- HU-37 (3 pts, URB-41);
+- HU-39 (3 pts, URB-43 según Pablo; el contexto maestro dice URB-42, DS-57).
+
+Las decisiones están en DS-57. Criterios: los del Anexo 2 para HU-37 (Estado de procesos); para HU-39, el backlog §10 (Anexo 2 **POR CONFIRMAR**).
+
+| HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-37 | Solo el administrador valida (aprueba o rechaza con motivo) | ✔ | ✔ (SQLite) | Pendiente | `DocumentValidationApiTests` (7), `ReviewDocumentServiceTests` (8); V-133 y V-134 Pendiente |
+| HU-37 | Un documento rechazado o faltante bloquea el avance (y el cierre, DT-172) | ✔ | ✔ (SQLite) | Pendiente | `ClosingDocumentsStatusTests` (7), `AdvanceWithDocumentsApiTests` (4), `ClosingDocumentsBlockTests` (5), `ClosingDocumentsEndToEndTests` (1); V-135 y V-136 Pendiente. Arriendo: No verificado hasta el PR #30 |
+| HU-39 | Aviso de faltantes y de vencimiento en 30 días o menos | ✔ | ✔ (SQLite) | Pendiente | `DocumentAlertsServiceTests` (7), `DocumentAlertsApiTests` (3); V-137 y V-138 Pendiente |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 9 (EP-6) | 3/3 implementados y verificados; 0/3 validados (Ronda 12, V-133 a V-138, Pendiente) |
+| HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta la validación de Pablo, la auditoría §11 y el merge |
+| Relacionados (sin puntos nuevos) | DT-164 y DT-172 Resuelto en código (validación Pendiente); vigencia de los documentos con el día de Ecuador (DS-57) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
 ## 6. Bloqueos y dependencias que afectan al avance
