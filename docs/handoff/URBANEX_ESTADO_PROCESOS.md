@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): nota de DS-56 en el criterio de HU-04; notas de HU-04, HU-06 y HU-08 con las capturas de V-123 a V-129; errata en HU-53 |
 | Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · claves de Jira corregidas en HU-40 a HU-43 (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; HU-40 a HU-43 siguen en **Pruebas** hasta el merge |
 | Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · Ronda 11 completa, 10 de 10 Aprobado por Pablo: HU-40 V-118 Aprobado; HU-41 V-117 Aprobado con observación; HU-42 V-119 y V-121 Aprobado con observación; HU-43 V-120 Aprobado; V-122 de punta a punta Aprobado con observaciones (2026-12-11). DT-178 a DT-187; HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge; arriendo No verificado hasta el PR #30 |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (DS-55): notas en **HU-04**, **HU-06** y **HU-08** (1-2 comparables con confianza media y rango, comparables legibles en I-12, textos sin códigos) y en la contradicción **C-02**. Las tres siguen en **Pruebas**, completas **POR CONFIRMAR** (C-02 con el tutor el 2026-12-09); V-123 a V-130 Pendiente |
@@ -241,7 +242,7 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
 
 **Publicar una propiedad** · EP-2 · RF-01, RF-10, RF-11 · Pantallas I-10B y P-03 · Sprint 3 (URB-15)
 
-> **Nota (2026-12-13, ronda del motor):** la clave de Jira de HU-53 es **URB-13**; URB-15 es HU-11, de Sebas (verificado por Pablo en Jira el 2026-12-13; DS-56 y DT-174). DS-56 validada por Pablo el 2026-12-13: V-131 **Aprobado** con observación (#46 se publicó con un registro manual aprobado; ver la fila de V-131) y V-132 **Aprobado**. **(2026-12-13, nota añadida), 22:25)** V-131 repetida por Pablo con #47, sin ningún avalúo: **Aprobado**, con capturas; la observación queda resuelta. El cambio de HU-53 sigue en **Pruebas** hasta la auditoría §11 y el merge.
+> **Nota (2026-12-13, ronda del motor):** la clave de Jira de HU-53 es **URB-13**; URB-15 es HU-11, de Sebas (verificado por Pablo en Jira el 2026-12-13; DS-56 y DT-174). DS-56 validada por Pablo el 2026-12-13: V-131 **Aprobado** con observación (#46 se publicó con un registro manual aprobado; ver la fila de V-131) y V-132 **Aprobado**. **(2026-12-13, 22:25, nota añadida)** V-131 repetida por Pablo con #47, sin ningún avalúo: **Aprobado**, con capturas; la observación queda resuelta. El cambio de HU-53 sigue en **Pruebas** hasta la auditoría §11 y el merge.
 
 | Criterio | Implementación | Resultado |
 |---|---|---|
@@ -290,14 +291,14 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
 
 **Seleccionar comparables para el avalúo** · EP-2 · RF-11 · Pantalla I-11 · Sprint 2 (URB-10)
 
-- Criterios (tesis): no permite calcular con menos de 3 ni más de 5 comparables; el avalúo se hace durante la captación y es requisito para publicar; sin comparables suficientes, el avalúo se registra de forma manual.
+- Criterios (tesis): no permite calcular con menos de 3 ni más de 5 comparables; el avalúo se hace durante la captación y es requisito para publicar; sin comparables suficientes, el avalúo se registra de forma manual. **(2026-12-13, nota añadida tras la auditoría §11; DS-56, 2026-12-11)** El avalúo aprobado ya **no** es requisito para publicar: es una referencia comercial y, si falta, se publica con una alerta no bloqueante (HU-53, URB-13; V-131 y V-132 Aprobado). Pablo actualiza el Anexo 2.
 - **Implementación (2026-10-28, FX-17, DS-21):**
   - `GET /api/appraisals/candidates/?property=<id>` propone candidatos del **mismo tipo**, con estado `disponible`, `reservador` o `vendido`, un dato de 365 días como máximo y de la **misma zona** (provisional: hasta 1,5 km, porque no existe `zone`). Los ordena por superficie más parecida y preselecciona 5.
   - La pantalla **I-11** (`/dashboard/properties/[id]/appraisal/comparables`) deja elegir de 3 a 5 y crea el borrador calculado.
   - Con menos de 3, el avalúo es **manual** y guarda los encontrados como referencia (C-02, opción A, **provisional hasta el tutor**).
   - El servidor vuelve a validar cada comparable que envía el cliente.
 - **Nota (2026-12-08, DS-55, rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`; Jira URB-7):** propuesta de Pablo para C-02, pendiente de confirmar con el tutor el 2026-12-09. Con 0 candidatos, I-11 solo ofrece el registro manual. Con 1 o 2, muestra un aviso y deja elegir de 1 a 5 (`min_selectable`); el motor calcula con confianza media. Con 3 o más, se eligen de 3 a 5 (la API rechaza 1-2 con 400). El registro manual siempre está disponible y ya no envía comparables. Textos sin códigos (DT-176). Datos de prueba: `setup_comparables_demo` agrega Conocoto (1 comparable), Calderón (2) y Pifo (0), con sus sujetos del asesor demo (DT-175). Validación: V-123, V-124, V-125 y V-129 **Pendiente**.
-- **Nota (2026-12-13, ronda del motor):** DS-55 validada por Pablo el 2026-12-13: V-123 (0 comparables, solo manual), V-124 (1 comparable), V-125 (2 comparables) y V-126 (con 3 o más candidatos no se eligen 1-2) **Aprobado**; sin captura (Nivel 1). HU-04 sigue en **Pruebas**.
+- **Nota (2026-12-13, ronda del motor):** DS-55 validada por Pablo el 2026-12-13: V-123 (0 comparables, solo manual), V-124 (1 comparable), V-125 (2 comparables) y V-126 (con 3 o más candidatos no se eligen 1-2) **Aprobado**; ~~sin captura (Nivel 1)~~ **(2026-12-13, nota añadida tras la auditoría §11)** con captura de Pablo (tomadas entre las 20:20 y las 20:27, después de cada validación; qué muestra cada una, en su fila de Progress). HU-04 sigue en **Pruebas**.
 - **Proceso:** el asesor ya no inventa el valor desde cero: parte de datos de mercado de la base interna (RF-11) y deja la traza de qué comparó.
 - **Datos de prueba:** `setup_comparables_demo` (DS-23) crea comparables sintéticos en `vendido` alrededor de las propiedades demo (casos ALTO, MEDIO, manual con 2 y manual con 0).
 - **Pendientes:** ~~validación visual (V-20 a V-24)~~ **aprobada por Pablo el 2026-10-29/30** (V-20, V-23 y V-24; V-21 solo se pudo repetir tras aprobar un borrador previo, DT-74); `zone` (N-03), la fecha real del dato (DT-75), la visibilidad de datos de otros asesores (DT-76), comparables identificados solo por id en I-12 (DT-80) y el registro manual lento (DT-81).
@@ -318,7 +319,7 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
   - V-21: ejemplo de DS-21 §8, ≈ $143.900, exacto $143.861,35, CV 1,63 %, ALTO, con el atípico en gris;
   - V-22: Medio, CV 21,27 %;
   - V-25: θ v2 creada y v1 reactivada desde el admin, tras FX-18.
-- **Nota (2026-12-13, ronda del motor):** DS-55 validada por Pablo el 2026-12-13: V-124 (≈ $169.600, Media, ±20 %), V-125 (≈ $94.300, Media, CV 1,77 %), V-126 (≈ $136.600, Alta, CV 10,79 %, ±10 %, igual que antes) y V-127 (comparables legibles, DT-80) **Aprobado**; sin captura (Nivel 1). HU-06 sigue en **Pruebas**.
+- **Nota (2026-12-13, ronda del motor):** DS-55 validada por Pablo el 2026-12-13: V-124 (≈ $169.600, Media, ±20 %), V-125 (≈ $94.300, Media, CV 1,77 %), V-126 (≈ $136.600, Alta, CV 10,79 %, ±10 %, igual que antes) y V-127 (comparables legibles, DT-80) **Aprobado**; ~~sin captura (Nivel 1)~~ **(2026-12-13, nota añadida tras la auditoría §11)** con captura de Pablo (tomadas entre las 20:20 y las 20:27, después de cada validación; qué muestra cada una, en su fila de Progress). HU-06 sigue en **Pruebas**.
 
   Siguen pendientes: confirmar C-02 y la adaptación de la superficie a viviendas con el tutor; θ v1 sigue EN OBSERVACIÓN; un admin creado desde A-01 no podrá gestionar θ (DT-82).
 - **Nota (2026-12-08, DS-55; Jira URB-9):** con 1 o 2 comparables el motor calcula con los mismos pasos, **siempre con confianza media** (con 1 no hay CV; se corrigió la división por cero). Cada avalúo nuevo guarda en el snapshot el motivo de la confianza y un **rango orientativo** (±10 % alta, ±15 % media por dispersión, ±20 % con 1-2; provisional, EN OBSERVACIÓN, fuera de θ). Con 3 a 5 los resultados son idénticos a `develop` (prueba `test_three_to_five_give_the_same_snapshot_as_develop`). γ se queda en 1 y pasa a la empresa (C-13). Validación: V-125 y V-126 **Pendiente**.
@@ -327,7 +328,7 @@ Impacto para Avalúos: bajo. Impacto para co-intermediación (RF-07): alto. Ver 
 
 **Calibrar y aprobar el avalúo** · EP-2 · RF-11 · Pantalla I-12 · Sprint 2 (URB-13)
 
-> **Nota (2026-12-13, ronda del motor):** V-128 (aviso suave fuera del rango; aprobación con diferencia de $360, 0,21 %) y V-129 (textos sin códigos, DT-176) **Aprobado** por Pablo el 2026-12-13, sin captura (Nivel 1); V-130 (registro manual siempre disponible) **Aprobado**, con captura. Observación de la base: ese registro manual de #1 quedó aprobado ($120.000). HU-08 sigue en **Pruebas**.
+> **Nota (2026-12-13, ronda del motor):** V-128 (aviso suave fuera del rango; aprobación con diferencia de $360, 0,21 %) y V-129 (textos sin códigos, DT-176) **Aprobado** por Pablo el 2026-12-13, ~~sin captura (Nivel 1)~~ **(2026-12-13, nota añadida tras la auditoría §11)** con captura de Pablo (tomadas entre las 20:20 y las 20:27, después de cada validación; qué muestra cada una, en su fila de Progress); V-130 (registro manual siempre disponible) **Aprobado**, con captura. Observación de la base: ese registro manual de #1 quedó aprobado ($120.000). HU-08 sigue en **Pruebas**.
 >
 > **Nota (2026-12-08, DS-55; en Jira HU-08 es URB-11, DT-174):** I-12 muestra el aviso de confianza media, el rango orientativo y un **aviso suave** si el valor calibrado queda fuera del rango; no bloquea la aprobación (el asesor decide, HITL). Los comparables se leen por título, ubicación, estado y distancia, con una leyenda por columna (DT-80); en los avalúos antiguos, el título actual se marca "dato actual". N-05 cerrada: el precio publicado y el avalúo son independientes. Validación: V-127, V-128 y V-130 **Pendiente**.
 

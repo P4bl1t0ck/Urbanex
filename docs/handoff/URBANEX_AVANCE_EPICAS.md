@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): §6, DS-55 en la fila C-02; §5G, errata en la fila DS-56 |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): sección del motor, columna Valid.: ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (2026-12-13; V-131 con observación); fila nueva para DS-56 (HU-53, URB-13). Sin cambio de HU ni puntos |
 | Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · §5F: claves de Jira corregidas (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; sigue **0/4 HU · 0/14 pts** en Pruebas hasta el merge |
 | Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): EP-2, **HU-53** cambia por **DS-56** (el avalúo aprobado ya no bloquea la publicación; alerta no bloqueante): implementado y verificado con pruebas, **0 validado** (V-131 y V-132 Pendiente). HU-53 sigue En Curso; los conteos de HU y puntos no cambian |
@@ -407,7 +408,7 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 | Comparables legibles con ayuda por columna (DT-80) | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_old_snapshot_shows_current_title_without_rewriting_it`, `appraisalConfidence.test.mjs`; V-127 ~~Pendiente~~ Aprobado |
 | Aviso suave fuera del rango al calibrar | ✔ | ✔ (`npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `isOutsideRange`; V-128 ~~Pendiente~~ Aprobado |
 | Textos sin códigos (DT-176) y registro manual siempre disponible | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `assert_no_codes`, `test_manual_without_comparables_is_always_available`; V-129 y V-130 ~~Pendiente~~ Aprobado |
-| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado; **(2026-12-13, nota añadida), 22:25)** V-131 repetida con #47, sin avalúo: Aprobado, sin observación |
+| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado; **(2026-12-13, 22:25, nota añadida)** V-131 repetida con #47, sin avalúo: Aprobado, sin observación |
 
 | Métrica | Valor |
 |---|---|
@@ -419,7 +420,7 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 | Bloqueo | HU afectadas | Cómo se desbloquea |
 |---|---|---|
 | ~~D-04: fórmula, factores y umbrales del motor~~ **Resuelta provisionalmente (2026-10-28, DS-21)** | HU-04, HU-06, HU-08 y, por extensión, HU-53 | Implementación en curso (`feat/URB-10-11-motor-avaluos`). Falta la confirmación del tutor para C-02 |
-| C-02: 1–2 comparables, ¿cálculo o manual? | HU-04, HU-06 | Decisión de negocio |
+| C-02: 1–2 comparables, ¿cálculo o manual? | HU-04, HU-06 | Decisión de negocio. **(2026-12-13, nota añadida tras la auditoría §11)** Propuesta de Pablo en **DS-55** (2026-12-08, §5G): con 1-2 comparables el motor calcula con confianza media y rango ±20 %; con 0, solo registro manual. Validada por Pablo en la ronda V-123 a V-132 (2026-12-13); falta la confirmación del tutor |
 | Faltan `zone` y los demás campos de RF-01 | HU-04, HU-05 | Definir los campos y crear una migración en `users` |
 | ~~No hay usuarios `asesor`/`admin` en la BD de desarrollo~~ | ~~Validación de todas las HU con reglas por rol~~ | **Resuelto 2026-10-27:** `pipenv run python manage.py setup_demo_data` (DT-14) |
 | D-05: política de JWT y sesión | HU-46 | Decisión técnica |
