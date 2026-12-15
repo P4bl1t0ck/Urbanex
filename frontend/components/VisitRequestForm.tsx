@@ -2,7 +2,7 @@
 
 // P-07 (HU-19, RF-04): formulario para solicitar la visita en la franja elegida en
 // FreeSlotsPicker. El cliente no tiene cuenta. Pide nombre, celular de Ecuador (DS-28), la
-// aceptación de la política de privacidad (LOPDP) y, opcionalmente, un correo
+// aceptación de la política de privacidad (LOPDP) y, opcionalmente, un correo con la casilla
 // para recibir la confirmación (HU-20). La respuesta del servidor es la misma exista o no el
 // contacto, y no trae datos del asesor ni el enlace de P-08: ese llega solo por correo (DS-39).
 
@@ -73,7 +73,7 @@ export default function VisitRequestForm({
     const phoneError = contactPhoneError(form.phone);
     if (phoneError) missing.phone = phoneError;
     if (form.email_opt_in && !form.email.trim()) {
-      missing.email = "Ingresa tu correo para enviarte la confirmación.";
+      missing.email = "Para recibir la confirmación por correo, indica tu correo.";
     }
     if (!form.privacy_accepted) missing.privacy_accepted = "Debes aceptar la política de privacidad (LOPDP).";
     setErrors(missing);
@@ -150,7 +150,7 @@ export default function VisitRequestForm({
           {errors.phone && <span id="visit-phone-error" role="alert" className="mt-1 block text-xs text-red-700">{errors.phone}</span>}
         </label>
         <label className="block text-sm font-medium text-slate-800 sm:col-span-2">
-          Correo electrónico (opcional)
+          Correo (opcional)
           <input
             type="email"
             autoComplete="email"
@@ -161,19 +161,17 @@ export default function VisitRequestForm({
           />
           {errors.email && <span className="mt-1 block text-xs text-red-700">{errors.email}</span>}
         </label>
-        <div className="sm:col-span-2">
-          <label className="flex items-start gap-2 text-sm text-slate-800">
-            <input
-              type="checkbox"
-              checked={form.email_opt_in}
-              onChange={(e) => update("email_opt_in", e.target.checked)}
-              className="mt-0.5"
-            />
-            <span>Quiero recibir la confirmación en mi correo</span>
-          </label>
-          <span className="mt-1 block text-xs text-slate-500">Si lo marcas y completas tu correo, enviaremos la confirmación con el enlace de cancelación. Si no, el asesor coordinará contigo por WhatsApp.</span>
-        </div>
       </div>
+
+      <label className="mt-4 flex items-start gap-2 text-sm text-slate-800">
+        <input
+          type="checkbox"
+          checked={form.email_opt_in}
+          onChange={(e) => update("email_opt_in", e.target.checked)}
+          className="mt-0.5"
+        />
+        <span>Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp.</span>
+      </label>
 
       <label className="mt-3 flex items-start gap-2 text-sm text-slate-800">
         <input
