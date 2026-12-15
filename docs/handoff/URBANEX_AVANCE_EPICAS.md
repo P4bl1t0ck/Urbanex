@@ -370,7 +370,7 @@ Composición: HU-35 (3 pts, URB-39) y HU-36 (3 pts, URB-40) de EP-6 (contexto ma
 | C-02: 1–2 comparables, ¿cálculo o manual? | HU-04, HU-06 | Decisión de negocio |
 | Faltan `zone` y los demás campos de RF-01 | HU-04, HU-05 | Definir los campos y crear una migración en `users` |
 | ~~No hay usuarios `asesor`/`admin` en la BD de desarrollo~~ | ~~Validación de todas las HU con reglas por rol~~ | **Resuelto 2026-10-27:** `pipenv run python manage.py setup_demo_data` (DT-14) |
-| ~~D-05: política de JWT y sesión~~ | HU-46 | **Resuelta:** política personalizada implementada en HU-46; quedan riesgos residuales SEC-05 |
+| D-05: política de JWT y sesión | HU-46 | Decisión técnica |
 
 ## 7. Siguientes pasos para mover los porcentajes
 1. **Validado (barato):** que una persona pruebe en el navegador HU-03 (subida de PDF e imagen, versión v2) y HU-01 (creación y asignación al asesor) y lo registre. Puede subir el avance validado de EP-2 a 3/24 sin escribir código.

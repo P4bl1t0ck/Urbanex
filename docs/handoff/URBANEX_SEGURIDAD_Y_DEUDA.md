@@ -78,7 +78,7 @@ Sebas incorporó personalmente en `Project_Progress.md`, ampliación V-44, su co
 | SEC-07 | Validación de archivos | Subida y publicación de fotos (`PropertyImage.image`, `media/`) | **Alta** | Abierto · Por verificar | Límite de tamaño, formatos permitidos y fotos de captación no públicas (§3.2) | [DT-64](URBANEX_DEUDA_TECNICA.md#seguridad-e-infraestructura-2026-10-27) |
 | SEC-10 | Configuración | `backend/config/settings.py` (valores por defecto) | Media (**Alta** al desplegar) | Abierto · Confirmado (código) | Valores seguros por defecto y `check --deploy` (§6.4) | [DT-20](URBANEX_DEUDA_TECNICA.md#p1--seguridad-integridad-o-bloqueos-para-avalúos) |
 | SEC-04 | Autenticación | Inicio de sesión (`LoginView`) | Media | Abierto · Confirmado (código) | Respuesta uniforme, bloqueo temporal y límite de peticiones (§2.5) | [DT-62](URBANEX_DEUDA_TECNICA.md#seguridad-e-infraestructura-2026-10-27) |
-| SEC-05 | Sesión | Token JWT en el navegador (`frontend/lib/api.ts`, `login/page.tsx`, `SIMPLE_JWT`) | Media | Abierto · Confirmado (código) | D-05 resuelta con política personalizada; revisar riesgos residuales de despliegue/logout, no elegir una opción nueva | [DT-33](URBANEX_DEUDA_TECNICA.md#p2--calidad-y-mantenibilidad), D-05 |
+| SEC-05 | Sesión | Token JWT en el navegador (`frontend/lib/api.ts`, `login/page.tsx`, `SIMPLE_JWT`) | Media | Abierto · Confirmado (código) | Decidir D-05; recomendación en §2.4 | [DT-33](URBANEX_DEUDA_TECNICA.md#p2--calidad-y-mantenibilidad), D-05 |
 | SEC-03 | Exposición de datos | Contrato público de propiedades (`PropertySerializer`), ids consecutivos | Media | Abierto · Confirmado (código) | Serializer público sin datos del usuario interno; `slug` en URL públicas (§1.2) | [DT-61](URBANEX_DEUDA_TECNICA.md#seguridad-e-infraestructura-2026-10-27) |
 | SEC-06 | Validación de entradas | `PropertySerializer` (números y coordenadas) | Media | Abierto · Por verificar | Validar rangos y longitudes en el servidor (§3.1) | [DT-63](URBANEX_DEUDA_TECNICA.md#seguridad-e-infraestructura-2026-10-27) |
 | SEC-11 | Exposición de datos | Creación de documentos y avalúos (`DocumentUploadSerializer`, `AppraisalCreateSerializer`) | Baja | Abierto · Por verificar | Mensajes de error uniformes (§1.2) | [DT-67](URBANEX_DEUDA_TECNICA.md#seguridad-e-infraestructura-2026-10-27) |
@@ -434,7 +434,7 @@ Frontend Next.js en Vercel · backend Django REST en Render con Docker · Postgr
 2. **SEC-01 y SEC-02:** regla de visibilidad + fotos con control de dueño, con sus pruebas.
 3. **SEC-07:** límites de las fotos.
 4. **INF-03:** dejar de versionar la BD y `media/`, coordinado con Sebas.
-5. Riesgos residuales de **SEC-05**, junto con SEC-10 (configuración) y SEC-04; D-05 ya está resuelta.
+5. **D-05**, junto con SEC-10 (configuración) y SEC-04.
 6. **INF-01, INF-02 e INF-04** antes del despliegue de demostración (DS-19, DS-20).
 7. **SEC-03, SEC-06, SEC-11 y DT-42** según el sprint.
 
