@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: implementado `PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); backend 531 OK, frontend 58/58, `tsc`/`eslint`/`build` en verde; `V-49` Aprobada por Sebas |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
 | Última actualización · repetición de V-131 | 2026-12-13 (22:25) · Pablo (transcrito por Claude Code) · misma rama (PR #32): V-131 **repetida** con #47, sin ningún avalúo: **Aprobado** (4 capturas); la fila anterior queda como historial. Rutas de las capturas agregadas en V-123 a V-129 |
 | Última actualización · ronda del motor 10 de 10 | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (V-131 con observación); observaciones de la base y de las capturas en V-130 y V-131; nueva **DT-199**; clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56) |
@@ -89,6 +90,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-15 · Sebas (con Antigravity) · rama `fix/URB-02-04-DT-125-ver-contrasena` (DT-125)
+- **Hecho:** actualizada `develop` local a `origin/develop` (`ba1edaa`) y creada la rama `fix/URB-02-04-DT-125-ver-contrasena`. Creado `frontend/components/PasswordInput.tsx` con botón accesible (`type="button"`, `aria-label`, `aria-pressed`, `pr-10` para no superponer texto) e integrado en `frontend/app/(auth)/login/page.tsx`, `frontend/app/activate/page.tsx` y `frontend/app/(auth)/reset-password/page.tsx`. Sin cambios de backend ni dependencias. Actualizados `URBANEX_DEUDA_TECNICA.md` (DT-125 Resuelto con `V-49`), `URBANEX_GPS_ARCHIVOS.md`, `URBANEX_ESTANDARES_DOD.md` (§4) y este archivo (`V-49` completada por Sebas).
+- **Verificación:** backend SQLite 531/531 OK (`makemigrations --check --dry-run` sin cambios); frontend `npm test` 58/58 OK, `npx tsc --noEmit -p .` exit 0, `npx eslint .` exit 0 (1 aviso preexistente en `app/page.tsx`), `npm run build` 15/15 OK. PostgreSQL: No ejecutado (DT-68, Nivel 1).
+- **Falta:** auditoría de solo lectura (`AGENTS.md` §11) en chat nuevo antes del PR; commit y push cuando Sebas lo indique.
+- **Siguiente paso:** corregir si aplica la hora de la última fila de `V-49`, correr auditoría §11 en chat nuevo, commit/push y abrir el PR hacia `develop`.
 
 ### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (correcciones de la auditoría §11 del PR #32)
 - **Antes de la auditoría:** Pablo pasó el PR #32 a **listo** el 2026-12-13 a las 16:44 (evento `ready_for_review` de las 21:44:29 UTC, por `P4bl1t0ck`; `gh api …/issues/32/timeline`). Se queda así.
@@ -2162,6 +2169,20 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~~~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05)~~ **~21:00–21:05** (corregida el 2026-12-13 tras la auditoría §11: la captura de V-131, de las 21:00, todavía muestra #1 en captación, y la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+### V-49 · DT-125 — Botón accesible de mostrar/ocultar contraseña en `/login`, `/activate` y `/reset-password`
+
+**Pasos:**
+1. Abrir `/login`, escribir una contraseña y pulsar el botón del ojito. Verificar que el texto se muestre y vuelva a ocultarse al pulsar de nuevo, y que pulsar Enter o el botón de enviar no se vea afectado por el ojito (`type="button"`).
+2. Abrir `/activate` y `/reset-password`, escribir en **Nueva contraseña** y **Confirma la contraseña**, y comprobar que cada campo alterna su visibilidad de forma independiente, que el texto no queda tapado por el ícono (`pr-10`) y que el lector de pantalla/teclado identifica `Mostrar contraseña` / `Ocultar contraseña`.
+
+**Resultado esperado:** los 5 campos de contraseña (1 en `/login`, 2 en `/activate`, 2 en `/reset-password`) alternan entre oculto y visible sin enviar el formulario ni superponer el texto con el botón.
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Sebas | 2026-12-15, 02:35 (Ecuador) | `/login`: se escribió una contraseña, el botón del ojito alternó entre oculto (`type="password"`, `Mostrar contraseña`) y visible (`type="text"`, `Ocultar contraseña`) sin enviar el formulario y sin tapar el texto con el ícono. Evidencia: `evidence/DT-125/V-49-login.png`. | **Aprobado** |
+| Sebas | 2026-12-15, 02:41 (Ecuador) | `/activate`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente con `aria-pressed` y sin superposición de texto. Evidencia: `evidence/DT-125/V-49-activate.png`. | **Aprobado** |
+| Sebas | 2026-12-15, 02:46 (Ecuador) | `/reset-password`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente, accesibles por teclado y sin enviar el formulario. Evidencia: `evidence/DT-125/V-49-reset-password.png`. | **Aprobado** |
 
 
 ## Estado actual (2026-11-02)

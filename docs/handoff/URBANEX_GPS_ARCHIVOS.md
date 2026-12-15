@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: agregado `frontend/components/PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); sin cambios de backend ni dependencias |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): línea DS-56 de §1: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp |
 | Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): línea DS-56 al final de la sección del motor en §1; toca dos archivos compartidos (`backend/apps/users/views.py`, `frontend/app/dashboard/page.tsx`), cada uno en su commit; sin migraciones |
 | Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva sección en §1 (HU-04, HU-06 y HU-08; DS-55, DT-80), sin migraciones; choque esperado con el PR #30 descrito en la sección |
@@ -180,6 +181,7 @@ Sebas incorporó personalmente en `Project_Progress.md`, ampliación V-44, su co
 | `frontend/app/(auth)/forgot-password/page.tsx` y `reset-password/page.tsx` | UI (I-02) | Solicita instrucciones y establece una nueva contraseña; elimina el token del fragmento de URL | `npm test`, TypeScript, ESLint y build | Pruebas | Medio | V-44 visual Pendiente; no incluir tokens ni correos reales en capturas |
 | `frontend/app/(auth)/login/page.tsx` | UI (I-01) | Recibe access en JSON y refresh solo en cookie HttpOnly; enlace a recuperación | TypeScript y build; suite backend | Pruebas | Medio | Mantener respuesta de error neutral |
 | `frontend/lib/api.ts`, `auth-session.ts` y `components/SiteNav.tsx` | Cliente HTTP y navegación compartidos | Renueva access con CSRF, repite la petición, elimina sesión local y borra la cookie al cerrar sesión | TypeScript, ESLint y build; V-44 visual Pendiente | Pruebas | **Alto (compartido)** | Probar rutas protegidas y logout desde la interfaz |
+| `frontend/components/PasswordInput.tsx` (DT-125, 2026-12-15) | UI (I-01, I-02 y activación) | Campo de contraseña con botón accesible (`type="button"`, `aria-label`, `aria-pressed`) para alternar visibilidad en `/login`, `/activate` y `/reset-password` | `npm test` (58/58), `tsc`, ESLint y `npm run build` (15/15) OK; `V-49` Aprobada por Sebas (2026-12-15) | Pruebas | Bajo | Sin cambios de backend ni dependencias nuevas; no enviar el formulario al pulsar el botón |
 
 ### HU-27 y HU-34 · Abrir oportunidades y cartera con filtros (EP-5, 2026-10-30) → estado [HU-27](URBANEX_ESTADO_PROCESOS.md#hu-27) · [HU-34](URBANEX_ESTADO_PROCESOS.md#hu-34)
 

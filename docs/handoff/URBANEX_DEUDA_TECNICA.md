@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: **DT-125** (botón accesible de mostrar/ocultar contraseña en `/login`, `/activate` y `/reset-password`) **Resuelto** (`V-49` Aprobada por Sebas el 2026-12-15), sin cambios de backend ni dependencias |
 | Última actualización · integración de `develop` en el motor | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32), tras el merge de `develop` (`985184b`): notas fechadas en **DT-181** (filtros, búsqueda y rediseño de "Mis propiedades") y **DT-187** (coherencia de datos según el tipo de inmueble), ambas de Pablo; sin DT nueva |
 | Última actualización · ronda del motor completa | 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): nuevo **DT-199** (mapa de ubicación; única DT nueva de la rama, fin del bloque de Pablo); notas fechadas en **DS-56** (clave de Jira de HU-53: URB-13; V-131 y V-132 Aprobado) y **DT-174** (HU-53 = URB-13 verificado en Jira) |
 | Última actualización · lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · auditoría §11 sobre `160337a` (2026-12-12): **Apto con correcciones**. Nota en **DS-54** (claves de Jira HU-40 = URB-44 … HU-43 = URB-47; rango DT-200..229 de Sebas propuesto y pendiente de su ok) y en **DT-173**; nuevo **DT-188** (orden de la cola de cierre, sin corregir). Siguiente ID libre del bloque de Pablo: DT-189 |
@@ -669,3 +670,9 @@ IDs DT-121, DT-122 y DT-123 comprobados tras git fetch origin en develop, la ram
 | DT-123 | Tamaño de página 20 duplicado: PropertyCatalogPagination.page_size en backend/apps/users/views.py y cálculo del total de páginas con 20 en frontend/app/properties/page.tsx | Confirmado (lectura de ambos archivos) | Acordar una fuente del tamaño de página o incluirlo en el contrato en un avance posterior; mantener compatibilidad del listado | Cambiar el tamaño desde una sola fuente y comprobar que navegación, conteo y última página siguen coherentes mediante prueba de contrato |
 
 **Referencia de aceptación vigente:** decisión de Pablo, 2026-11-13, auditoría §11 del PR #27: contexto maestro, DS-16 y ampliaciones; Anexo 2 **POR CONFIRMAR**. HU-10 en Pruebas, sin sumar puntos. DT-92 permanece Resuelto por check sin cambios y pruebas de Documents registradas en Estándares §4. Esta actualización no modifica código, migraciones o datos.
+
+### Mejora UX de autenticación — DT-125 (2026-12-15)
+
+| ID | Hallazgo y evidencia | Estado | Acción recomendada | Criterio de cierre |
+|---|---|---|---|---|
+| **DT-125** | Botón accesible de mostrar/ocultar contraseña ("ojito") en los campos de contraseña de `/login` (`frontend/app/(auth)/login/page.tsx`), `/activate` (`frontend/app/activate/page.tsx`) y `/reset-password` (`frontend/app/(auth)/reset-password/page.tsx`), mediante `frontend/components/PasswordInput.tsx` (`type="button"`, `aria-label`, `aria-pressed`) | Resuelto (2026-12-15, `V-49` Aprobada por Sebas) | Validación visual humana `V-49` en `Project_Progress.md` | `npm test`, `tsc`, `eslint`, `npm run build` en verde y validación humana `V-49` Aprobada |
