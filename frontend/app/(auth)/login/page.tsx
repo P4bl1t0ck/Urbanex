@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
 import { notifyAuthSessionChanged } from "@/lib/auth-session";
 import { useRouter } from "next/navigation";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage(){
   const router = useRouter();
@@ -87,13 +88,12 @@ export default function LoginPage(){
         </label>
         <label className="block text-sm font-medium text-slate-700">
           Contraseña
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
           />
         </label>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

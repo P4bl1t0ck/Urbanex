@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ApiError, apiFetch } from "@/lib/api";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function ActivateAccountPage() {
   const [password, setPassword] = useState("");
@@ -78,26 +79,22 @@ export default function ActivateAccountPage() {
         <form onSubmit={activate} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-slate-700">
             Nueva contraseña
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={8}
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Confirma la contraseña
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={8}
               autoComplete="new-password"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
