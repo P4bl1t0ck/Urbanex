@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: sin cambios en la superficie de seguridad ni riesgos nuevos; el buscador multi-campo mantiene el filtro público existente y `wa.me` solo agrega la URL pública de la ficha (V-49 **Aprobado** por Sebas) |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nota aditiva tras §1.3 (documentos de la transacción con control por oportunidad, 409 `property_reserved` en el portal y DT-165) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §1.3 con la ruta pública nueva de cancelación por enlace (HU-21) y nota en **SEC-18** (DS-52). Las rutas internas nuevas exigen sesión |
 | Última actualización lote 4 · Ronda 8 | 2026-11-12 · Pablo (con Claude Code) · **SEC-20**: decisión de Pablo (V-86), el celular del asesor puede ser público si es el de trabajo |

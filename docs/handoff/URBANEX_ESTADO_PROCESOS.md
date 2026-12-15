@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: buscador multi-campo (`location`, `title`, `description`, `id`), marca `"Urbanex"` a `/`, `HomeSearch` + 3 recientes en `/` y enlace directo `/properties/<id>` en `wa.me`; V-49 **Aprobado** por Sebas en `Project_Progress.md` |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · Ronda 10 cerrada: HU-35 (V-104 a V-106) y HU-36 (V-107 tras `51db8d2`, V-108 con observación) **Aprobado** por Pablo; DT-158 y DT-163 validados (nota en HU-31); V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevas secciones **HU-35** y **HU-36** (EP-6, PROC-06) en **Pruebas** (DS-53); notas en HU-29 (secuencia completa, repetición V-110 a V-112), HU-31 (DT-158 y DT-163), HU-33 (documentos de la oportunidad, DT-31) y HU-19 (409 con el inmueble Reservado); validación visual Pendiente (V-104 a V-112) |

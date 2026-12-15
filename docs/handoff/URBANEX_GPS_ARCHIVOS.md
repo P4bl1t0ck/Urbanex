@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: `HomeSearch.tsx`, `app/page.tsx`, `WhatsAppContactButton.tsx`, `opportunityPipeline.ts` y compartidos `SiteNav.tsx` y `users/views.py` (pendiente avisar a Pablo); sección en §1 agregada; V-49 **Aprobado** por Sebas |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
@@ -480,3 +481,14 @@ La SQLite de trabajo no se migró: showmigrations devuelve pendientes documents.
 ### HU-10 — correcciones documentales PR #27 (2026-11-13)
 
 Corrección exclusivamente documental en Progress, Estado, Deuda, Avance, GPS, Estándares y Trazabilidad. Los archivos frontend/components/PropertyCard.tsx, frontend/app/properties/page.tsx y backend/apps/users/views.py se citan como evidencia de DT-121..123 y no se modifican. Borrador de descripción local en evidence/HU-10/pr-27.md, ignorado por Git. Sin cambios de dependencias, datos, modelos, migraciones, permisos o exposición; Seguridad N/A por no cambiar riesgo.
+
+### URB-16 / URB-15 — Bloque 2: buscador multi-campo, Inicio `/` y enlace WhatsApp (2026-12-15)
+
+| Archivo | Capa | Responsabilidad y conexión | Riesgo | Precauciones |
+|---|---|---|---|---|
+| `backend/apps/users/views.py` (**compartido**) | Vista | `PropertyListCreateView.get_queryset()`: `location` busca por palabras sobre `location`, `title`, `description` e `id` (`#id` o número) | **Alto** | Avisar a Pablo (§3); conserva permisos y contrato de paginación |
+| `backend/apps/users/tests.py` | Test | Prueba de búsqueda multi-campo por título, descripción, ubicación e `id` | Medio | Incluida en la suite completa de `apps.users.tests` |
+| `frontend/components/SiteNav.tsx` (**compartido**) | UI | La marca `"Urbanex"` enlaza hacia `/` en lugar de `/properties` | **Alto** | Avisar a Pablo (`AGENTS.md` §4); barra global de portal y panel |
+| `frontend/components/HomeSearch.tsx` | UI | Buscador de inicio en franja horizontal sin `(opcional)` y con `Limpiar búsqueda` condicional | Bajo | Al fusionar `develop` tras HU-11, conservar esta versión de `HomeSearch.tsx` |
+| `frontend/app/page.tsx` | UI (`/`) | Escala editorial y 1 fila de 3 propiedades recientes reales debajo del pliegue (respaldo de 3 bloques informativos si la API falla o está vacía) | Medio | Al fusionar `develop` tras HU-11, conservar esta versión de `page.tsx` |
+| `frontend/components/WhatsAppContactButton.tsx` y `frontend/lib/opportunityPipeline.ts` | UI / Util | `buildWhatsAppLink` incluye el enlace directo a `/properties/<id>` en `wa.me`, con prueba en `opportunityPipeline.test.mjs` | Bajo | Mantiene formato de teléfono y mensaje base de `opportunityPipeline` |
