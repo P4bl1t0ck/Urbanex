@@ -81,6 +81,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
 
+### 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de revisión de Pablo y cierre V-48
+- **Hecho:** restauradas las casillas explícitas de `InterestForm.tsx` (HU-16, `RF-03`: `"Quiero recibir novedades de propiedades en mi correo."`) y `VisitRequestForm.tsx` (HU-19, `RF-04`: `"Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp."`) idénticas a `origin/develop`. Mantenidos `PageLayout`/`PageHeader` sin el enlace redundante `"← Volver al panel"` en `agenda`, `availability` y `opportunities` (justificación UX/UI en `PLANTILLA_VISTA.md:44` y `DS-42`). Restauradas las filas originales de `D-05` y `SEC-05`; añadidas adendas para `DS-41` (modifica `DS-21`), `N-02`, `DT-19`, `DT-166`, `DT-167`, `DT-169` y nuevos `DS-42`, `DT-127`, `DT-128`, `DT-129`. Validación humana **V-48** (`a`–`g`) completada y aprobada por Sebas (`2026-12-14`).
+- **Evidencia:** backend SQLite `Ran 493 tests in 209.911s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `60/60`, `eslint` `0`, `npm run build` (`15/15` páginas) `0`, `tsc` (tras `build`) `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** `git push origin feat/URB-14-HU-11-ficha-detalle`, auditoría §11 final en chat nuevo, editar título/cuerpo del PR (`feat(URB-15): HU-11 ficha de detalle` con checklist DoD completo y nota UX/UI sobre `DS-42`) y guardar las capturas de `V-48` en `evidence/HU-11/`.
+- **Siguiente paso:** hacer push, pasar auditoría §11 y actualizar el PR para merge de Pablo.
+
 ### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · limpieza de alcance, ajustes de Pablo e integración de `origin/develop`
 - **Hecho:** respaldada telemetría y `/dashboard/dev` en la rama `feat/telemetry-estadisticas` (`4fe929d`); retirada telemetría de `feat/URB-14-HU-11-ficha-detalle` (`f95b291`, `8b8fcfb`, `1f7503e`, `c4039b3`). Aplicados los ajustes pedidos por Pablo: avalúo automático solo para `venta` con HTTP 400 y aviso manual en `arriendo` (`0ecd4ee`); `"referencial"` junto al precio en ficha y checkbox explícito de confirmación por correo en `VisitRequestForm` (`a05d792`). Integrado `origin/develop` (`a13e8ab`, PR #29) en `1911083`, resolviendo `agenda/page.tsx` con `PageLayout`/`PageHeader` + botón *"Registrar visita coordinada"* y diálogos de lotes 5 y 6, y conservando ambas partes en `Project_Progress.md` y `URBANEX_DEUDA_TECNICA.md`. Registrados `DS-41`, `DT-124`, `DT-125` y `DT-126`.
 - **Evidencia:** backend SQLite `Ran 493 tests in 212.560s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `60/60`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`15/15` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
@@ -2585,3 +2591,27 @@ Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo
 | Sebas | 2026-11-22 | 13:44 | Portada con buscador inicial HomeSearch funcional con selección opcional de comprar/alquilar; botón duplicado de portal asesores retirado de portada. | evidence/HU-11/03-portada-buscador.png | Aprobado |
 | Sebas | 2026-11-22 | 13:46 | Catálogo con grupos de filtros aplicados resaltados en azul, chips eliminables operativos sobre resultados y tarjetas compactas en proporción 16:10. | evidence/HU-11/04-catalogo-filtros-activos.png | Aprobado |
 | Sebas | 2026-11-22 | 13:48 | Formulario de contacto con checkbox de novedades retirado, mensaje de error de formato de celular tras blur/envío inválido y estado claro de WhatsApp. | evidence/HU-11/05-formulario-validacion-celular.png | Aprobado |
+
+
+### V-48 · HU-11 — Cierre de alcance, formularios públicos y navegación del panel
+
+Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por Sebas con comprobación en navegador y capturas locales en evidence/HU-11/.
+
+**Puntos a comprobar:**
+- **a)** Propiedad en arriendo: la pantalla de avalúo muestra el aviso `"El avalúo automático es solo para propiedades en venta; registra el valor de forma manual."` y no calcula.
+- **b)** Propiedad en venta: el avalúo automático sigue funcionando.
+- **c)** Ficha pública: `"Referencial"` junto al precio.
+- **d)** Casilla de visitas como en `develop` (`"Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp."`). Marcada y sin correo: muestra el error. Desmarcada: la solicitud sale sin correo.
+- **e)** Casilla de novedades restaurada (`"Quiero recibir novedades de propiedades en mi correo."`) y desmarcada por defecto. Marcada y sin correo: muestra el error.
+- **f)** Sin telemetría: en la pestaña Red del navegador no hay llamadas de telemetría al navegar la ficha.
+- **g)** Agenda, disponibilidad y oportunidades con `PageLayout` / `PageHeader` alineados y navegación directa desde `SiteNav` (`Panel del agente`), sin enlace redundante `"← Volver al panel"` (decisión UX/UI en `PLANTILLA_VISTA.md` y `DS-42`).
+
+| Punto | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
+|---|---|---|---|---|---|---|
+| a | Sebas | 2026-12-14 | 21:15 | En avalúo de propiedad en arriendo se mostró el aviso "El avalúo automático es solo para propiedades en venta; registra el valor de forma manual." sin calcular valor automático. | evidence/HU-11/v48-a-avaluo-arriendo.png | Aprobado |
+| b | Sebas | 2026-12-14 | 21:21 | En avalúo de propiedad en venta con comparables el motor automático calculó el valor sugerido con normalidad. | evidence/HU-11/v48-b-avaluo-venta.png | Aprobado |
+| c | Sebas | 2026-12-14 | 21:27 | En la ficha pública se mostró la palabra "referencial" junto al precio en USD. | evidence/HU-11/v48-c-precio-referencial.png | Aprobado |
+| d | Sebas | 2026-12-14 | 21:33 | En VisitRequestForm apareció la casilla exacta de develop; marcada sin correo mostró el error esperado y desmarcada envió la solicitud sin correo. | evidence/HU-11/v48-d-visita-casilla.png | Aprobado |
+| e | Sebas | 2026-12-14 | 21:39 | En InterestForm apareció desmarcada por defecto la casilla "Quiero recibir novedades de propiedades en mi correo." y marcada sin correo mostró el error esperado. | evidence/HU-11/v48-e-interes-novedades.png | Aprobado |
+| f | Sebas | 2026-12-14 | 21:44 | En la pestaña Red del navegador al abrir la ficha y cargar el mapa no se registró ninguna llamada a /api/telemetry/. | evidence/HU-11/v48-f-sin-telemetria.png | Aprobado |
+| g | Sebas | 2026-12-14 | 21:50 | Agenda, Disponibilidad y Oportunidades mantuvieron PageLayout y PageHeader alineados, navegando directo por SiteNav (Panel del agente) sin enlace redundante "← Volver al panel". | evidence/HU-11/v48-g-navegacion-panel.png | Aprobado |
