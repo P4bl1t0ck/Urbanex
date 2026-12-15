@@ -41,7 +41,7 @@ El botón es ilustrativo: conectar su acción antes de usarlo en una pantalla re
 
 El título puede ser un nodo React para variar por rol. La descripción admite texto o contenido breve; no colocar ahí formularios extensos. Para varias secciones, usar un contenedor `space-y-6` después del encabezado.
 
-La navegación superior es el acceso entre módulos principales. Las listas de oportunidades, disponibilidad y agenda no repiten «Volver al panel». Los detalles y formularios pueden mantener un regreso contextual si ayuda a volver a su lista; esta guía no retira esos enlaces.
+La navegación superior (`SiteNav`, fija con `sticky top-0`) ya mantiene visible «Panel del agente» (`/dashboard`) y los demás módulos de primer nivel en todo momento. Por coherencia UX/UI, las listas principales de oportunidades, disponibilidad y agenda no repiten «← Volver al panel», evitando navegación redundante y manteniendo alineados los encabezados `PageHeader`. Los detalles y formularios hijos (como `/dashboard/opportunities/[id]`) sí conservan su regreso contextual a la lista correspondiente; esta guía no retira esos enlaces.
 
 Usar el mismo `PageLayout` durante la carga para evitar cambiar la separación inicial. No sumar otro `pt-*`, margen superior o `SiteNav` por fuera sin revisar el resultado en móvil y escritorio. Un solo `PageHeader` por vista principal.
 
