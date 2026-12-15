@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
 | Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: **sin cambio de métricas**; la limpieza de alcance (DS-41) y la integración de `origin/develop` `a13e8ab` no agregan criterios validados ni HU completas; HU-11 sigue en Pruebas |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · §5E: **4/4 criterios validados** (Ronda 10 completa: V-107 tras `51db8d2` y V-108 con observación); DT-158 y DT-163 validados; sigue **0/2 HU · 0/6 pts** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · §5E: **2/4 criterios validados** (HU-35 con V-104 y V-105 Aprobado por Pablo, 2026-12-01); HU-36 con V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente; V-110 a V-112 Aprobado; sigue 0/2 HU · 0/6 pts hasta la auditoría §11 y el merge |
