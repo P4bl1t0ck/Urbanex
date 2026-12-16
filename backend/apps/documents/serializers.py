@@ -139,3 +139,17 @@ class DocumentUploadSerializer(serializers.Serializer):
 
     def to_representation(self, instance):
         return DocumentSerializer(instance, context=self.context).data
+
+
+class DocumentReviewSerializer(serializers.Serializer):  # pylint: disable=abstract-method
+    '''
+    HU-37 (DS-57): decision del admin sobre la version vigente. El motivo es obligatorio al
+    rechazar (hasta 1000 caracteres); lo exige services.review_document().
+    '''
+    decision = serializers.ChoiceField(
+        choices=[Document.ValidationStatus.APROBADO, Document.ValidationStatus.RECHAZADO],
+        error_messages={'invalid_choice': 'Elige aprobar o rechazar.',
+                        'required': 'Elige aprobar o rechazar.'},
+    )
+    reason = serializers.CharField(required=False, allow_blank=True, default='',
+                                   trim_whitespace=True)
