@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
@@ -91,6 +92,26 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: auditoría §11 del PR #34 y sus hallazgos)
+
+**Hecho**
+- **Auditoría §11** del PR #34 sobre `ea47cd6` (Claude Code, solo lectura): **Apto para PR**, 5 hallazgos que no bloquean. Registro y números en Estándares §4.
+- Fase 0 de los hallazgos con el ok de Pablo (2026-12-16), sin cambiar el comportamiento del código:
+  - (1) **DT-194** (P3, Potencial): posible carrera entre el rechazo de un documento y el cierre en PostgreSQL. Sin corregir por decisión de Pablo; se cierra con una prueba de concurrencia en PostgreSQL antes del despliegue.
+  - (2) y (3) 4 pruebas nuevas en `backend/apps/opportunities/tests.py`: correo fallido que conserva el rechazo y queda en el log; oportunidades en Cierre y Perdida sin alertas; aprobar o rechazar sin sesión; bloqueo de 19:00 a 23:59 de Ecuador sin pasar `today`.
+  - (4) Nota en **DS-57**: rechazado y vencido a la vez se muestra "Rechazado" (regla confirmada por Pablo).
+  - (5) Constancia en DS-57 y GPS: según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/`.
+- Primero las 4 pruebas nuevas (`Ran 4 tests`, OK); después la suite completa: `Ran 581 tests in 1213.612s`, **OK**; `makemigrations --check` sin cambios. Frontend sin cambios. PostgreSQL No ejecutado (Nivel 1, DT-68).
+- Commits de pruebas y de documentación, push y 2 comentarios en el PR #34 por orden de Pablo (2026-12-16). El PR sigue en borrador.
+
+**Falta**
+- Avisar a Sebas de **DT-190** (pendiente, según Pablo).
+- **DT-194** antes del despliegue (prueba de concurrencia en PostgreSQL).
+- **Arriendo: No verificado** hasta el PR #30.
+
+**Siguiente paso**
+- Que Pablo decida si pasa el PR #34 a listo.
 
 ### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: registro de la Ronda 12, push y PR en borrador)
 
