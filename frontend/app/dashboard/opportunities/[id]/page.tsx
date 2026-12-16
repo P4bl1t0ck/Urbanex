@@ -22,12 +22,14 @@
 // transacción y el corretaje vigente del inmueble), su estado y lo que falta. Solo el admin ve
 // "Aprobar" y "Rechazar" (con motivo); el asesor ve el estado y el motivo. El servidor responde
 // 403 si un asesor lo intenta. Enlace a la página de alertas de documentos.
+// Lote 10 (DS-58): sección "Recordatorios" con los activos de esta oportunidad y "Atender".
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import AutoGrowTextarea from "@/components/AutoGrowTextarea";
 import ClosingAdminPanel from "@/components/ClosingAdminPanel";
+import RemindersPanel from "@/components/RemindersPanel";
 import Dialog from "@/components/Dialog";
 import { ApiError } from "@/lib/api";
 import { getAuthSessionSnapshot, subscribeToAuthSession } from "@/lib/auth-session";
@@ -551,6 +553,8 @@ export default function OpportunityDetailPage() {
                 <p className="text-sm text-slate-700">Última actividad: {formatDateTime(data.last_activity_at)}</p>
               </div>
             </section>
+
+            <RemindersPanel key={data.id} opportunityId={data.id} spacing="" />
 
             {/* HU-29: barra de progreso y avance de un paso */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="pipeline-title">

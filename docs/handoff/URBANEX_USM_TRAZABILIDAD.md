@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): PROC-05 paso 6 (HU-32, URB-36) con su código; en Pruebas (DS-58); Ronda 13 (V-139 a V-145) Pendiente |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 6 de 6 **Aprobado** (V-133 a V-138, Pablo, 2026-12-15); PROC-06 pasos 3 y 5 siguen en Pruebas hasta la auditoría §11 y el merge |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: PROC-06 pasos 3 (HU-37) y 5 (HU-39, URB-43) con su código; en Pruebas (DS-57); Ronda 12 (V-133 a V-138) Pendiente |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
@@ -236,7 +237,7 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 | 3 | Avanza el estado hasta Pendiente de Cierre (precio final) | HU-29 | I-06A | ~~No implementado~~ (2026-11-09) `advance_status`, `POST /api/opportunities/<id>/status/`; `frontend/app/dashboard/opportunities/[id]/page.tsx` (rama sin fusionar, lote 4). Corte sin Reservada ni Evaluación documental (C-09) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-29) |
 | 4 | Registra interacciones y negociación (no cambia el precio público) | HU-30 | I-06A | ~~No implementado~~ (2026-11-09) `OpportunityInteraction` (`opportunities.0003`), `add_interaction`, `GET`/`POST /api/opportunities/<id>/interactions/`; I-06A (rama sin fusionar, lote 4) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-30) |
 | 5 | Marca Perdida con motivo | HU-31 | I-06A | ~~No implementado~~ (2026-11-13) `mark_lost`, `POST /api/opportunities/<id>/lose/` (motivo de lista cerrada, DS-52); diálogo en I-06A (rama sin fusionar, lotes 5 y 6) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-31) |
-| 6 | Recibe recordatorios (inactividad, visita, documento, asignación) | HU-32 | I-03 | No implementado | — |
+| 6 | Recibe recordatorios (inactividad, visita, documento, asignación) | HU-32 | I-03 | ~~No implementado~~ **(2026-12-16, lote 10)** `opportunities/reminders.py` (`generate_reminders`, `create_assignment_reminder`, `attend_reminder`) · comando `generate_reminders` (a mano, D-06, DT-230) · `GET opportunities/reminders/`, `POST opportunities/reminders/<id>/attend/`; `frontend/components/RemindersPanel.tsx` en I-03 e I-06A. En Pruebas (DS-58); V-139 a V-145 Pendiente | ~~—~~ [HU-32](URBANEX_ESTADO_PROCESOS.md#hu-32) |
 | 7 | El admin asigna o reasigna con motivo | HU-28 | A-02 | No implementado | — |
 
 **Nota (2026-11-12, Ronda 8):** pasos 3 y 4 (HU-29 y HU-30) con validación visual aprobada por Pablo (V-91 a V-95, `Project_Progress.md`). Siguen en **Pruebas** y en la rama sin fusionar hasta la auditoría (§11) y el merge del PR #22.

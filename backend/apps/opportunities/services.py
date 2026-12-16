@@ -178,6 +178,9 @@ def open_manual_opportunity(*, registered_by, property_obj, full_name, phone, em
             opportunity=opportunity, previous_status='', new_status=opportunity.status,
             changed_by=registered_by, reason='Apertura manual (HU-27).',
         )
+        # HU-32 (DS-58): Nueva asignacion, salvo que el asesor la abra para si mismo (Q10).
+        from .reminders import create_assignment_reminder
+        create_assignment_reminder(opportunity, assigned_by=registered_by, origin='manual')
     return opportunity, reused
 
 
@@ -296,6 +299,9 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
                     opportunity=opportunity, previous_status='', new_status=opportunity.status,
                     changed_by=None, reason=WEB_FORM_OPENING_REASON,
                 )
+                # HU-32 (DS-58): Nueva asignacion al asesor captador (sin usuario que la abra).
+                from .reminders import create_assignment_reminder
+                create_assignment_reminder(opportunity, origin='web')
 
         interaction = OpportunityInteraction(
             opportunity=opportunity, author=None,

@@ -15,6 +15,7 @@ from rest_framework.views import APIView
 
 from apps.appraisals.serializers import to_drf_error
 from .models import Opportunity
+from .reminders import ReminderNotFound, attend_reminder, visible_reminders
 from .serializers import (
     AdminReasonSerializer,
     AgentOptionSerializer,
@@ -27,6 +28,7 @@ from .serializers import (
     OpportunityDetailSerializer,
     OpportunityOpenSerializer,
     OpportunitySerializer,
+    ReminderSerializer,
     ReservationCreateSerializer,
     StatusChangeSerializer,
     WebInterestSerializer,
@@ -383,6 +385,56 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             raise PermissionDenied('Solo el administrador elige el asesor responsable.')
         agents = assignable_agents().order_by('first_name', 'last_name', 'username')
         return Response(AgentOptionSerializer(agents, many=True).data)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 10 (DS-58): HU-32 recordatorios (RF-16), I-03 e I-06A
+# ---------------------------------------------------------------------------------------------
+
+class ReminderListView(APIView):
+    '''
+    GET /api/opportunities/reminders/ -> {"count", "results"}: los recordatorios activos del
+        usuario (I-03). El admin ve en su panel solo los suyos: la vista global del equipo
+        (RF-15 punto 5) queda fuera de este lote (DT-197).
+    GET /api/opportunities/reminders/?opportunity=<id> -> los activos de esa oportunidad (I-06A),
+        para el asesor asignado y el admin; una oportunidad ajena o inexistente, 404.
+    '''
+    permission_classes = [permissions.IsAuthenticated, IsInternalUser]
+
+    def get(self, request):
+        queryset = visible_reminders(request.user).filter(is_attended=False)
+        opportunity_id = request.query_params.get('opportunity')
+        if opportunity_id is not None:
+            if not opportunity_id.isdigit():
+                raise serializers.ValidationError({'opportunity': 'Oportunidad no válida.'})
+            visible = Opportunity.objects.filter(pk=int(opportunity_id))
+            if not is_admin(request.user):
+                visible = visible.filter(assigned_agent=request.user)
+            if not visible.exists():
+                raise Http404
+            queryset = queryset.filter(opportunity_id=int(opportunity_id))
+        else:
+            queryset = queryset.filter(agent=request.user)
+        data = ReminderSerializer(queryset, many=True).data
+        return Response({'count': len(data), 'results': data})
+
+
+class ReminderAttendView(APIView):
+    '''
+    POST /api/opportunities/reminders/<id>/attend/ -> 200 con el recordatorio atendido.
+    Solo el asesor de la oportunidad o el admin; ajeno o inexistente, 404; ya atendido, 400.
+    Con estas reglas no hay un caso de 403: quien ve el recordatorio puede atenderlo (Q7).
+    '''
+    permission_classes = [permissions.IsAuthenticated, IsInternalUser]
+
+    def post(self, request, pk):
+        try:
+            reminder = attend_reminder(reminder_id=pk, user=request.user)
+        except ReminderNotFound:
+            raise Http404
+        except DjangoValidationError as error:
+            raise to_drf_error(error)
+        return Response(ReminderSerializer(reminder).data)
 
 
 # ---------------------------------------------------------------------------------------------

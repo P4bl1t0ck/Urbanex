@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nueva sección del lote 10 en §1 (HU-32; DS-58), migración `opportunities.0006_reminder`; toca `frontend/app/dashboard/page.tsx` (§3, compartido: import y una línea, en su propio commit `0d6a6dd`; según Pablo, él avisa a Sebas) y `backend/apps/visits/services.py` (`request_visit`) |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: fila nueva en la sección del lote 9 de §1 con las 4 pruebas de los hallazgos de la auditoría §11 del PR #34 (sin cambios de código); DT-194 sin corregir. Según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/` (DS-57) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: evidencia visual de las pantallas del lote 9 en §1 (V-133 a V-138 Aprobado por Pablo, 2026-12-15); sin archivos de código nuevos; DT-191 a DT-193 en las precauciones de I-06A y A-03 |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva sección del lote 9 en §1 (HU-37 y HU-39; DS-57), sin migraciones y sin archivos de §3; toca `apps/documents` (sin dueño en `AGENTS.md` §4) y `setup_closing_demo.py` del lote 8 |
@@ -324,6 +325,24 @@ Rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`; `ba1
 | `frontend/components/ClosingAdminPanel.tsx` | Componente A-03 | Aviso con `documents_blocked_reason` y enlace a la sección | Build; ~~visual Pendiente~~ visual Aprobado (V-136, Pablo, 2026-12-15) | Pruebas | Bajo | El enlace deja `#closing-docs-title` en la URL (DT-191) |
 | `frontend/app/dashboard/documents/alerts/page.tsx` (nuevo), `frontend/app/dashboard/opportunities/page.tsx` | Pantalla | Página "Alertas de documentos" con filtros por tipo; botón en la cartera para los dos roles | Build; ~~visual Pendiente~~ visual Aprobado (V-137 con nota y V-138, Pablo, 2026-12-15) | Pruebas | Bajo | Sin enlace en `SiteNav.tsx` (DT-189) |
 | `frontend/types/opportunity.ts`, `frontend/lib/opportunities.ts`, `frontend/lib/documentChecklist.ts` (+ `.test.mjs`, nuevos) | Tipos/Lógica | Tipos del estado documental y de las alertas; `reviewDocument()`, `getDocumentAlerts()`; motivo, botones, vigencia, colores y filtros | `npm test` (5 pruebas nuevas) | Pruebas | Bajo | `MAX_REJECTION_REASON` igual que el backend (1000) |
+
+### HU-32 · Recordatorios de seguimiento (lote 10, 2026-12-16, DS-58) → estado [HU-32](URBANEX_ESTADO_PROCESOS.md#hu-32)
+
+Rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`). Migración `opportunities.0006_reminder`; sin dependencias. De §3 solo toca `frontend/app/dashboard/page.tsx` (import y `<RemindersPanel />` debajo del encabezado, commit `0d6a6dd`; choque probable con el PR #30). No toca `settings.py`, `config/urls.py`, `SiteNav.tsx` ni `lib/api.ts`.
+
+**Cómo se conectan:** el comando `generate_reminders` (o, al abrir una oportunidad, `create_assignment_reminder`) escribe filas de `Reminder` → la API `GET /api/opportunities/reminders/` las entrega → `RemindersPanel` las muestra en I-03 (las del usuario) o en I-06A (`?opportunity=<id>`) → "Atender" llama a `POST …/<id>/attend/`.
+
+| Ruta | Capa | Responsabilidad | Evidencia | Estado | Riesgo | Precauciones |
+|---|---|---|---|---|---|---|
+| `backend/apps/opportunities/models.py` (`Reminder`), `migrations/0006_reminder.py` | Modelo | Recordatorio con tipo, mensaje, `trigger_key`, atendido, atendido el y atendido por; un solo activo por oportunidad y tipo; uno atendido no vuelve a activo | `ReminderModelTests` (5) | Pruebas | Bajo | No editar la migración una vez fusionada |
+| `backend/apps/opportunities/reminders.py` | Servicio | Reglas de DS-58: qué aviso corresponde a cada oportunidad (`inactivity_target`, `visit_target`, `documents_target`), crear, actualizar o cerrar (`sync_opportunity`, `generate_reminders`), Nueva asignación, atender y la función de enganche de HU-28 | `GenerateRemindersTests` (15), `ReminderPrecisionTests` (13) | Pruebas | Alto | Fechas con el día de Ecuador, nunca `timezone.localdate()` (DT-01). Importa de `services.py`; `services.py` y `visits/services.py` lo importan dentro de la función para no crear un ciclo |
+| `backend/apps/opportunities/management/commands/generate_reminders.py` | Comando | Corre `generate_reminders()` y escribe los conteos por tipo en la salida y en el log | `test_command_reports_counts_by_type_in_the_log_and_output` | Pruebas | Medio | Se corre a mano (D-06, DT-230); idempotente |
+| `backend/apps/opportunities/services.py` (`open_manual_opportunity`, `register_web_interest`), `backend/apps/visits/services.py` (`request_visit`) | Servicio | Llaman a `create_assignment_reminder()` dentro de la transacción que crea la oportunidad | `AssignmentReminderTests` (6) | Pruebas | Medio | Solo cuando se **crea** la oportunidad; no si el asesor la abre para sí mismo (Q10) |
+| `backend/apps/opportunities/serializers.py` (`ReminderSerializer`), `views.py` (`ReminderListView`, `ReminderAttendView`), `urls.py`, `admin.py` | API | Listar activos (del usuario o de una oportunidad) y atender; 404 ajeno, 400 ya atendido; admin de Django de solo lectura | `ReminderApiTests` (11), `RemindersEndToEndTests` (1) | Pruebas | Medio | Las rutas `reminders/` van antes del router para no chocar con `<pk>/` |
+| `backend/apps/opportunities/management/commands/setup_reminders_demo.py` | Datos de prueba | 6 casos de la Ronda 13; solo SQLite y `DEBUG` | `SetupRemindersDemoCommandTests` (2) | Pruebas | Bajo | No corre el comando; las fechas valen el día en que se crea |
+| `frontend/components/RemindersPanel.tsx`, `frontend/lib/reminders.ts`, `frontend/lib/reminders.test.mjs`, `frontend/types/reminder.ts` | Pantalla | Panel con tipo, mensaje, fecha en hora de Ecuador, enlace, contador y "Atender"; lógica pura probada con `npm test` | `npm test` (7 nuevas) | Pruebas | Bajo | Llama a la API con `authFetch` sin modificar `lib/api.ts` |
+| `frontend/app/dashboard/page.tsx` (**compartido**), `frontend/app/dashboard/opportunities/[id]/page.tsx` | Pantalla | I-03: panel del usuario; I-06A: sección de la oportunidad | `tsc` y `eslint` (Estándares §4) | Pruebas | Medio | En `dashboard/page.tsx` solo el import y una línea |
+
 
 ## 2. Mapa de dependencias de Avalúos (HU-04, HU-06, HU-08)
 

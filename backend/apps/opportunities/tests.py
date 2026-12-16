@@ -3225,3 +3225,631 @@ class ClosingDocumentsEndToEndTests(ReservationTestMixin, TestCase):
         self.property.refresh_from_db()
         self.assertEqual((self.opp.status, self.property.status),
                          (Opportunity.Status.CIERRE, 'vendido'))
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 10 (DS-58): HU-32 recordatorios (RF-16) y D-06
+# ---------------------------------------------------------------------------------------------
+
+from io import StringIO  # noqa: E402
+
+from django.core.management import call_command  # noqa: E402
+
+from apps.visits import services as visit_services  # noqa: E402
+from .models import Reminder  # noqa: E402
+from .reminders import (  # noqa: E402
+    INACTIVITY_DAYS,
+    attend_reminder,
+    create_assignment_reminder,
+    generate_reminders,
+)
+
+REMINDERS_URL = '/api/opportunities/reminders/'
+# Noche de Ecuador: 20:00 del 16-dic en Ecuador ya es 17-dic en UTC (DT-01).
+NIGHT = datetime(2026, 12, 16, 20, 0, tzinfo=ECUADOR)
+RType = Reminder.Type
+
+
+def attend_url(reminder_id):
+    return f'{REMINDERS_URL}{reminder_id}/attend/'
+
+
+class RemindersTestMixin(I06AMixin):
+    def setUp(self):
+        super().setUp()
+        self.days_ago(self.opp, 10)
+
+    def days_ago(self, opportunity, days, now=NIGHT):
+        Opportunity.objects.filter(pk=opportunity.pk).update(
+            last_activity_at=now - timedelta(days=days))
+        opportunity.refresh_from_db()
+
+    def run_at(self, now=NIGHT):
+        return generate_reminders(now=now)
+
+    def active(self, reminder_type=None, opportunity=None):
+        queryset = Reminder.objects.active().filter(opportunity=opportunity or self.opp)
+        if reminder_type:
+            queryset = queryset.filter(reminder_type=reminder_type)
+        return queryset
+
+    def visit_at(self, moment, opportunity=None, visit_status=Visit.Status.PROGRAMADA,
+                 agent=None):
+        opportunity = opportunity or self.opp
+        return Visit.objects.create(
+            opportunity=opportunity, property=opportunity.property, agent=agent or self.agent,
+            scheduled_start=moment, scheduled_end=moment + timedelta(hours=1),
+            status=visit_status,
+        )
+
+
+class ReminderModelTests(RemindersTestMixin, TestCase):
+    def make(self, **extra):
+        return Reminder.objects.create(opportunity=self.opp, agent=self.agent,
+                                       reminder_type=RType.INACTIVIDAD, message='Prueba', **extra)
+
+    def test_only_one_active_reminder_per_opportunity_and_type(self):
+        self.make()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make()
+
+    def test_an_attended_reminder_frees_the_slot_for_a_new_one(self):
+        first = self.make()
+        attend_reminder(reminder_id=first.pk, user=self.agent)
+        self.make()
+        self.assertEqual(Reminder.objects.filter(opportunity=self.opp).count(), 2)
+
+    def test_another_type_can_be_active_at_the_same_time(self):
+        self.make()
+        Reminder.objects.create(opportunity=self.opp, agent=self.agent,
+                                reminder_type=RType.VISITA_MANANA, message='Visita')
+        self.assertEqual(self.active().count(), 2)
+
+    def test_an_attended_reminder_never_goes_back_to_active(self):
+        reminder = attend_reminder(reminder_id=self.make().pk, user=self.agent)
+        reminder.is_attended = False
+        reminder.attended_at = None
+        reminder.attended_by = None
+        with self.assertRaises(ValidationError):
+            reminder.save()
+
+    def test_attended_without_date_is_rejected_by_the_database(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.make(is_attended=True)
+
+
+class GenerateRemindersTests(RemindersTestMixin, TestCase):
+    def test_two_runs_do_not_duplicate(self):
+        now = timezone.now()
+        tomorrow = local_today() + timedelta(days=1)
+        self.visit_at(datetime(tomorrow.year, tomorrow.month, tomorrow.day, 10, 0,
+                               tzinfo=ECUADOR))
+        add_closing_documents(self.opportunity(property=self.other_property,
+                                               status=Opportunity.Status.RESERVADA),
+                              uploaded_by=self.agent, validated_by=self.admin,
+                              expirations={'PREDIAL': local_today() + timedelta(days=5)})
+        first = self.run_at(now)
+        second = self.run_at(now + timedelta(minutes=1))
+        self.assertEqual(first['created'], {RType.INACTIVIDAD: 1, RType.VISITA_MANANA: 1,
+                                            RType.DOC_POR_VENCER: 1,
+                                            RType.NUEVA_ASIGNACION: 0})
+        self.assertEqual(sum(second['created'].values()), 0)
+        self.assertEqual(second['updated'], 0)
+        self.assertEqual(second['closed'], 0)
+        counts = Reminder.objects.values_list('opportunity', 'reminder_type')
+        self.assertEqual(len(counts), len(set(counts)))
+
+    def test_two_runs_with_every_trigger_create_each_reminder_once(self):
+        visited = self.opportunity(property=self.other_property,
+                                   status=Opportunity.Status.EN_NEGOCIACION)
+        self.visit_at(NIGHT + timedelta(hours=14), opportunity=visited)
+        for _ in range(2):
+            self.run_at()
+        self.assertEqual(self.active(RType.INACTIVIDAD).count(), 1)
+        self.assertEqual(self.active(RType.VISITA_MANANA, visited).count(), 1)
+        self.assertEqual(Reminder.objects.count(), 2)  # Inactividad de self.opp y la visita
+
+    def test_inactivity_after_the_threshold_of_the_state(self):
+        self.days_ago(self.opp, INACTIVITY_DAYS[Opportunity.Status.CONTACTO_INICIAL])
+        result = self.run_at()
+        self.assertEqual(result['created'][RType.INACTIVIDAD], 1)
+        reminder = self.active(RType.INACTIVIDAD).get()
+        self.assertEqual(reminder.agent, self.agent)
+        self.assertIn('Sin actividad desde el 13/12/2026', reminder.message)
+
+    def test_no_inactivity_before_the_threshold(self):
+        self.days_ago(self.opp, INACTIVITY_DAYS[Opportunity.Status.CONTACTO_INICIAL] - 1)
+        self.run_at()
+        self.assertFalse(self.active().exists())
+
+    def test_inactivity_counts_ecuador_days_not_utc(self):
+        # Actividad el 13-dic 10:00 de Ecuador; a las 20:00 del 15-dic en Ecuador van 2 dias
+        # (en UTC ya serian 3: 16-dic 01:00).
+        now = datetime(2026, 12, 15, 20, 0, tzinfo=ECUADOR)
+        Opportunity.objects.filter(pk=self.opp.pk).update(
+            last_activity_at=datetime(2026, 12, 13, 10, 0, tzinfo=ECUADOR))
+        self.run_at(now)
+        self.assertFalse(self.active().exists())
+        self.run_at(datetime(2026, 12, 16, 8, 0, tzinfo=ECUADOR))
+        self.assertTrue(self.active(RType.INACTIVIDAD).exists())
+
+    def test_visit_tomorrow_in_ecuador_at_night(self):
+        self.set_status(Opportunity.Status.VISITA_PROGRAMADA)
+        self.visit_at(datetime(2026, 12, 17, 10, 30, tzinfo=ECUADOR))
+        self.run_at()  # 16-dic 20:00 Ecuador = 17-dic 01:00 UTC
+        reminder = self.active(RType.VISITA_MANANA).get()
+        self.assertIn('Visita programada el 17/12/2026 a las 10:30', reminder.message)
+        self.assertNotIn('La atiende', reminder.message)
+
+    def test_a_visit_the_day_after_tomorrow_is_not_tomorrow_even_if_utc_says_so(self):
+        # 18-dic 10:00 en Ecuador es "manana" para el dia UTC (17-dic), no para Ecuador.
+        self.visit_at(datetime(2026, 12, 18, 10, 0, tzinfo=ECUADOR))
+        self.run_at()
+        self.assertFalse(self.active(RType.VISITA_MANANA).exists())
+
+    def test_late_night_visit_still_belongs_to_tomorrow(self):
+        self.visit_at(datetime(2026, 12, 17, 23, 30, tzinfo=ECUADOR))
+        self.run_at(datetime(2026, 12, 16, 23, 59, tzinfo=ECUADOR))
+        self.assertTrue(self.active(RType.VISITA_MANANA).exists())
+
+    def test_cancelled_or_done_visits_do_not_count(self):
+        for visit_status in (Visit.Status.CANCELADA, Visit.Status.REALIZADA):
+            self.visit_at(datetime(2026, 12, 17, 9, 0, tzinfo=ECUADOR), visit_status=visit_status)
+        self.run_at()
+        self.assertFalse(self.active(RType.VISITA_MANANA).exists())
+
+    def test_visit_reminder_goes_to_the_opportunity_agent_and_names_the_visit_agent(self):
+        self.visit_at(datetime(2026, 12, 17, 9, 0, tzinfo=ECUADOR), agent=self.other_agent)
+        self.run_at()
+        reminder = self.active(RType.VISITA_MANANA).get()
+        self.assertEqual(reminder.agent, self.agent)
+        self.assertIn('La atiende otro.asesor', reminder.message)
+
+    def test_documents_expiring_or_expired_with_dates(self):
+        self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL)
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        today = local_today()
+        self.days_ago(self.opp, 0, now=timezone.now())
+        add_closing_documents(self.opp, uploaded_by=self.agent, validated_by=self.admin,
+                              expirations={'PREDIAL': today + timedelta(days=30),
+                                           'GRAVAMENES': today - timedelta(days=1),
+                                           'ESCRITURA': today + timedelta(days=31)})
+        self.run_at(timezone.now())
+        reminder = self.active(RType.DOC_POR_VENCER).get()
+        self.assertIn(f'Comprobante del predial vence el '
+                      f'{today + timedelta(days=30):%d/%m/%Y}', reminder.message)
+        self.assertIn(f'Certificado de gravámenes venció el '
+                      f'{today - timedelta(days=1):%d/%m/%Y}', reminder.message)
+        self.assertNotIn('Escritura', reminder.message)
+        self.assertNotIn(' días', reminder.message)
+
+    def test_documents_only_from_reserved_and_not_in_pending_commission(self):
+        today = local_today()
+        for opp_status in (Opportunity.Status.EN_NEGOCIACION,
+                           Opportunity.Status.PENDIENTE_COMISION):
+            self.set_status(opp_status)
+            add_closing_documents(self.opp, uploaded_by=self.agent, validated_by=self.admin,
+                                  expirations={'PREDIAL': today + timedelta(days=3)})
+            self.run_at(timezone.now())
+            self.assertFalse(self.active(RType.DOC_POR_VENCER).exists())
+
+    def test_excluded_states_generate_nothing(self):
+        self.visit_at(NIGHT + timedelta(hours=14))
+        for opp_status in (Opportunity.Status.CIERRE, Opportunity.Status.PERDIDA,
+                           Opportunity.Status.LISTA_INTERESADOS,
+                           Opportunity.Status.PENDIENTE_COMISION):
+            with self.subTest(status=opp_status):
+                self.set_status(opp_status)
+                self.days_ago(self.opp, 60)
+                self.run_at()
+                self.assertFalse(Reminder.objects.exists())
+
+    def test_frozen_opportunity_gets_no_inactivity_but_gets_its_visit(self):
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        self.visit_at(datetime(2026, 12, 17, 11, 0, tzinfo=ECUADOR))
+        self.run_at()
+        self.assertFalse(self.active(RType.INACTIVIDAD).exists())
+        self.assertTrue(self.active(RType.VISITA_MANANA).exists())
+
+    def test_command_reports_counts_by_type_in_the_log_and_output(self):
+        out = StringIO()
+        with self.assertLogs('apps.opportunities.reminders', level='INFO') as logs:
+            call_command('generate_reminders', stdout=out)
+        self.assertIn('Inactividad 1', out.getvalue())
+        self.assertIn('Visita mañana 0', out.getvalue())
+        self.assertIn('Documento por vencer 0', out.getvalue())
+        self.assertIn('Inactividad 1', logs.output[0])
+
+
+class ReminderPrecisionTests(RemindersTestMixin, TestCase):
+    '''Precisiones 1 a 3 de Pablo (2026-12-16) y Q8 en los dos sentidos.'''
+
+    def test_p1_scheduled_visit_state_without_inactivity_while_a_future_visit_exists(self):
+        self.set_status(Opportunity.Status.VISITA_PROGRAMADA)
+        visit = self.visit_at(NIGHT + timedelta(days=3))
+        self.run_at()
+        self.assertFalse(self.active(RType.INACTIVIDAD).exists())
+        Visit.objects.filter(pk=visit.pk).update(scheduled_start=NIGHT - timedelta(days=1),
+                                                 scheduled_end=NIGHT - timedelta(hours=23))
+        self.run_at()
+        self.assertTrue(self.active(RType.INACTIVIDAD).exists())
+
+    def test_p1_future_visit_closes_an_active_inactivity_reminder(self):
+        self.set_status(Opportunity.Status.VISITA_PROGRAMADA)
+        self.run_at()
+        reminder = self.active(RType.INACTIVIDAD).get()
+        self.visit_at(NIGHT + timedelta(days=2))
+        self.run_at()
+        reminder.refresh_from_db()
+        self.assertTrue(reminder.is_attended)
+        self.assertIsNone(reminder.attended_by)
+
+    def test_p2_new_activity_closes_inactivity_automatically(self):
+        self.run_at()
+        reminder = self.active(RType.INACTIVIDAD).get()
+        Opportunity.objects.filter(pk=self.opp.pk).update(last_activity_at=NIGHT)
+        result = self.run_at(NIGHT + timedelta(minutes=5))
+        reminder.refresh_from_db()
+        self.assertTrue(reminder.is_attended)
+        self.assertIsNone(reminder.attended_by)  # Lo cerro el sistema
+        self.assertEqual(result['closed'], 1)
+        self.assertFalse(self.active(RType.INACTIVIDAD).exists())
+
+    def test_p2_visit_reminder_closes_once_the_visit_time_has_passed(self):
+        visit_start = datetime(2026, 12, 17, 10, 0, tzinfo=ECUADOR)
+        self.visit_at(visit_start)
+        self.run_at()
+        reminder = self.active(RType.VISITA_MANANA).get()
+        self.run_at(datetime(2026, 12, 17, 9, 0, tzinfo=ECUADOR))  # Todavia no pasa
+        self.assertTrue(self.active(RType.VISITA_MANANA).exists())
+        self.run_at(datetime(2026, 12, 17, 10, 1, tzinfo=ECUADOR))
+        reminder.refresh_from_db()
+        self.assertTrue(reminder.is_attended)
+        self.assertIsNone(reminder.attended_by)
+
+    def test_p2_cancelled_visit_closes_its_reminder(self):
+        visit = self.visit_at(datetime(2026, 12, 17, 10, 0, tzinfo=ECUADOR))
+        self.run_at()
+        Visit.objects.filter(pk=visit.pk).update(status=Visit.Status.CANCELADA)
+        self.run_at(NIGHT + timedelta(minutes=1))
+        self.assertFalse(self.active(RType.VISITA_MANANA).exists())
+
+    def new_version(self, document, days):
+        '''Reemplazo aprobado con otra fecha: el expediente no se edita, se versiona.'''
+        Document.objects.filter(pk=document.pk).update(is_current_version=False)
+        return Document.objects.create(
+            opportunity=document.opportunity, property=document.property,
+            doc_type=document.doc_type, file=document.file.name,
+            original_filename=document.original_filename, file_size_bytes=1024,
+            mime_type='application/pdf', issue_date=document.issue_date,
+            expiration_date=local_today() + timedelta(days=days), uploaded_by=self.agent,
+            version=document.version + 1, validation_status=Document.ValidationStatus.APROBADO,
+            validated_by=self.admin, validated_at=timezone.now(),
+        )
+
+    def documents_case(self):
+        self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL)
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        self.days_ago(self.opp, 0, now=timezone.now())
+        return add_closing_documents(
+            self.opp, uploaded_by=self.agent, validated_by=self.admin,
+            expirations={'PREDIAL': local_today() + timedelta(days=10)})
+
+    def test_p3_a_new_expiring_document_updates_the_same_active_reminder(self):
+        docs = self.documents_case()
+        self.run_at(timezone.now())
+        reminder = self.active(RType.DOC_POR_VENCER).get()
+        self.assertNotIn('Cédula catastral', reminder.message)
+        self.new_version(docs['CEDULA_CATASTRAL'], 4)
+        result = self.run_at(timezone.now())
+        self.assertEqual(result['updated'], 1)
+        self.assertEqual(sum(result['created'].values()), 0)
+        updated = self.active(RType.DOC_POR_VENCER).get()
+        self.assertEqual(updated.pk, reminder.pk)
+        self.assertIn('Cédula catastral vence el', updated.message)
+        self.assertIn('Comprobante del predial vence el', updated.message)
+        self.assertEqual(len(updated.trigger_key.split(',')), 2)
+
+    def test_p6_renewed_documents_close_the_reminder(self):
+        docs = self.documents_case()
+        self.run_at(timezone.now())
+        self.new_version(docs['PREDIAL'], 200)
+        self.run_at(timezone.now())
+        self.assertFalse(self.active(RType.DOC_POR_VENCER).exists())
+
+    def test_q8_attended_inactivity_does_not_come_back_on_the_next_run(self):
+        self.run_at()
+        reminder = self.active(RType.INACTIVIDAD).get()
+        attend_reminder(reminder_id=reminder.pk, user=self.agent, now=NIGHT)
+        for _ in range(2):
+            self.run_at(NIGHT + timedelta(hours=1))
+        self.assertFalse(self.active(RType.INACTIVIDAD).exists())
+
+    def test_q8_inactivity_comes_back_after_a_full_threshold_from_attended_at(self):
+        self.run_at()
+        reminder = self.active(RType.INACTIVIDAD).get()
+        attend_reminder(reminder_id=reminder.pk, user=self.agent, now=NIGHT)
+        days = INACTIVITY_DAYS[Opportunity.Status.CONTACTO_INICIAL]
+        self.run_at(NIGHT + timedelta(days=days - 1))
+        self.assertFalse(self.active(RType.INACTIVIDAD).exists())
+        self.run_at(NIGHT + timedelta(days=days))
+        self.assertTrue(self.active(RType.INACTIVIDAD).exists())
+
+    def test_q8_attended_visit_does_not_come_back_but_a_new_date_does(self):
+        visit = self.visit_at(datetime(2026, 12, 17, 10, 0, tzinfo=ECUADOR))
+        self.run_at()
+        attend_reminder(reminder_id=self.active(RType.VISITA_MANANA).get().pk, user=self.agent)
+        self.run_at(NIGHT + timedelta(minutes=30))
+        self.assertFalse(self.active(RType.VISITA_MANANA).exists())
+        # Reprogramada para el 18-dic: el dia 17 por la noche vuelve a avisar.
+        Visit.objects.filter(pk=visit.pk).update(
+            scheduled_start=datetime(2026, 12, 18, 10, 0, tzinfo=ECUADOR),
+            scheduled_end=datetime(2026, 12, 18, 11, 0, tzinfo=ECUADOR))
+        self.run_at(NIGHT + timedelta(days=1))
+        self.assertTrue(self.active(RType.VISITA_MANANA).exists())
+
+    def test_q8_attended_documents_do_not_come_back_but_a_new_version_does(self):
+        docs = self.documents_case()
+        self.run_at(timezone.now())
+        attend_reminder(reminder_id=self.active(RType.DOC_POR_VENCER).get().pk,
+                        user=self.agent)
+        self.run_at(timezone.now())
+        self.assertFalse(self.active(RType.DOC_POR_VENCER).exists())
+        # Otro documento empieza a vencer (version nueva con fecha corta): aviso nuevo.
+        self.new_version(docs['GRAVAMENES'], 2)
+        self.run_at(timezone.now())
+        reminder = self.active(RType.DOC_POR_VENCER).get()
+        self.assertIn('Certificado de gravámenes', reminder.message)
+
+    def test_q6_closed_or_lost_opportunity_closes_its_reminders(self):
+        self.run_at()
+        create_assignment_reminder(self.opp, assigned_by=self.admin)
+        self.set_status(Opportunity.Status.PERDIDA)
+        result = self.run_at(NIGHT + timedelta(minutes=1))
+        self.assertEqual(result['closed'], 2)
+        self.assertFalse(Reminder.objects.active().exists())
+
+    def test_q6_reminders_of_a_previous_agent_are_closed(self):
+        self.run_at()
+        Opportunity.objects.filter(pk=self.opp.pk).update(assigned_agent=self.other_agent)
+        self.run_at(NIGHT + timedelta(minutes=1))
+        self.assertFalse(Reminder.objects.active().filter(agent=self.agent).exists())
+        self.assertTrue(Reminder.objects.active().filter(agent=self.other_agent).exists())
+
+
+class AssignmentReminderTests(OpportunityApiMixin, PublicP07Mixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+
+    def assignment(self):
+        return Reminder.objects.filter(reminder_type=RType.NUEVA_ASIGNACION)
+
+    def test_admin_opening_for_an_agent_creates_it(self):
+        response = self.open(self.admin, assigned_agent=self.agent.pk)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        reminder = self.assignment().get()
+        self.assertEqual(reminder.agent, self.agent)
+        self.assertIn('abierta por', reminder.message)
+        self.assertIn('Bruno Comprador', reminder.message)
+
+    def test_agent_opening_for_himself_does_not(self):
+        self.assertEqual(self.open(self.agent).status_code, status.HTTP_201_CREATED)
+        self.assertFalse(self.assignment().exists())
+
+    def test_web_interest_creates_it_once(self):
+        payload = {'full_name': 'Carla Web', 'phone': '0981112233', 'privacy_accepted': True}
+        for _ in range(2):
+            response = self.client.post(interest_url(self.property.pk), payload, format='json')
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(self.assignment().count(), 1)  # La segunda reutiliza la oportunidad
+        self.assertIn('formulario de la ficha pública', self.assignment().get().message)
+
+    def request(self, **extra):
+        start = timezone.now() + timedelta(days=3)
+        slot = SimpleNamespace(start=start, end=start + timedelta(hours=1))
+        with mock.patch.object(visit_services, 'free_slots', return_value=[slot]):
+            return visit_services.request_visit(
+                property_obj=self.property, start=start, full_name='Diego Portal',
+                phone='0982223344', privacy_accepted=True, **extra)
+
+    def test_portal_visit_request_creates_it(self):
+        self.request()
+        self.assertIn('solicitud de visita del portal', self.assignment().get().message)
+
+    def test_visit_coordinated_by_the_same_agent_does_not(self):
+        self.request(registered_by=self.agent)
+        self.assertFalse(self.assignment().exists())
+
+    def test_visit_coordinated_by_the_admin_does(self):
+        self.request(registered_by=self.admin)
+        self.assertIn('visita coordinada por', self.assignment().get().message)
+
+
+class ReminderApiTests(RemindersTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.run_at(timezone.now())
+        self.reminder = self.active(RType.INACTIVIDAD).get()
+        other_opp = Opportunity.objects.create(
+            contact=Contact.objects.create(full_name='Ajeno', phone='+593987650009',
+                                           origin_channel=OriginChannel.MANUAL),
+            property=self.other_property, assigned_agent=self.other_agent,
+            origin_channel=OriginChannel.MANUAL)
+        self.foreign = create_assignment_reminder(other_opp, assigned_by=self.admin)
+
+    def test_agent_lists_only_his_active_reminders_with_counter(self):
+        response = self.client.get(REMINDERS_URL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        item = response.data['results'][0]
+        self.assertEqual(item['id'], self.reminder.pk)
+        self.assertEqual(item['reminder_type_display'], 'Inactividad')
+        self.assertEqual(item['opportunity']['id'], self.opp.pk)
+
+    def test_admin_panel_lists_only_his_own(self):
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.get(REMINDERS_URL).data['count'], 0)
+
+    def test_opportunity_filter_for_i06a(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(REMINDERS_URL, {'opportunity': self.opp.pk})
+        self.assertEqual([r['id'] for r in response.data['results']], [self.reminder.pk])
+        self.client.force_authenticate(self.agent)
+        response = self.client.get(REMINDERS_URL, {'opportunity': self.foreign.opportunity_id})
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_invalid_opportunity_filter_is_400(self):
+        self.assertEqual(self.client.get(REMINDERS_URL, {'opportunity': 'x'}).status_code,
+                         status.HTTP_400_BAD_REQUEST)
+
+    def test_agent_attends_his_reminder(self):
+        response = self.client.post(attend_url(self.reminder.pk))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.reminder.refresh_from_db()
+        self.assertTrue(self.reminder.is_attended)
+        self.assertEqual(self.reminder.attended_by, self.agent)
+        self.assertEqual(self.client.get(REMINDERS_URL).data['count'], 0)
+
+    def test_attending_twice_is_400(self):
+        self.client.post(attend_url(self.reminder.pk))
+        response = self.client.post(attend_url(self.reminder.pk))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data['reminder'], ['Este recordatorio ya fue atendido.'])
+
+    def test_foreign_or_missing_reminder_is_404(self):
+        for reminder_id in (self.foreign.pk, 999999):
+            response = self.client.post(attend_url(reminder_id))
+            self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.foreign.refresh_from_db()
+        self.assertFalse(self.foreign.is_attended)
+
+    def test_listing_agent_does_not_see_reminders_of_someone_elses_opportunity(self):
+        # El captador del inmueble no ve los recordatorios de una oportunidad ajena (Q7).
+        Opportunity.objects.filter(pk=self.foreign.opportunity_id).update(
+            property=self.property)
+        self.assertEqual(self.client.post(attend_url(self.foreign.pk)).status_code,
+                         status.HTTP_404_NOT_FOUND)
+
+    def test_admin_can_attend_any_reminder(self):
+        self.client.force_authenticate(self.admin)
+        response = self.client.post(attend_url(self.foreign.pk))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['attended_by'], self.admin.get_full_name()
+                         or self.admin.username)
+
+    def test_anonymous_is_rejected(self):
+        self.client.force_authenticate(None)
+        self.assertIn(self.client.get(REMINDERS_URL).status_code,
+                      (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
+
+    def test_texts_have_no_story_or_requirement_codes(self):
+        response = self.client.get(REMINDERS_URL)
+        for item in response.data['results']:
+            self.assertNotRegex(item['message'], r'\b(HU|RF|DS|DT)-\d+')
+
+
+class SetupRemindersDemoCommandTests(SetupClosingDemoCommandTests):
+    '''Lote 10 (DS-58): los 6 casos de los recordatorios, solo SQLite local e idempotente.'''
+
+    def run_command(self, **kwargs):
+        output = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('setup_reminders_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    # Las heredadas de los lotes 7 y 8 no aplican a este comando.
+    test_creates_the_closing_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_it_needs_demo_password = None
+
+    def test_creates_the_six_cases_then_the_command_generates_only_what_applies(self):
+        from .management.commands.setup_reminders_demo import CASES, EXPECTED_AFTER_COMMAND
+
+        users_before = list(User.objects.order_by('pk').values())
+        output = self.run_command(agent_id=self.agent.pk)
+        self.assertIn('Oportunidades creadas: 6', output)
+        by_case = {key: Opportunity.objects.get(contact__phone=phone)
+                   for key, _title, _price, _name, phone in CASES}
+        self.assertEqual({key: opp.status for key, opp in by_case.items()}, {
+            'A': Opportunity.Status.CONTACTO_INICIAL,
+            'B': Opportunity.Status.VISITA_PROGRAMADA,
+            'C': Opportunity.Status.EVALUACION_DOCUMENTAL,
+            'D': Opportunity.Status.CONTACTO_INICIAL,
+            'E': Opportunity.Status.CIERRE,
+            'F': Opportunity.Status.PERDIDA,
+        })
+        # Antes del comando solo existe la Nueva asignacion del caso D (el admin la abrio).
+        self.assertEqual(list(Reminder.objects.values_list('opportunity', 'reminder_type')),
+                         [(by_case['D'].pk, RType.NUEVA_ASIGNACION)])
+
+        generate_reminders()
+        for key, opportunity in by_case.items():
+            with self.subTest(case=key):
+                self.assertEqual(
+                    set(Reminder.objects.active().filter(opportunity=opportunity)
+                        .values_list('reminder_type', flat=True)),
+                    EXPECTED_AFTER_COMMAND[key])
+        self.assertTrue(all(r.agent_id == self.agent.pk for r in Reminder.objects.all()))
+
+        reminders_before = Reminder.objects.count()
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk))
+        self.assertEqual(Opportunity.objects.filter(contact__phone__startswith='+5939900040')
+                         .count(), 6)
+        self.assertEqual(Reminder.objects.count(), reminders_before)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_reminders_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
+
+
+class RemindersEndToEndTests(OpportunityApiMixin, TestCase):
+    '''Lote 10 (DS-58): de la apertura al recordatorio atendido, por la API y el comando.'''
+
+    def test_assignment_then_inactivity_attended_without_repeating(self):
+        # 1. El admin abre una oportunidad para el asesor: Nueva asignacion al momento.
+        response = self.open(self.admin, assigned_agent=self.agent.pk)
+        opportunity_id = response.data['opportunity']['id']
+        self.client.force_authenticate(self.agent)
+        panel = self.client.get(REMINDERS_URL).data
+        self.assertEqual(panel['count'], 1)
+        self.assertEqual(panel['results'][0]['reminder_type_display'], 'Nueva asignación')
+        # 2. El asesor la atiende; otro asesor no la ve (404).
+        reminder_id = panel['results'][0]['id']
+        self.client.force_authenticate(self.other_agent)
+        self.assertEqual(self.client.post(attend_url(reminder_id)).status_code,
+                         status.HTTP_404_NOT_FOUND)
+        self.client.force_authenticate(self.agent)
+        self.assertEqual(self.client.post(attend_url(reminder_id)).status_code,
+                         status.HTTP_200_OK)
+        # 3. Pasa el umbral sin actividad: el comando avisa una sola vez, aunque corra dos veces.
+        now = timezone.now()
+        days = INACTIVITY_DAYS[Opportunity.Status.CONTACTO_INICIAL]
+        Opportunity.objects.filter(pk=opportunity_id).update(
+            last_activity_at=now - timedelta(days=days))
+        call_command('generate_reminders', stdout=StringIO())
+        call_command('generate_reminders', stdout=StringIO())
+        panel = self.client.get(REMINDERS_URL).data
+        self.assertEqual([r['reminder_type'] for r in panel['results']], ['INACTIVIDAD'])
+        # 4. En I-06A se ve el mismo; al atenderlo desaparece y no vuelve en la siguiente corrida.
+        detail = self.client.get(REMINDERS_URL, {'opportunity': opportunity_id}).data
+        self.assertEqual(detail['count'], 1)
+        self.client.post(attend_url(detail['results'][0]['id']))
+        call_command('generate_reminders', stdout=StringIO())
+        self.assertEqual(self.client.get(REMINDERS_URL).data['count'], 0)
+        # 5. Una nota nueva no crea nada y deja todo cerrado.
+        self.client.post(interactions_url(opportunity_id),
+                         {'interaction_type': 'NOTA', 'notes': 'Llamé al cliente.'},
+                         format='json')
+        call_command('generate_reminders', stdout=StringIO())
+        self.assertFalse(Reminder.objects.active().exists())

@@ -6,6 +6,7 @@ from .models import (
     Opportunity,
     OpportunityInteraction,
     OpportunityStatusHistory,
+    Reminder,
     ReservationDeposit,
 )
 from .services import (
@@ -418,3 +419,37 @@ class AdminReasonSerializer(serializers.Serializer):  # pylint: disable=abstract
     reason = serializers.CharField(max_length=MAX_ADMIN_REASON_LENGTH, trim_whitespace=True,
                                    error_messages={'blank': 'Indica el motivo.',
                                                    'required': 'Indica el motivo.'})
+
+
+class ReminderSerializer(serializers.ModelSerializer):
+    """Recordatorio (HU-32, DS-58): tipo en palabras y la oportunidad para enlazarla."""
+
+    reminder_type_display = serializers.CharField(source='get_reminder_type_display',
+                                                  read_only=True)
+    agent = serializers.SerializerMethodField()
+    attended_by = serializers.SerializerMethodField()
+    opportunity = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Reminder
+        fields = (
+            'id', 'reminder_type', 'reminder_type_display', 'message', 'agent', 'is_attended',
+            'attended_at', 'attended_by', 'created_at', 'opportunity',
+        )
+        read_only_fields = fields
+
+    def get_agent(self, obj):
+        return user_display_name(obj.agent)
+
+    def get_attended_by(self, obj):
+        return user_display_name(obj.attended_by) if obj.attended_by else None
+
+    def get_opportunity(self, obj):
+        opportunity = obj.opportunity
+        return {
+            'id': opportunity.pk,
+            'contact_name': opportunity.contact.full_name,
+            'property_title': opportunity.property.title,
+            'status': opportunity.status,
+            'status_display': opportunity.get_status_display(),
+        }

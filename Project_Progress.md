@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): HU-32 implementada (DS-58) con D-06 resuelto en parte (comando manual, DT-230); **Ronda 13** (V-139 a V-145) redactada en Pendiente; DT-195 a DT-197, DT-230 y DT-231; C-14 para Marco; pruebas por app (sin la suite completa ni el build, por indicación de Pablo); commits por capa, sin push |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
@@ -92,6 +93,25 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (lote 10: HU-32 recordatorios y D-06; desde `develop` `7e2d185`, worktree `Urbanex-lote10`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones (2026-12-16), registradas como **DS-58** (Q1 a Q12, N1 a N4 y las precisiones 1 a 5). HU-32 = **URB-36** según Jira.
+- Modelo `Reminder` (`opportunities.0006`), servicio `reminders.py` y comando `generate_reminders` (idempotente, cierra solo lo que ya no aplica y actualiza el de documentos). "Nueva asignación" al abrir una oportunidad en los tres puntos de entrada. API para listar y atender. Panel en I-03 y sección en I-06A. `setup_reminders_demo` (6 casos).
+- Commits: `114e5b3` rangos DT · `5f440d4` modelo · `7e99739` servicio y comando · `54f5729` Nueva asignación · `a4ede0d` API y pruebas · `92b99bd` panel e I-06A · `0d6a6dd` I-03 (compartido, aparte) · `3b3e52d` datos de prueba · `bfa588e` punta a punta, más este commit de documentos.
+- Nuevos **DT-195** (umbrales fijos), **DT-196** (el asesor de la visita no recibe aviso propio), **DT-197** (vista global del admin), **DT-230** (sin programador) y **DT-231** (enganche de HU-28, Sebas); **C-14** para Marco; nota en **D-06**; rangos DT-230..259 (Pablo) y DT-200..229 (Sebas) en `AGENTS.md` §4. **Ronda 13** (V-139 a V-145) redactada en Pendiente.
+- Pruebas por app, sin la suite completa ni el build (Pablo necesitaba el equipo a las 18:00): resultados en Estándares §4 (2026-12-16).
+
+**Falta**
+- **Ronda 13:** la hace Pablo, el 2026-12-16 (la visita de #19 es el 17/12).
+- Suite completa y `npm run build`, con el permiso de Pablo. PostgreSQL No ejecutado (Nivel 1, DT-68).
+- Avisar a Sebas: `dashboard/page.tsx` (choque probable con el PR #30), DT-231 y su rango DT-200..229 (según Pablo, él avisa).
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Push y PR en borrador hacia `develop`**: por orden de Pablo (2026-12-16, DS-31), con lo hecho hasta aquí. El PR sigue en borrador hasta la Ronda 13, la suite completa, el build y la auditoría; pasarlo a listo o fusionarlo, solo con orden de Pablo.
+
+**Siguiente paso**
+- Pablo hará la Ronda 13 más adelante. Si no es el 2026-12-16, antes hay que rehacer la base del worktree (la visita de #19 deja de ser "mañana"). Después: suite completa, build y auditoría §11.
 
 ### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: auditoría §11 del PR #34 y sus hallazgos)
 
@@ -2362,6 +2382,151 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo | 2026-12-15; capturas 23:55 | Captador (`asesor.captador.demo`): "No hay documentos con problemas ni por vencer." y todos los filtros en 0 (`evidencias\lote9\V-138_a (1).png`). Admin: "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 23 (la guía dice 25: ver la nota de V-137) y, en cada una, "Asesor: asesor.demo" (`evidencias\lote9\V-138_B.png`) | Aprobado |
+
+### Ronda 13 — Lote 10: HU-32 (recibir y atender recordatorios) y D-06 (rama `feat/URB-36-HU-32-recordatorios-lote10`)
+
+> **Estado (2026-12-16): las 7 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (sugerido: `evidencias\lote10\`), fuera del repo. Hay una por criterio (DS-35). Reglas: DS-58. Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Preparación** (ya hecha por Claude Code el 2026-12-16 en el worktree `C:\Users\Pablo\Desktop\Urbanex-lote10`):
+> - `backend/.env` copiado de la carpeta principal, con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
+> - Base nueva del worktree con todas las migraciones (incluida `opportunities.0006_reminder`) y los datos de `setup_demo_data`, `setup_comparables_demo`, `setup_catalog_demo`, `setup_visits_demo`, `setup_reservation_demo`, `setup_closing_demo`, `setup_documents_demo` y `setup_reminders_demo --agent-id 2` (admin id 1).
+> - Claude Code corrió `generate_reminders` una vez para probarlo y después **borró esos 5 recordatorios** (los había creado él): la base queda solo con la "Nueva asignación" de #21, para que tu primera corrida los cree.
+> - **Hazla el 2026-12-16 (desde las 00:00 hasta las 23:59 de Ecuador).** La visita de #19 es el 17/12/2026 a las 10:00: otro día ya no es "mañana" y V-139 cambia. Para repetirla otro día, pide una base nueva.
+> - Para arrancar, cierra antes los servidores de los otros worktrees (puertos 8000 y 3000). En PowerShell:
+>   - backend: `cd C:\Users\Pablo\Desktop\Urbanex-lote10\backend`, luego `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'` y `pipenv run python manage.py runserver`;
+>   - el comando, en otra terminal con el mismo `cd` y `$env:PIPENV_PIPFILE`: `pipenv run python manage.py generate_reminders`;
+>   - frontend: `cd C:\Users\Pablo\Desktop\Urbanex-lote10\frontend` y `npm run dev`; abre `http://localhost:3000`.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades de la tabla;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), que no lleva ninguna de ellas.
+>
+> **Datos** (contactos ficticios; ids de la base del worktree al 2026-12-16):
+>
+> | Oportunidad | Contacto | Inmueble | Situación | Qué debe pasar | Para |
+> |---|---|---|---|---|---|
+> | #18 | Demo Recordatorio Andrea | #60 Casa oportunidad inactiva | Contacto inicial, sin actividad desde el 06/12/2026 | Inactividad | V-139, V-140, V-145 |
+> | #19 | Demo Recordatorio Bernardo | #61 Departamento visita mañana | Visita programada; visita Programada el 17/12/2026 a las 10:00 | Visita mañana | V-139, V-140 |
+> | #20 | Demo Recordatorio Camila | #62 Casa predial por vencer | Evaluación documental; el predial vence el 26/12/2026 | Documento por vencer | V-139, V-141 |
+> | #21 | Demo Recordatorio Daniel | #63 Departamento recién asignado | Contacto inicial, abierta por el admin para el asesor | Nueva asignación (ya existe) | V-140 |
+> | #22 | Demo Recordatorio Elisa | #64 Casa ya cerrada | Cierre, sin actividad desde hace 30 días | Nada | V-139, V-142 |
+> | #23 | Demo Recordatorio Fernando | #65 Local oportunidad perdida | Perdida, sin actividad desde hace 30 días | Nada | V-139, V-142 |
+> | #13 y #16 | Ana y Diego (lote 9) | #55 y #58 | Corretaje que vence el 05/01/2027; gravámenes vencido el 15/12/2026 | Documento por vencer (también aparecen) | V-139 |
+>
+> **Orden sugerido:** V-139 → V-140 → V-141 → V-142 → V-144 → V-143 → V-145.
+
+### V-139 · HU-32 — El comando crea solo lo que aplica y no duplica
+
+**Pasos:**
+1. Con el backend apagado o encendido, corre `pipenv run python manage.py generate_reminders` (preparación).
+2. Córrelo otra vez.
+
+**Resultado esperado:**
+- ¿La primera corrida dice "Recordatorios creados: Inactividad 1, Visita mañana 1, Documento por vencer 3. Actualizados: 0. Cerrados automáticamente: 0."? (Los 3 de documentos son #20, #13 y #16.)
+- ¿La segunda dice "Inactividad 0, Visita mañana 0, Documento por vencer 0" y nada actualizado ni cerrado?
+- ¿#22 (Cierre) y #23 (Perdida) no tienen recordatorios? (se ve en V-142)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-140 · HU-32 — El panel del asesor (I-03) muestra los recordatorios con su tipo, fecha, enlace y contador
+
+**Pasos:**
+1. Entra como **asesor** a `http://localhost:3000/dashboard` ("Mis propiedades").
+2. Mira la sección "Recordatorios", arriba de la lista.
+3. Pulsa "Ver oportunidad #18 (Contacto inicial)".
+
+**Resultado esperado:**
+- ¿Ves 6 recordatorios y el contador "6" con "6 recordatorios pendientes"?
+- ¿Cada uno trae el tipo en palabras (Inactividad, Visita mañana, Documento por vencer, Nueva asignación), la fecha y hora de creación en hora de Ecuador y el mensaje con **fechas** ("Sin actividad desde el 06/12/2026…", "Visita programada el 17/12/2026 a las 10:00…", "…Comprobante del predial vence el 26/12/2026…"), nunca "en N días"?
+- ¿Los de documentos traen además "Ver alertas de documentos"?
+- ¿El enlace abre I-06A de #18?
+- ¿Ningún texto lleva códigos como HU-32 o RF-16?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-141 · HU-32 — Atender: desaparece, baja el contador y no vuelve al correr el comando
+
+**Pasos:**
+1. Como **asesor**, en el panel de "Mis propiedades", pulsa **"Atender"** en el recordatorio de **#20 (Camila, Documento por vencer)**.
+2. Recarga la página.
+3. Corre `generate_reminders` otra vez y recarga.
+
+**Resultado esperado:**
+- ¿El recordatorio desaparece y el contador baja a 5?
+- ¿Tras recargar sigue sin aparecer?
+- ¿Tras correr el comando sigue sin aparecer (el predial es la misma versión: no se repite)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-142 · HU-32 — I-06A muestra los recordatorios de esa oportunidad; Cierre y Perdida no tienen
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#19 (Bernardo)**: sección "Recordatorios", debajo de los datos del contacto.
+2. Abre **#22 (Elisa, Cierre)** y **#23 (Fernando, Perdida)**.
+3. Como **admin** abre **#19**.
+
+**Resultado esperado:**
+- ¿En #19 ves solo "Visita mañana", con "1 recordatorio pendiente en esta oportunidad" y el botón "Atender"?
+- ¿En #22 y #23 dice "Esta oportunidad no tiene recordatorios pendientes."?
+- ¿El admin también ve el de #19 en I-06A?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-143 · HU-32 — "Nueva asignación" al momento, salvo que el asesor la abra para sí mismo
+
+**Pasos:**
+1. Como **admin**, abre una oportunidad nueva ("+ Abrir oportunidad" en la cartera) con un contacto inventado, sobre un inmueble disponible del asesor demo y con responsable **asesor.demo**.
+2. Cierra sesión y entra como **asesor**: mira el panel de "Mis propiedades".
+3. Como **asesor**, abre otra oportunidad para ti mismo y vuelve al panel.
+
+**Resultado esperado:**
+- ¿Tras el paso 1, el asesor ve al momento (sin correr el comando) un "Nueva asignación" con "…abierta por admin.demo, el 16/12/2026."?
+- ¿La que abrió el asesor para sí mismo **no** crea un aviso?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-144 · HU-32 — Cada uno ve lo suyo; lo ajeno no se ve (dos capas)
+
+**Pasos:**
+1. Entra como **captador** (`asesor.captador.demo@urbanex.test`) a "Mis propiedades".
+2. Escribe en la barra `http://localhost:3000/dashboard/opportunities/18`.
+3. Entra como **admin** a "Mis propiedades".
+4. La segunda capa (404 si alguien llama a la API por un recordatorio ajeno; 400 si ya está atendido) la cubren `test_foreign_or_missing_reminder_is_404` y `test_attending_twice_is_400` de `ReminderApiTests`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El captador ve "No tienes recordatorios pendientes." (no ve los del asesor demo)?
+- ¿#18 le sale como no encontrada?
+- ¿El admin, en su panel, ve solo los suyos (ninguno)? La vista de todo el equipo queda para después (DT-197).
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
+
+### V-145 · HU-32 — Con actividad nueva, la Inactividad se cierra sola
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#18 (Andrea)** y registra una nota ("Llamé a la clienta").
+2. Corre `generate_reminders` y recarga el panel de "Mis propiedades".
+3. Córrelo otra vez.
+
+**Resultado esperado:**
+- ¿La corrida del paso 2 dice "Cerrados automáticamente: 1" y el de Inactividad de #18 ya no está en el panel?
+- ¿En el paso 3 no vuelve (la nota es de hoy y el umbral de Contacto inicial es de 3 días)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| | | | Pendiente |
 
 ## Estado actual (2026-11-02)
 
