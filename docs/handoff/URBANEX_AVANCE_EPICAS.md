@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): §6, DS-55 en la fila C-02; §5G, errata en la fila DS-56 |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): sección del motor, columna Valid.: ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (2026-12-13; V-131 con observación); fila nueva para DS-56 (HU-53, URB-13). Sin cambio de HU ni puntos |
@@ -426,15 +427,15 @@ Las decisiones están en DS-57. Criterios: los del Anexo 2 para HU-37 (Estado de
 
 | HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
 |---|---|:-:|:-:|:-:|---|
-| HU-37 | Solo el administrador valida (aprueba o rechaza con motivo) | ✔ | ✔ (SQLite) | Pendiente | `DocumentValidationApiTests` (7), `ReviewDocumentServiceTests` (8); V-133 y V-134 Pendiente |
-| HU-37 | Un documento rechazado o faltante bloquea el avance (y el cierre, DT-172) | ✔ | ✔ (SQLite) | Pendiente | `ClosingDocumentsStatusTests` (7), `AdvanceWithDocumentsApiTests` (4), `ClosingDocumentsBlockTests` (5), `ClosingDocumentsEndToEndTests` (1); V-135 y V-136 Pendiente. Arriendo: No verificado hasta el PR #30 |
-| HU-39 | Aviso de faltantes y de vencimiento en 30 días o menos | ✔ | ✔ (SQLite) | Pendiente | `DocumentAlertsServiceTests` (7), `DocumentAlertsApiTests` (3); V-137 y V-138 Pendiente |
+| HU-37 | Solo el administrador valida (aprueba o rechaza con motivo) | ✔ | ✔ (SQLite) | ✔ (V-133 y V-134, Pablo, 2026-12-15) | `DocumentValidationApiTests` (7), `ReviewDocumentServiceTests` (8); ~~V-133 y V-134 Pendiente~~ V-133 y V-134 Aprobado (Pablo, 2026-12-15) |
+| HU-37 | Un documento rechazado o faltante bloquea el avance (y el cierre, DT-172) | ✔ | ✔ (SQLite) | ✔ venta (V-135 y V-136, Pablo, 2026-12-15) | `ClosingDocumentsStatusTests` (7), `AdvanceWithDocumentsApiTests` (4), `ClosingDocumentsBlockTests` (5), `ClosingDocumentsEndToEndTests` (1); ~~V-135 y V-136 Pendiente~~ V-135 y V-136 Aprobado (Pablo, 2026-12-15). Arriendo: No verificado hasta el PR #30 |
+| HU-39 | Aviso de faltantes y de vencimiento en 30 días o menos | ✔ | ✔ (SQLite) | ✔ (V-137 con nota y V-138, Pablo, 2026-12-15) | `DocumentAlertsServiceTests` (7), `DocumentAlertsApiTests` (3); ~~V-137 y V-138 Pendiente~~ V-137 y V-138 Aprobado (Pablo, 2026-12-15). Nota de V-137: "Por vencer" estaba en 0 porque #13 ya se había cerrado; el aviso de 30 días se vio en I-06A ("Vence en 19 días") y en la página lo cubre `test_problems_and_the_30_day_window` |
 
 | Métrica | Valor |
 |---|---|
-| Criterios del lote 9 (EP-6) | 3/3 implementados y verificados; 0/3 validados (Ronda 12, V-133 a V-138, Pendiente) |
-| HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta la validación de Pablo, la auditoría §11 y el merge |
-| Relacionados (sin puntos nuevos) | DT-164 y DT-172 Resuelto en código (validación Pendiente); vigencia de los documentos con el día de Ecuador (DS-57) |
+| Criterios del lote 9 (EP-6) | 3/3 implementados y verificados; ~~0/3 validados~~ 3/3 validados (Ronda 12, V-133 a V-138, 6 de 6 Aprobado por Pablo, 2026-12-15; venta) |
+| HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta ~~la validación de Pablo,~~ la auditoría §11 y el merge (validación de Pablo hecha el 2026-12-15) |
+| Relacionados (sin puntos nuevos) | ~~DT-164 y DT-172 Resuelto en código (validación Pendiente)~~ DT-164 (venta) y DT-172 **Resuelto** (Ronda 12, 2026-12-16); vigencia de los documentos con el día de Ecuador (DS-57) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
 ## 6. Bloqueos y dependencias que afectan al avance
