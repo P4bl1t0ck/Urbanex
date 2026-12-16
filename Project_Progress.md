@@ -103,7 +103,7 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
   - (4) Nota en **DS-57**: rechazado y vencido a la vez se muestra "Rechazado" (regla confirmada por Pablo).
   - (5) Constancia en DS-57 y GPS: según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/`.
 - Primero las 4 pruebas nuevas (`Ran 4 tests`, OK); después la suite completa: `Ran 581 tests in 1213.612s`, **OK**; `makemigrations --check` sin cambios. Frontend sin cambios. PostgreSQL No ejecutado (Nivel 1, DT-68).
-- Commits de pruebas y de documentación, push y 2 comentarios en el PR #34 por orden de Pablo (2026-12-16). El PR sigue en borrador.
+- Commits de pruebas y de documentación, push y 2 comentarios en el PR #34 por orden de Pablo (2026-12-16). El PR ya estaba listo: Pablo lo pasó de borrador a listo el 2026-12-16 a las 06:09 UTC (lo confirmó él; el comentario 2 del PR lo menciona como errata de esta nota, ya corregida).
 
 **Falta**
 - Avisar a Sebas de **DT-190** (pendiente, según Pablo).
@@ -111,7 +111,7 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - **Arriendo: No verificado** hasta el PR #30.
 
 **Siguiente paso**
-- Que Pablo decida si pasa el PR #34 a listo.
+- Pablo revisa y fusiona el PR #34 hacia `develop` (el PR lo abre y lo fusiona la persona, `AGENTS.md` §5).
 
 ### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: registro de la Ronda 12, push y PR en borrador)
 
