@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: mejoras de inicio `/`, buscador multi-campo y enlace `wa.me` con V-49 **Aprobado** por Sebas; métricas sin cambio (rama sin fusionar en `develop`) |
+| Última actualización · URB-16 Bloque 2 (V-50 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: mejoras de inicio `/`, buscador multi-campo y enlace `wa.me` con V-50 **Aprobado** por Sebas; métricas sin cambio (rama sin fusionar en `develop`) |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · §5E: **4/4 criterios validados** (Ronda 10 completa: V-107 tras `51db8d2` y V-108 con observación); DT-158 y DT-163 validados; sigue **0/2 HU · 0/6 pts** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · §5E: **2/4 criterios validados** (HU-35 con V-104 y V-105 Aprobado por Pablo, 2026-12-01); HU-36 con V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente; V-110 a V-112 Aprobado; sigue 0/2 HU · 0/6 pts hasta la auditoría §11 y el merge |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva §5E (EP-6, HU-35 y HU-36; DS-53): **4/4 criterios implementados y verificados, 0/4 validados** (V-104 a V-108 Pendiente); **0/2 HU · 0/6 pts** completas (Pruebas). HU-29 sigue Listo; la repetición de V-91 a V-93 (V-110 a V-112) se registra en §5E |

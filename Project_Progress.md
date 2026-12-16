@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: V-49 **Aprobado** por Sebas (4 capturas locales en `evidence/URB-16/`) y cabeceras §10 actualizadas en `docs/handoff/`; pendiente aviso a Pablo por compartidos (`SiteNav.tsx`, `users/views.py`) e integración de `develop` tras HU-11 |
+| Última actualización · URB-16 Bloque 2 (V-50 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: V-50 **Aprobado** por Sebas (4 capturas locales en `evidence/URB-16/`) y cabeceras §10 actualizadas en `docs/handoff/`; aviso a Pablo realizado por compartidos (`SiteNav.tsx`, `users/views.py`); pendiente integración de `develop` tras HU-11 |
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
@@ -2217,7 +2217,7 @@ Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo
 
 ---
 
-### V-49 · URB-16 / URB-15 — Buscador multi-campo, Inicio `/` y enlace WhatsApp (Bloque 2)
+### V-50 · URB-16 / URB-15 — Buscador multi-campo, Inicio `/` y enlace WhatsApp (Bloque 2)
 
 **Estado:** Aprobado por Sebas el 2026-12-15
 
@@ -2228,7 +2228,7 @@ Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo
 
 | Caso | Quién | Fecha y hora | Qué observó | Resultado y ruta de evidencia |
 |---|---|---|---|---|
-| V-49.1 (Inicio y SiteNav) | Sebas | 2026-12-15, 03:05 | Inicio `/` muestra el buscador en franja horizontal sin `(opcional)`, `Limpiar búsqueda` solo aparece al ingresar texto o filtro y la marca `"Urbanex"` en `SiteNav` navega a `/`. | Aprobado · `evidence/URB-16/V-49-1-inicio-sitenav.png` |
-| V-49.2 (3 recientes en `/`) | Sebas | 2026-12-15, 03:10 | Debajo del pliegue en `/` se muestra una fila con 3 propiedades recientes reales de la API (y respaldo de 3 bloques informativos cuando aplica). | Aprobado · `evidence/URB-16/V-49-2-recientes-inicio.png` |
-| V-49.3 (Buscador multi-campo) | Sebas | 2026-12-15, 03:15 | El buscador en `/properties` filtra correctamente por palabras en título, descripción, ubicación y por identificador (`<id>` o `#<id>`), manteniendo compatibilidad con filtros y limpieza. | Aprobado · `evidence/URB-16/V-49-3-buscador-multicampo.png` |
-| V-49.4 (Enlace `wa.me`) | Sebas | 2026-12-15, 03:20 | En `/properties/[id]`, el botón de WhatsApp abre `wa.me` con mensaje prellenado que incluye título, código y el enlace directo a `/properties/<id>`. | Aprobado · `evidence/URB-16/V-49-4-whatsapp-enlace.png` |
+| V-50.1 (Inicio y SiteNav) | Sebas | 2026-12-15, 03:05 | Inicio `/` muestra el buscador en franja horizontal sin `(opcional)`, `Limpiar búsqueda` solo aparece al ingresar texto o filtro y la marca `"Urbanex"` en `SiteNav` navega a `/`. | Aprobado · `evidence/URB-16/V-50-1-inicio-sitenav.png` |
+| V-50.2 (3 recientes en `/`) | Sebas | 2026-12-15, 03:10 | Debajo del pliegue en `/` se muestra una fila con 3 propiedades recientes reales de la API (y respaldo de 3 bloques informativos cuando aplica). | Aprobado · `evidence/URB-16/V-50-2-recientes-inicio.png` |
+| V-50.3 (Buscador multi-campo) | Sebas | 2026-12-15, 03:15 | El buscador en `/properties` filtra correctamente por palabras en título, descripción, ubicación y por identificador (`<id>` o `#<id>`), manteniendo compatibilidad con filtros y limpieza. | Aprobado · `evidence/URB-16/V-50-3-buscador-multicampo.png` |
+| V-50.4 (Enlace `wa.me`) | Sebas | 2026-12-15, 03:20 | En `/properties/[id]`, el botón de WhatsApp abre `wa.me` con mensaje prellenado que incluye título, código y el enlace directo a `/properties/<id>`. | Aprobado · `evidence/URB-16/V-50-4-whatsapp-enlace.png` |

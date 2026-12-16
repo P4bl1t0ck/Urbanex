@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización · URB-16 Bloque 2 (V-49 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: `HomeSearch.tsx`, `app/page.tsx`, `WhatsAppContactButton.tsx`, `opportunityPipeline.ts` y compartidos `SiteNav.tsx` y `users/views.py` (pendiente avisar a Pablo); sección en §1 agregada; V-49 **Aprobado** por Sebas |
+| Última actualización · URB-16 Bloque 2 (V-50 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: `HomeSearch.tsx`, `app/page.tsx`, `WhatsAppContactButton.tsx`, `opportunityPipeline.ts` y compartidos `SiteNav.tsx` y `users/views.py` (aviso a Pablo realizado); sección en §1 agregada; V-50 **Aprobado** por Sebas |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
