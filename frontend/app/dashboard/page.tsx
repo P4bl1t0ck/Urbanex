@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Dialog from "@/components/Dialog";
+import RemindersPanel from "@/components/RemindersPanel";
 import type { LatLng } from "@/components/MapPicker";
 import { ApiError, authFetch } from "@/lib/api";
 import {
@@ -753,6 +754,8 @@ export default function DashboardPage() {
                </button>
              </div>
            </header>
+
+           <RemindersPanel />
 
            {notice && (
              <div
