@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import Contact, Opportunity, OpportunityInteraction, OpportunityStatusHistory
+from .models import (
+    CommissionAgreement,
+    Contact,
+    Opportunity,
+    OpportunityInteraction,
+    OpportunityStatusHistory,
+)
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
@@ -39,3 +45,10 @@ class OpportunityStatusHistoryAdmin(ReadOnlyAdmin):
 class OpportunityInteractionAdmin(ReadOnlyAdmin):
     list_display = ('opportunity', 'interaction_type', 'offered_price', 'author', 'created_at')
     list_filter = ('interaction_type',)
+
+
+@admin.register(CommissionAgreement)
+class CommissionAgreementAdmin(ReadOnlyAdmin):
+    # Lote 8 (DS-54): inmutable; solo se consulta.
+    list_display = ('opportunity', 'listing_agent', 'opportunity_agent', 'commission_percent',
+                    'commission_amount', 'registered_by', 'created_at')

@@ -2,10 +2,20 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
+| Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · auditoría §11 Apto con correcciones; PROC-07 pasos 1 a 4 (HU-40 a HU-43, URB-44 a URB-47) siguen en Pruebas hasta el merge del PR #31 |
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · PROC-07 pasos 1 a 4 (HU-40 a HU-43): Ronda 11 completa, **Aprobado** por Pablo (V-113 a V-122); siguen en Pruebas hasta la auditoría §11 y el merge del PR #31 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: PROC-07 pasos 1 a 4 (HU-40 a HU-43) con su código; en Pruebas (DS-54); Ronda 11 Pendiente (2026-12-13: Ronda 11 completa, 10 de 10; auditoría §11 Apto con correcciones, corregida en este commit) |
+| Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · PROC-06 pasos 1 (HU-35) y 2 (HU-36): Ronda 10 completa, **Aprobado** por Pablo (V-104 a V-108); siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
+| Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · PROC-06 paso 2 (HU-36): la descarga de versiones reemplazadas corregida (V-107). HU-35 y HU-36 siguen en Pruebas (Ronda 10: 7 de 9) |
+| Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: PROC-06 pasos 1 (HU-35) y 2 (HU-36) con su código; en Pruebas (DS-53); paso 2 en I-06A (I-13 queda para HU-38) |
+| Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: notas aditivas en PROC-04 (pasos 5 y 6) y PROC-05 (pasos 2 y 5) con la validación visual aprobada (V-96 a V-103); corrección C-4 de la auditoría §11 del PR #26 |
 | Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
 | Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
 | Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
 | Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
+| Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-01 paso 10 (HU-09) en **Listo** (nota aditiva) |
+| Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-04 pasos 5 y 6 (HU-21, HU-23) y PROC-05 pasos 2 y 5 (HU-33, HU-31) con su código; en Pruebas (DS-52) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
 | Última actualización HU-10 · integración de develop | 2026-11-13 · Integración de c420e56, conflictos documentales conservados y pruebas de HU-09 adaptadas a results; suite integrada en ejecución |
@@ -164,6 +174,8 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 | 9 | Publica (avalúo + corretaje) → Disponible | HU-53 | I-10B | `users/views.py` (`get_missing_publication_requirements`, `PropertyPublishView`, `PropertyPublicationRequirementsView`) · `POST auth/properties/<id>/publish/`, `GET auth/properties/<id>/publication-requirements/` · `app/dashboard/page.tsx` (`handlePublish`), `components/Dialog.tsx` | [HU-53](URBANEX_ESTADO_PROCESOS.md#hu-53) |
 | 10 | Actualiza precio/estado; No disponible con motivo | HU-09 | I-05, I-10 | **Parcial:** `PATCH auth/properties/<id>/` (`PropertyDetailView`) actualiza los datos; `PropertySerializer` tiene `unavailability_reason`, pero `status` es de solo lectura y no existe la acción para cambiar el estado (DT-44) | [HU-09](URBANEX_ESTADO_PROCESOS.md#hu-09) |
 
+> **Nota (2026-12-13, ronda del motor; DS-55 y DS-56):** pasos 5, 6 y 8 validados por Pablo el 2026-12-13 (V-123 a V-130 **Aprobado**). Paso 9 (HU-53, clave de Jira **URB-13**): desde DS-56 (2026-12-11) se publica con foto y corretaje; el avalúo aprobado es una referencia y su falta solo muestra una alerta (`get_publication_warnings`); V-131 **Aprobado** con observación y V-132 **Aprobado** (V-131 repetida a las 22:25 con #47, sin avalúo: **Aprobado**). Todos siguen en Pruebas hasta la auditoría §11 y el merge.
+
 ### PROC-02 · Exploración del portafolio
 
 | # | Paso | HU | Pantalla | Código | Estado |
@@ -204,8 +216,8 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 | 2 | El cliente ve los horarios libres | HU-18 | P-07 | No implementado | — |
 | 3 | Solicita la visita → oportunidad en Visita Programada | HU-19 | P-07 | `backend/apps/visits/services.py` (`request_visit`), `POST /api/visits/properties/<id>/request/`; `frontend/components/FreeSlotsPicker.tsx`, `VisitRequestForm.tsx` (rama sin fusionar, PR #21) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-19) |
 | 4 | Recibe la confirmación (correo o WhatsApp) | HU-20 | P-08 | `send_visit_notifications`, `GET /api/visits/public/<token>/`; `frontend/app/visits/[token]/` (rama sin fusionar, PR #21) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-20) |
-| 5 | Puede cancelar antes de la hora | HU-21 | P-08 | No implementado | — |
-| 6 | El asesor registra o reprograma visitas coordinadas | HU-23 | I-08 | No implementado | — |
+| 5 | Puede cancelar antes de la hora | HU-21 | P-08 | ~~No implementado~~ (2026-11-13) `cancel_visit`, `POST /api/visits/public/<token>/cancel/` (cliente, hasta 1 h antes) y `POST /api/visits/<id>/cancel/` (asesor o admin, con motivo); P-08 y agenda I-08 (rama sin fusionar, lotes 5 y 6, DS-52) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-21) |
+| 6 | El asesor registra o reprograma visitas coordinadas | HU-23 | I-08 | ~~No implementado~~ (2026-11-13) `register_coordinated_visit`, `reschedule_visit`, `POST /api/visits/coordinated/`, `POST /api/visits/<id>/reschedule/`; `frontend/components/ManualVisitDialog.tsx` en la agenda (rama sin fusionar, lotes 5 y 6, DS-52) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-23) |
 | 7 | Consulta su agenda | HU-24 | I-08 | No implementado | — |
 | 8 | Registra el resultado (realizada habilita el avance) | HU-25 | I-08 | `record_outcome`, `POST /api/visits/<id>/outcome/`; modal en `frontend/app/dashboard/agenda/page.tsx` (rama sin fusionar, PR #21). El avance a En Negociación es de HU-29 | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-25) |
 
@@ -213,15 +225,19 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 
 **Nota (2026-11-11, merge del PR #21):** los pasos 3, 4 y 8 (HU-19, HU-20 y HU-25) pasan a **Listo**: PR #21 auditado y fusionado en `develop` (`5ed0e3b`, por Pablo). Donde las celdas dicen "rama sin fusionar, PR #21", ese código ya está en `develop`.
 
+**Nota (2026-11-13, lotes 5 y 6):** pasos 5 y 6 (HU-21 y HU-23) implementados y verificados en la rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`; en **Pruebas**, validación visual Pendiente (V-100 a V-103).
+
+**Nota (2026-11-25, Ronda 9):** pasos 5 y 6 (HU-21 y HU-23) con validación visual aprobada por Pablo (V-100 a V-103, `Project_Progress.md`). Siguen en **Pruebas** y en la rama sin fusionar hasta el merge del PR #26 (auditoría §11 apta con correcciones de documentación).
+
 ### PROC-05 · Seguimiento de la oportunidad
 
 | # | Paso | HU | Pantalla | Código | Estado |
 |---|---|---|---|---|---|
 | 1 | El asesor ve su cartera (admin: todas) con filtros | HU-34 | I-06 | ~~**Rama sin fusionar** (`feat/URB-30-34-HU-27-HU-34-oportunidades`):~~ (2026-11-04: fusionada en `develop` por el PR #15, `043cfb5`, DS-32) `opportunities/views.py` (`OpportunityViewSet.get_queryset`, `filter_opportunities`, `OpportunityPagination`), `opportunities/serializers.py` · `GET opportunities/` · `app/dashboard/opportunities/page.tsx`, `lib/opportunities.ts` | [HU-34](URBANEX_ESTADO_PROCESOS.md#hu-34) |
-| 2 | Consulta una oportunidad y su historial | HU-33 | I-06A | No implementado | — |
+| 2 | Consulta una oportunidad y su historial | HU-33 | I-06A | ~~No implementado~~ (2026-11-13) I-06A del lote 4 + documentos de la propiedad en la línea de tiempo (`OpportunityDetailSerializer.documents`, `buildTimeline`); DT-31 abierta (rama sin fusionar, lotes 5 y 6, DS-52) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-33) |
 | 3 | Avanza el estado hasta Pendiente de Cierre (precio final) | HU-29 | I-06A | ~~No implementado~~ (2026-11-09) `advance_status`, `POST /api/opportunities/<id>/status/`; `frontend/app/dashboard/opportunities/[id]/page.tsx` (rama sin fusionar, lote 4). Corte sin Reservada ni Evaluación documental (C-09) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-29) |
 | 4 | Registra interacciones y negociación (no cambia el precio público) | HU-30 | I-06A | ~~No implementado~~ (2026-11-09) `OpportunityInteraction` (`opportunities.0003`), `add_interaction`, `GET`/`POST /api/opportunities/<id>/interactions/`; I-06A (rama sin fusionar, lote 4) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-30) |
-| 5 | Marca Perdida con motivo | HU-31 | I-06A | No implementado | — |
+| 5 | Marca Perdida con motivo | HU-31 | I-06A | ~~No implementado~~ (2026-11-13) `mark_lost`, `POST /api/opportunities/<id>/lose/` (motivo de lista cerrada, DS-52); diálogo en I-06A (rama sin fusionar, lotes 5 y 6) | [Estado](URBANEX_ESTADO_PROCESOS.md#hu-31) |
 | 6 | Recibe recordatorios (inactividad, visita, documento, asignación) | HU-32 | I-03 | No implementado | — |
 | 7 | El admin asigna o reasigna con motivo | HU-28 | A-02 | No implementado | — |
 
@@ -229,12 +245,16 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 
 **Nota (2026-11-12, merge del PR #22, DT-157):** los pasos 3 y 4 (HU-29 y HU-30) pasan a **Listo**: PR #22 auditado (§11: apta según el comentario de Pablo en el PR #22, "Auditoría §11: apta, 12-nov", publicado el 2026-11-13) y fusionado en `develop` (`c64b41a`). Donde las celdas dicen "rama sin fusionar, lote 4", ese código ya está en `develop`.
 
+**Nota (2026-11-13, lotes 5 y 6):** pasos 2 y 5 (HU-33 y HU-31) implementados y verificados en la rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`; en **Pruebas**, validación visual Pendiente (V-96 a V-99).
+
+**Nota (2026-11-25, Ronda 9):** pasos 2 y 5 (HU-33 y HU-31) con validación visual aprobada por Pablo (V-96 a V-99, `Project_Progress.md`). Siguen en **Pruebas** y en la rama sin fusionar hasta el merge del PR #26 (auditoría §11 apta con correcciones de documentación).
+
 ### PROC-06 · Reserva y documentación
 
 | # | Paso | HU | Pantalla | Código | Estado |
 |---|---|---|---|---|---|
-| 1 | Registra el abono → inmueble Reservado | HU-35 | I-06A | No implementado | — |
-| 2 | Carga y reemplaza documentos (versionados) | HU-36 | I-13 | **Parcial:** se reutiliza el versionado de HU-03, `documents/models.py` (`Document.upload_new_version`) · `POST documents/`; sin vínculo con la oportunidad | — |
+| 1 | Registra el abono → inmueble Reservado | HU-35 | I-06A | ~~No implementado~~ **(2026-11-28, lote 7)** `opportunities/models.py` (`ReservationDeposit`), `opportunities/services.py` (`register_reservation`, `is_frozen`) · `POST opportunities/<id>/reservation/`; 409 `property_reserved` también en `visits/views.py` (franjas, solicitud y visita coordinada); formulario en `frontend/app/dashboard/opportunities/[id]/page.tsx` | [HU-35](URBANEX_ESTADO_PROCESOS.md#hu-35) |
+| 2 | Carga y reemplaza documentos (versionados) | HU-36 | I-13 | ~~**Parcial:** se reutiliza el versionado de HU-03, `documents/models.py` (`Document.upload_new_version`) · `POST documents/`; sin vínculo con la oportunidad~~ **(2026-11-28, lote 7)** `documents/models.py` (`Document.opportunity`, regla "exactamente uno"), `opportunities/services.py` (`upload_transaction_document`) · `GET/POST documents/?opportunity=<id>`, `GET documents/<id>/file/`; sección "Documentos de la transacción" en I-06A (DS-53; I-13 queda para HU-38) **(2026-12-02, Ronda 10)** `documents/views.py`: `GET documents/<id>/file/` también descarga versiones reemplazadas (corrección de V-107; mismos permisos) | [HU-36](URBANEX_ESTADO_PROCESOS.md#hu-36) |
 | 3 | El admin aprueba o rechaza (bloquea el avance) | HU-37 | I-13 | **Parcial:** solo el modelo, `documents/models.py` (`Document.validate_document`); sin endpoint ni pantalla | [HU-37](URBANEX_ESTADO_PROCESOS.md#hu-37) |
 | 4 | Consulta documentos por tipo (URL firmada) | HU-38 | I-13 | **Parcial:** descarga protegida provisional, `documents/views.py` (`DocumentViewSet.file`) · `GET documents/<id>/file/`; sin URL firmada | — |
 | 5 | Recibe alertas de faltantes o por vencer (≤ 30 días) | HU-39 | I-13, I-03 | **Parcial:** `documents/models.py` (`EXPIRATION_ALERT_DAYS`, `expiring_soon`, `is_expiring_soon`); sin alertas ni pantalla | — |
@@ -243,10 +263,12 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 
 | # | Paso | HU | Pantalla | Código | Estado |
 |---|---|---|---|---|---|
-| 1 | El admin confirma el cierre y el precio final | HU-40 | A-03 | No implementado | — |
-| 2 | Si hay co-intermediación, registra la comisión | HU-41 | A-03 | No implementado | — |
-| 3 | Revierte una reserva caída y avisa a interesados | HU-42 | A-03 | No implementado | — |
-| 4 | Reabre una oportunidad cerrada | HU-43 | A-03 | No implementado | — |
+| 1 | El admin confirma el cierre y el precio final | HU-40 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`confirm_closing`, `finalize_closing`, `return_to_agent`) · `POST opportunities/<id>/close/` y `POST opportunities/<id>/return/`; cola `GET opportunities/?queue=closing`; `frontend/components/ClosingAdminPanel.tsx` en I-06A y botón "Cola de cierre" en `frontend/app/dashboard/opportunities/page.tsx`. En Pruebas (DS-54) | [HU-40](URBANEX_ESTADO_PROCESOS.md#hu-40) |
+| 2 | Si hay co-intermediación, registra la comisión | HU-41 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/models.py` (`CommissionAgreement`, migración `0005`), `opportunities/services.py` (`register_commission`) · `POST opportunities/<id>/commission/`; formulario en `ClosingAdminPanel.tsx`. En Pruebas | [HU-41](URBANEX_ESTADO_PROCESOS.md#hu-41) |
+| 3 | Revierte una reserva caída y avisa a interesados | HU-42 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`revert_reservation`; aviso: gancho `notify_interest_list` vacío hasta HU-14) · `POST opportunities/<id>/revert-reservation/`; botón en `ClosingAdminPanel.tsx`. En Pruebas | [HU-42](URBANEX_ESTADO_PROCESOS.md#hu-42) |
+| 4 | Reabre una oportunidad cerrada | HU-43 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`reopen_closing`) · `POST opportunities/<id>/reopen/`; botón en `ClosingAdminPanel.tsx`. En Pruebas | [HU-43](URBANEX_ESTADO_PROCESOS.md#hu-43) |
+
+> **(2026-12-11, nota añadida, Ronda 11 completa)** Pasos 1 a 4 (HU-40 a HU-43): validación visual **Aprobado** por Pablo (V-113 a V-122, 2026-12-08 y 2026-12-11), incluido el recorrido de punta a punta (V-122: captación, publicación con avalúo, visita, negociación, reserva, documentos, cierre, reapertura y reversión; inmueble #49, oportunidad #13). Observaciones en DT-178 a DT-187. Siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #31; arriendo No verificado hasta el PR #30.
 
 ### PROC-08 · Administración, supervisión y auditoría
 
@@ -361,6 +383,10 @@ RF sin HU propia: **RF-14** (auditoría) se alimenta de RF-01, 05, 06, 07, 08, 1
 - **Al cerrar una HU:** no se toca este archivo (el estado está en los enlaces). Solo se actualiza si cambia el mapa, el corte del 60 % o un proceso.
 - **Al implementar un paso:** completar la columna **Código** de §4 con los archivos y el endpoint (sin números de línea).
 - **Si se decide algo del §6:** registrar la decisión en [Deuda técnica](URBANEX_DEUDA_TECNICA.md) (DS-xx) y enlazarla aquí.
+
+### Actualización aditiva PROC-01 / HU-09 — 2026-11-13 (merge del PR #24)
+
+PROC-01 paso 10 (HU-09) pasa a **Listo**: V-45 aprobada por Sebas (2026-11-10), PR #24 auditado (§11: apta, según Pablo, 2026-11-13) y fusionado en `develop` (`c420e56`, 2026-11-13). El código de la nota del 2026-11-09 ya está en `develop`.
 
 
 ### HU-10 — distribución de controles (2026-11-13)

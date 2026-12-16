@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.http import FileResponse
 from rest_framework import mixins, permissions, viewsets
 from rest_framework.decorators import action
@@ -20,23 +21,39 @@ class DocumentViewSet(mixins.ListModelMixin,
                                                              issue_date, expiration_date, is_critical
     GET  /api/documents/<uuid>/                           -> metadatos
     GET  /api/documents/<uuid>/file/                      -> descarga protegida por permisos
+                                                             (tambien de versiones reemplazadas)
+
+    HU-36 (DS-53), documentos de la transaccion (Document.opportunity):
+    GET  /api/documents/?opportunity=<id>[&all_versions=1] -> los de la oportunidad
+    POST /api/documents/  multipart con opportunity en vez de property; ajena o inexistente: 404
+    El asesor ve los de su propiedad (captador) y los de sus oportunidades (asignado); el
+    captador no ve los de una oportunidad de otro asesor. El admin, todos.
     '''
     permission_classes = [permissions.IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Document.objects.select_related('uploaded_by', 'property')
+        queryset = Document.objects.select_related('uploaded_by', 'property', 'opportunity')
         # Permiso por objeto: el asesor nunca ve expedientes ajenos (RNF-04).
         if user.role != 'admin':
-            queryset = queryset.filter(property__agent=user)
+            queryset = queryset.filter(Q(property__agent=user)
+                                       | Q(opportunity__assigned_agent=user))
 
         property_id = self.request.query_params.get('property')
         if property_id:
             if not property_id.isdigit():
                 return queryset.none()
             queryset = queryset.filter(property_id=property_id)
-        if self.request.query_params.get('all_versions') != '1':
+        opportunity_id = self.request.query_params.get('opportunity')
+        if opportunity_id:
+            if not opportunity_id.isdigit():
+                return queryset.none()
+            queryset = queryset.filter(opportunity_id=opportunity_id)
+        # Solo el listado se limita a la version vigente. El detalle y la descarga buscan por id
+        # dentro de lo que el usuario puede ver, asi que una version reemplazada sigue
+        # descargable para su asesor y el admin, y un ajeno sigue con 404 (V-107).
+        if self.action == 'list' and self.request.query_params.get('all_versions') != '1':
             queryset = queryset.filter(is_current_version=True)
         return queryset
 
