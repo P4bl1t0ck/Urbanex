@@ -107,10 +107,11 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - **Ronda 13:** la hace Pablo, el 2026-12-16 (la visita de #19 es el 17/12).
 - Suite completa y `npm run build`, con el permiso de Pablo. PostgreSQL No ejecutado (Nivel 1, DT-68).
 - Avisar a Sebas: `dashboard/page.tsx` (choque probable con el PR #30), DT-231 y su rango DT-200..229 (según Pablo, él avisa).
-- **Auditoría §11** en un chat nuevo de solo lectura. Push y PR solo con la orden de Pablo.
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Push y PR en borrador hacia `develop`**: por orden de Pablo (2026-12-16, DS-31), con lo hecho hasta aquí. El PR sigue en borrador hasta la Ronda 13, la suite completa, el build y la auditoría; pasarlo a listo o fusionarlo, solo con orden de Pablo.
 
 **Siguiente paso**
-- Suite completa y build cuando Pablo lo autorice; luego la Ronda 13.
+- Pablo hará la Ronda 13 más adelante. Si no es el 2026-12-16, antes hay que rehacer la base del worktree (la visita de #19 deja de ser "mañana"). Después: suite completa, build y auditoría §11.
 
 ### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: auditoría §11 del PR #34 y sus hallazgos)
 
