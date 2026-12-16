@@ -902,6 +902,7 @@ Pruebas:55/55 frontend, tipos/lint/build exit0, build16/16. Helper nuevo cubre f
 | **DT-127** | La reversa de `users.0010_property_operation_type` no restaura las cantidades anteriores de habitaciones/baños en terrenos (hoy solo hay nota en Deuda:672) | **Confirmado (limitación de migración de datos)** | Documentado para no revertir `users.0010` en producción sin respaldo previo |
 | **DT-128** | Falta validación de tamaño máximo y formato real de las fotos subidas (`backend/apps/users/serializers.py:357`), lo que puede enviar archivos inválidos o pesados a Cloudinary | **Confirmado (P2)** | Validar tamaño en bytes y tipo real de imagen en el serializer antes de guardar en `PublicMediaStorage` |
 | **DT-129** | Uso de teselas públicas de OpenStreetMap en `frontend/components/PropertyLocationMap.tsx:25` | **Confirmado (política de uso y atribución)** | Mantener atribución visible en MVP y evaluar proveedor comercial de teselas si pasa a tráfico productivo alto |
+| **DT-130** | En `PropertyImageViewSet.destroy` (`backend/apps/users/views.py:184-191`), el almacenamiento local usa `transaction.on_commit(...)`, pero el borrado remoto en Cloudinary (`cloudinary/...`) se ejecuta dentro de `transaction.atomic()` antes del `COMMIT` para poder revertir la BD y devolver `503` si falla el proveedor | **Confirmado (tradeoff aceptado)** | Evaluar en avance posterior un borrado asíncrono o cola de limpieza si la transacción externa llega a revertirse tras borrar en Cloudinary |
 
 ### Adendas sobre filas existentes (2026-12-09, cierre HU-11)
 
