@@ -35,6 +35,7 @@ from .services import (
     WEB_FORM_NOTE_PREFIX,
     WEB_FORM_OPENING_REASON,
     accepts_transaction_documents,
+    advance_blocker,
     closing_documents_status,
     document_alerts,
     is_frozen,
@@ -2593,6 +2594,28 @@ class ClosingDocumentsStatusTests(DocumentsTestMixin, TestCase):
         self.assertEqual((predial['days_to_expiration'], predial['expiring_soon']), (0, True))
         self.assertFalse(self.status_info(today=today + timedelta(days=1))['ready'])
 
+    def test_the_block_uses_the_ecuador_night_not_utc(self):
+        # Auditoria §11 del PR #34, hallazgo 3c (DT-01, DS-57 Q4 b): sin pasar today, con la hora
+        # fijada. De 19:00 a 23:59 de Ecuador ya es el dia siguiente en UTC; el ultimo dia de
+        # vigencia (13-12) todavia vale y el 14-12 ya esta vencido.
+        utc = ZoneInfo('UTC')
+        self.documents(expirations={'PREDIAL': datetime(2026, 12, 13).date()})
+        last_day = (datetime(2026, 12, 14, 0, 0, tzinfo=utc),    # 19:00 del 13-12 en Ecuador
+                    datetime(2026, 12, 14, 4, 59, tzinfo=utc))   # 23:59 del 13-12 en Ecuador
+        next_day = (datetime(2026, 12, 14, 5, 0, tzinfo=utc),    # 00:00 del 14-12 en Ecuador
+                    datetime(2026, 12, 15, 0, 0, tzinfo=utc))    # 19:00 del 14-12 en Ecuador
+        for now in last_day + next_day:
+            with self.subTest(now=now.isoformat()):
+                with mock.patch('django.utils.timezone.now', return_value=now):
+                    info = self.status_info()
+                    blocker = advance_blocker(Opportunity.objects.get(pk=self.opp.pk))
+                predial = info['items'][3]
+                if now in last_day:
+                    self.assertEqual((info['ready'], predial['state'], blocker), (True, 'ok', ''))
+                else:
+                    self.assertEqual((info['ready'], predial['state']), (False, 'expired'))
+                    self.assertIn('Comprobante del predial (venció el 13/12/2026)', blocker)
+
     def test_rejected_weighs_more_than_expired(self):
         self.documents(statuses={'PREDIAL': RECHAZADO},
                        expirations={'PREDIAL': local_today() - timedelta(days=3)})
@@ -2800,6 +2823,22 @@ class ReviewDocumentServiceTests(DocumentsTestMixin, TestCase):
         self.review()
         self.assertEqual(mail.outbox, [])
 
+    def test_a_failed_email_keeps_the_rejection_and_is_logged(self):
+        # Auditoria §11 del PR #34, hallazgo 2 (Q7 a): el correo sale despues del commit; si
+        # falla, el rechazo se conserva y el error queda en el log.
+        with mock.patch('apps.opportunities.services.send_mail',
+                        side_effect=RuntimeError('SMTP caído')) as send, \
+                self.assertLogs('apps.opportunities.services', level='ERROR') as logs:
+            document = self.review('GRAVAMENES', approved=False, reason='Es de otro inmueble.')
+        send.assert_called_once()
+        self.assertEqual(document.validation_status, RECHAZADO)
+        stored = Document.objects.get(pk=self.docs['GRAVAMENES'].pk)
+        self.assertEqual((stored.validation_status, stored.rejection_reason, stored.validated_by),
+                         (RECHAZADO, 'Es de otro inmueble.', self.admin))
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f'No se pudo avisar del rechazo del documento {stored.pk}',
+                      logs.output[0])
+
 
 class DocumentAlertsServiceTests(DocumentsTestMixin, TestCase):
     '''HU-39 (DS-57): alertas calculadas al consultar, sin duplicados.'''
@@ -2840,6 +2879,16 @@ class DocumentAlertsServiceTests(DocumentsTestMixin, TestCase):
     def test_no_alerts_before_the_reservation(self):
         self.set_status(Opportunity.Status.EN_NEGOCIACION)
         self.assertEqual(self.kinds(), [])
+
+    def test_closed_and_lost_opportunities_have_no_alerts(self):
+        # Auditoria §11 del PR #34, hallazgo 3a (H39-Q2 a): solo las oportunidades en curso.
+        self.documents(skip=('PREDIAL',))
+        self.assertEqual(self.kinds(), [('missing', 'PREDIAL', self.opp.pk)])
+        for closed in (Opportunity.Status.CIERRE, Opportunity.Status.PERDIDA):
+            with self.subTest(status=closed):
+                self.set_status(closed)
+                self.assertEqual(self.kinds(), [])
+                self.assertEqual(self.kinds(user=self.admin), [])
 
     def test_visibility_by_role(self):
         self.documents(skip=('PREDIAL',))
@@ -2961,6 +3010,22 @@ class DocumentValidationApiTests(DocumentsTestMixin, TestCase):
         missing = self.client.post(validate_url('00000000-0000-0000-0000-000000000000'),
                                    {'decision': APROBADO}, format='json')
         self.assertEqual(missing.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_without_a_session_there_is_no_access(self):
+        # Auditoria §11 del PR #34, hallazgo 3b: sin sesion no se aprueba ni se rechaza.
+        self.client.force_authenticate(None)
+        for payload in ({'decision': APROBADO},
+                        {'decision': RECHAZADO, 'reason': 'Ilegible.'}):
+            with self.subTest(decision=payload['decision']):
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.client.post(validate_url(self.docs['ESCRITURA'].pk),
+                                                payload, format='json')
+                self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED,
+                                                     status.HTTP_403_FORBIDDEN))
+        stored = Document.objects.get(pk=self.docs['ESCRITURA'].pk)
+        self.assertEqual((stored.validation_status, stored.rejection_reason, stored.validated_by,
+                          stored.validated_at), (PENDIENTE, '', None, None))
+        self.assertEqual(mail.outbox, [])
 
     def test_invalid_decision_and_replaced_version_are_400(self):
         response = self.validate(decision='PENDIENTE')
