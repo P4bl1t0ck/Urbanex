@@ -181,9 +181,11 @@ class PropertyImageViewSet(viewsets.ModelViewSet):
                 raise serializers.ValidationError({
                     "detail": "Una propiedad publicada debe conservar al menos una fotografía. Sube su reemplazo antes de eliminarla."
                 })
-            if image.image.name:
-                image.image.storage.delete(image.image.name)
+            storage = image.image.storage
+            image_name = image.image.name
             image.delete()
+            if image_name:
+                storage.delete(image_name)
         return Response(status=status.HTTP_204_NO_CONTENT)
     
     def create(self, request, *args, **kwargs):

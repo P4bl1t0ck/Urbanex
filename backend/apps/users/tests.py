@@ -292,6 +292,15 @@ class PropertyImageManagementTests(TestCase):
         self.assertNotIn("private-provider-detail", str(response.data))
         self.assertTrue(PropertyImage.objects.filter(pk=image.pk).exists())
 
+    def test_db_delete_failure_preserves_local_file(self):
+        image = self.photo("keep-on-db-error.png")
+        name = image.image.name
+        with mock.patch.object(PropertyImage, "delete", side_effect=RuntimeError("db-delete-failed")):
+            with self.assertRaises(RuntimeError):
+                self.client.delete(self.url(image))
+        self.assertTrue(PropertyImage.objects.filter(pk=image.pk).exists())
+        self.assertTrue(self.storage.exists(name))
+
 
 class PropertyOperationTests(TestCase):
     def setUp(self):
