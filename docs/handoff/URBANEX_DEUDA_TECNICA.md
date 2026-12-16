@@ -910,3 +910,4 @@ Pruebas:55/55 frontend, tipos/lint/build exit0, build16/16. Helper nuevo cubre f
 - **Adenda `DT-167`:** en esta rama `FreeSlotsPicker.tsx:56` aún no lee el código `409 property_reserved`; queda pendiente de un ajuste posterior.
 - **Adenda `DT-169`:** el indicador de estado `Reservado` en `PropertyCard.tsx:31` quedó en color ámbar (la propuesta original era gris o plateado); pendiente de decisión visual final.
 - **Adenda `DT-166`:** no se tocó en esta rama.
+- **Adenda `DT-130` (2026-12-16, auditoría §11):** si Cloudinary borra la foto antes del `COMMIT` y ocurre un error o rollback posterior en BD, la foto ya quedó eliminada en Cloudinary mientras la petición responde con error y la referencia en BD permanece.
