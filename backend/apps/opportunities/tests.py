@@ -3811,3 +3811,45 @@ class SetupRemindersDemoCommandTests(SetupClosingDemoCommandTests):
         with self.assertRaises(CommandError):
             self.run_command(agent_id=999999)
         self.assertFalse(Opportunity.objects.exists())
+
+
+class RemindersEndToEndTests(OpportunityApiMixin, TestCase):
+    '''Lote 10 (DS-58): de la apertura al recordatorio atendido, por la API y el comando.'''
+
+    def test_assignment_then_inactivity_attended_without_repeating(self):
+        # 1. El admin abre una oportunidad para el asesor: Nueva asignacion al momento.
+        response = self.open(self.admin, assigned_agent=self.agent.pk)
+        opportunity_id = response.data['opportunity']['id']
+        self.client.force_authenticate(self.agent)
+        panel = self.client.get(REMINDERS_URL).data
+        self.assertEqual(panel['count'], 1)
+        self.assertEqual(panel['results'][0]['reminder_type_display'], 'Nueva asignación')
+        # 2. El asesor la atiende; otro asesor no la ve (404).
+        reminder_id = panel['results'][0]['id']
+        self.client.force_authenticate(self.other_agent)
+        self.assertEqual(self.client.post(attend_url(reminder_id)).status_code,
+                         status.HTTP_404_NOT_FOUND)
+        self.client.force_authenticate(self.agent)
+        self.assertEqual(self.client.post(attend_url(reminder_id)).status_code,
+                         status.HTTP_200_OK)
+        # 3. Pasa el umbral sin actividad: el comando avisa una sola vez, aunque corra dos veces.
+        now = timezone.now()
+        days = INACTIVITY_DAYS[Opportunity.Status.CONTACTO_INICIAL]
+        Opportunity.objects.filter(pk=opportunity_id).update(
+            last_activity_at=now - timedelta(days=days))
+        call_command('generate_reminders', stdout=StringIO())
+        call_command('generate_reminders', stdout=StringIO())
+        panel = self.client.get(REMINDERS_URL).data
+        self.assertEqual([r['reminder_type'] for r in panel['results']], ['INACTIVIDAD'])
+        # 4. En I-06A se ve el mismo; al atenderlo desaparece y no vuelve en la siguiente corrida.
+        detail = self.client.get(REMINDERS_URL, {'opportunity': opportunity_id}).data
+        self.assertEqual(detail['count'], 1)
+        self.client.post(attend_url(detail['results'][0]['id']))
+        call_command('generate_reminders', stdout=StringIO())
+        self.assertEqual(self.client.get(REMINDERS_URL).data['count'], 0)
+        # 5. Una nota nueva no crea nada y deja todo cerrado.
+        self.client.post(interactions_url(opportunity_id),
+                         {'interaction_type': 'NOTA', 'notes': 'Llamé al cliente.'},
+                         format='json')
+        call_command('generate_reminders', stdout=StringIO())
+        self.assertFalse(Reminder.objects.active().exists())
