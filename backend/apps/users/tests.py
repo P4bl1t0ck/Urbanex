@@ -213,7 +213,9 @@ class PropertyImageManagementTests(TestCase):
     def test_owner_deletes_photo_and_local_file(self):
         image = self.photo()
         name = image.image.name
-        self.assertEqual(self.client.delete(self.url(image)).status_code, 204)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.delete(self.url(image))
+        self.assertEqual(response.status_code, 204)
         self.assertFalse(PropertyImage.objects.filter(pk=image.pk).exists())
         self.assertFalse(self.storage.exists(name))
 
@@ -298,6 +300,19 @@ class PropertyImageManagementTests(TestCase):
         with mock.patch.object(PropertyImage, "delete", side_effect=RuntimeError("db-delete-failed")):
             with self.assertRaises(RuntimeError):
                 self.client.delete(self.url(image))
+        self.assertTrue(PropertyImage.objects.filter(pk=image.pk).exists())
+        self.assertTrue(self.storage.exists(name))
+
+    def test_rollback_after_db_delete_preserves_local_file(self):
+        image = self.photo("keep-on-rollback.png")
+        name = image.image.name
+        from django.db import transaction
+
+        with self.captureOnCommitCallbacks(execute=True):
+            with self.assertRaises(RuntimeError):
+                with transaction.atomic():
+                    self.client.delete(self.url(image))
+                    raise RuntimeError("outer-rollback")
         self.assertTrue(PropertyImage.objects.filter(pk=image.pk).exists())
         self.assertTrue(self.storage.exists(name))
 

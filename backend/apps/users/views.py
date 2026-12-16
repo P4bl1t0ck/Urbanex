@@ -185,7 +185,11 @@ class PropertyImageViewSet(viewsets.ModelViewSet):
             image_name = image.image.name
             image.delete()
             if image_name:
-                storage.delete(image_name)
+                if getattr(storage, "prefix", None) and image_name.startswith(storage.prefix):
+                    # Cloudinary debe fallar antes del COMMIT para revertir el borrado en BD (503).
+                    storage.delete(image_name)
+                else:
+                    transaction.on_commit(lambda: storage.delete(image_name))
         return Response(status=status.HTTP_204_NO_CONTENT)
     
     def create(self, request, *args, **kwargs):
