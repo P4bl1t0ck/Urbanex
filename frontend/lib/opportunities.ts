@@ -3,7 +3,10 @@
 
 import { ApiError, apiFetch, authFetch } from "@/lib/api";
 import type {
+  AdminReasonPayload,
   AgentOption,
+  CommissionPayload,
+  ConfirmClosingPayload,
   EligibleProperty,
   Interaction,
   InteractionCreatePayload,
@@ -104,6 +107,39 @@ export function registerReservation(id: number, payload: ReservationPayload) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lote 8 (DS-54): acciones del administrador. Devuelven el detalle actualizado. 403 al asesor,
+// 404 si es ajena, 400 por campo o transición y 409 {code, detail} por el estado del inmueble.
+// La cola de cierre es listOpportunities({ queue: "closing" }).
+// ---------------------------------------------------------------------------------------------
+
+function adminAction<T>(id: number, path: string, payload: T) {
+  return authFetch<OpportunityDetail>(`${BASE}${id}/${path}/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function confirmClosing(id: number, payload: ConfirmClosingPayload) {
+  return adminAction(id, "close", payload);
+}
+
+export function registerCommission(id: number, payload: CommissionPayload) {
+  return adminAction(id, "commission", payload);
+}
+
+export function returnToAgent(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "return", payload);
+}
+
+export function revertReservation(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "revert-reservation", payload);
+}
+
+export function reopenClosing(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "reopen", payload);
 }
 
 const DOCUMENTS = "/api/documents/";

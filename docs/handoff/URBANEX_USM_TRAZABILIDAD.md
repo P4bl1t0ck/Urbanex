@@ -4,6 +4,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
+| Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · auditoría §11 Apto con correcciones; PROC-07 pasos 1 a 4 (HU-40 a HU-43, URB-44 a URB-47) siguen en Pruebas hasta el merge del PR #31 |
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · PROC-07 pasos 1 a 4 (HU-40 a HU-43): Ronda 11 completa, **Aprobado** por Pablo (V-113 a V-122); siguen en Pruebas hasta la auditoría §11 y el merge del PR #31 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: PROC-07 pasos 1 a 4 (HU-40 a HU-43) con su código; en Pruebas (DS-54); Ronda 11 Pendiente (2026-12-13: Ronda 11 completa, 10 de 10; auditoría §11 Apto con correcciones, corregida en este commit) |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · PROC-06 pasos 1 (HU-35) y 2 (HU-36): Ronda 10 completa, **Aprobado** por Pablo (V-104 a V-108); siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · PROC-06 paso 2 (HU-36): la descarga de versiones reemplazadas corregida (V-107). HU-35 y HU-36 siguen en Pruebas (Ronda 10: 7 de 9) |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: PROC-06 pasos 1 (HU-35) y 2 (HU-36) con su código; en Pruebas (DS-53); paso 2 en I-06A (I-13 queda para HU-38) |
@@ -168,6 +172,8 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 | 9 | Publica (avalúo + corretaje) → Disponible | HU-53 | I-10B | `users/views.py` (`get_missing_publication_requirements`, `PropertyPublishView`, `PropertyPublicationRequirementsView`) · `POST auth/properties/<id>/publish/`, `GET auth/properties/<id>/publication-requirements/` · `app/dashboard/page.tsx` (`handlePublish`), `components/Dialog.tsx` | [HU-53](URBANEX_ESTADO_PROCESOS.md#hu-53) |
 | 10 | Actualiza precio/estado; No disponible con motivo | HU-09 | I-05, I-10 | **Parcial:** `PATCH auth/properties/<id>/` (`PropertyDetailView`) actualiza los datos; `PropertySerializer` tiene `unavailability_reason`, pero `status` es de solo lectura y no existe la acción para cambiar el estado (DT-44) | [HU-09](URBANEX_ESTADO_PROCESOS.md#hu-09) |
 
+> **Nota (2026-12-13, ronda del motor; DS-55 y DS-56):** pasos 5, 6 y 8 validados por Pablo el 2026-12-13 (V-123 a V-130 **Aprobado**). Paso 9 (HU-53, clave de Jira **URB-13**): desde DS-56 (2026-12-11) se publica con foto y corretaje; el avalúo aprobado es una referencia y su falta solo muestra una alerta (`get_publication_warnings`); V-131 **Aprobado** con observación y V-132 **Aprobado** (V-131 repetida a las 22:25 con #47, sin avalúo: **Aprobado**). Todos siguen en Pruebas hasta la auditoría §11 y el merge.
+
 ### PROC-02 · Exploración del portafolio
 
 | # | Paso | HU | Pantalla | Código | Estado |
@@ -255,10 +261,12 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 
 | # | Paso | HU | Pantalla | Código | Estado |
 |---|---|---|---|---|---|
-| 1 | El admin confirma el cierre y el precio final | HU-40 | A-03 | No implementado | — |
-| 2 | Si hay co-intermediación, registra la comisión | HU-41 | A-03 | No implementado | — |
-| 3 | Revierte una reserva caída y avisa a interesados | HU-42 | A-03 | No implementado | — |
-| 4 | Reabre una oportunidad cerrada | HU-43 | A-03 | No implementado | — |
+| 1 | El admin confirma el cierre y el precio final | HU-40 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`confirm_closing`, `finalize_closing`, `return_to_agent`) · `POST opportunities/<id>/close/` y `POST opportunities/<id>/return/`; cola `GET opportunities/?queue=closing`; `frontend/components/ClosingAdminPanel.tsx` en I-06A y botón "Cola de cierre" en `frontend/app/dashboard/opportunities/page.tsx`. En Pruebas (DS-54) | [HU-40](URBANEX_ESTADO_PROCESOS.md#hu-40) |
+| 2 | Si hay co-intermediación, registra la comisión | HU-41 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/models.py` (`CommissionAgreement`, migración `0005`), `opportunities/services.py` (`register_commission`) · `POST opportunities/<id>/commission/`; formulario en `ClosingAdminPanel.tsx`. En Pruebas | [HU-41](URBANEX_ESTADO_PROCESOS.md#hu-41) |
+| 3 | Revierte una reserva caída y avisa a interesados | HU-42 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`revert_reservation`; aviso: gancho `notify_interest_list` vacío hasta HU-14) · `POST opportunities/<id>/revert-reservation/`; botón en `ClosingAdminPanel.tsx`. En Pruebas | [HU-42](URBANEX_ESTADO_PROCESOS.md#hu-42) |
+| 4 | Reabre una oportunidad cerrada | HU-43 | A-03 | ~~No implementado~~ **(2026-12-07, lote 8)** `opportunities/services.py` (`reopen_closing`) · `POST opportunities/<id>/reopen/`; botón en `ClosingAdminPanel.tsx`. En Pruebas | [HU-43](URBANEX_ESTADO_PROCESOS.md#hu-43) |
+
+> **(2026-12-11, nota añadida, Ronda 11 completa)** Pasos 1 a 4 (HU-40 a HU-43): validación visual **Aprobado** por Pablo (V-113 a V-122, 2026-12-08 y 2026-12-11), incluido el recorrido de punta a punta (V-122: captación, publicación con avalúo, visita, negociación, reserva, documentos, cierre, reapertura y reversión; inmueble #49, oportunidad #13). Observaciones en DT-178 a DT-187. Siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #31; arriendo No verificado hasta el PR #30.
 
 ### PROC-08 · Administración, supervisión y auditoría
 

@@ -5,6 +5,14 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Campo | Valor |
 |---|---|
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
+| Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32): §6, DS-55 en la fila C-02; §5G, errata en la fila DS-56 |
+| Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): sección del motor, columna Valid.: ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (2026-12-13; V-131 con observación); fila nueva para DS-56 (HU-53, URB-13). Sin cambio de HU ni puntos |
+| Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · §5F: claves de Jira corregidas (URB-44 a URB-47; manda Jira, DS-54); auditoría §11 Apto con correcciones; sigue **0/4 HU · 0/14 pts** en Pruebas hasta el merge |
+| Última actualización · publicación sin avalúo obligatorio | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32): EP-2, **HU-53** cambia por **DS-56** (el avalúo aprobado ya no bloquea la publicación; alerta no bloqueante): implementado y verificado con pruebas, **0 validado** (V-131 y V-132 Pendiente). HU-53 sigue En Curso; los conteos de HU y puntos no cambian |
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (con Claude Code) · §5F: **7/7 criterios validados** (Ronda 11 completa, V-117 a V-122 Aprobado por Pablo el 2026-12-11, con observaciones); sigue **0/4 HU · 0/14 pts** en Pruebas hasta la auditoría §11 y el merge; DT-178 a DT-187 |
+| Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`: nueva §5F (hoy §5G) (EP-2, DS-55): 6 cambios implementados y verificados, 0 validados (V-123 a V-130 Pendiente); sin puntos nuevos hasta la confirmación de C-02 por el tutor |
+| Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (con Claude Code) · §5F: **3/7 criterios validados** (V-113 a V-115 Aprobado con observación, V-116 Aprobado; HU-41 espera V-117); sigue **0/4 HU · 0/14 pts** en Pruebas; DT-177 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: nueva §5F (EP-6, HU-40 a HU-43; DS-54): **7/7 criterios implementados y verificados** en SQLite, 0/7 validados (Ronda 11 Pendiente); **0/4 HU · 0/14 pts** hasta la validación, la auditoría §11 y el merge (2026-12-13: Ronda 11 completa, 10 de 10; auditoría §11 Apto con correcciones, corregida en este commit) |
 | Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: **sin cambio de métricas**; la limpieza de alcance (DS-41) y la integración de `origin/develop` `a13e8ab` no agregan criterios validados ni HU completas; HU-11 sigue en Pruebas |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (con Claude Code) · §5E: **4/4 criterios validados** (Ronda 10 completa: V-107 tras `51db8d2` y V-108 con observación); DT-158 y DT-163 validados; sigue **0/2 HU · 0/6 pts** hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · §5E: **2/4 criterios validados** (HU-35 con V-104 y V-105 Aprobado por Pablo, 2026-12-01); HU-36 con V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente; V-110 a V-112 Aprobado; sigue 0/2 HU · 0/6 pts hasta la auditoría §11 y el merge |
@@ -363,12 +371,60 @@ Composición: HU-35 (3 pts, URB-39) y HU-36 (3 pts, URB-40) de EP-6 (contexto ma
 | Relacionados (sin puntos nuevos) | DT-158 y DT-163 resueltos en código (HU-31; V-106 y V-109 Pendiente). HU-29 cambia de secuencia (DS-53): repetición de V-91 a V-93 como V-110 a V-112, ~~Pendiente~~ Aprobado (Pablo, 2026-12-01); V-106 Aprobado y ~~V-109 Pendiente~~ V-109 Aprobado (Pablo, 2026-12-02): DT-158 y DT-163 validados; HU-29 no cambia de estado (Listo) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68); la concurrencia real de dos reservas simultáneas no se prueba con SQLite |
 
+## 5F. EP-6 — Cierre, comisión, reversión y reapertura: lote 8 (2026-12-07)
+
+Composición (contexto maestro §10; EP-6 tiene 44 pts):
+- HU-40 (5 pts, ~~URB-43~~ URB-44);
+- HU-41 (3 pts, ~~URB-44~~ URB-45);
+- HU-42 (3 pts, ~~URB-45~~ URB-46);
+- HU-43 (3 pts, ~~URB-46~~ URB-47).
+
+**(2026-12-13, nota añadida, auditoría §11 del PR #31)** Claves de Jira corregidas: manda Jira (DS-54). Los commits anteriores y el nombre de la rama conservan URB-43 a 46.
+
+Las decisiones están en DS-54. El Anexo 2 de la tesis no está en esta copia (**POR CONFIRMAR**), así que los criterios son las verificaciones del backlog §10 más RF-07 y la Regla D-01.
+
+| HU | Criterio (backlog §10 y RF-07) | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-40 | Solo el admin confirma el cierre; transacción atómica | ✔ | ✔ (SQLite) | ✔ (V-113, Pablo, 2026-12-08) | `ClosingPermissionTests` (6), `test_the_closing_is_atomic`; ~~V-113 Pendiente~~ V-113 Aprobado con observación (Pablo, 2026-12-08, 22:05) |
+| HU-40 | Confirmar el precio final (corrección con motivo) y Cierre directo si coincide el captador | ✔ | ✔ (SQLite) | ✔ (V-114, Pablo, 2026-12-08) | `ConfirmClosingApiTests` (12); ~~V-114 Pendiente~~ V-114 Aprobado con observación (Pablo, 2026-12-08, 22:29; DT-177) |
+| HU-40 | Efecto del Cierre: inmueble Vendido o Arrendado y las demás oportunidades cerradas con motivo | ✔ | ✔ (SQLite; arriendo solo con un inmueble simulado) | ✔ venta (V-115, Pablo, 2026-12-08) | `test_other_opportunities_are_lost_with_the_automatic_reason`, `test_rental_operation_sets_the_property_to_arrendado`; ~~V-115 Pendiente~~ V-115 Aprobado con observación (Pablo, 2026-12-08, 22:45; la cancelación de visitas no aplicó con estos datos). **Arriendo: No verificado** hasta el PR #30 |
+| HU-40 | Devolver al asesor si está incompleta | ✔ | ✔ (SQLite) | ✔ (V-118, Pablo, 2026-12-11) | `ReturnToAgentApiTests` (6); ~~V-118 Pendiente~~ V-118 Aprobado (Pablo, 2026-12-11, ~16:00 a 16:10) |
+| HU-41 | Acuerdo obligatorio antes del cierre co-intermediado, inmutable | ✔ | ✔ (SQLite) | ✔ (V-116 y V-117, Pablo, 2026-12-08 y 2026-12-11) | `CommissionApiTests` (7), `test_co_brokerage_goes_to_pending_commission`, `npm test` (`commissionPreview`); ~~V-116 y V-117 Pendiente~~ V-116 Aprobado (Pablo, 2026-12-08, 22:52); ~~V-117 Pendiente~~ V-117 Aprobado con observación (Pablo, 2026-12-11, ~14:30 a 14:40; DT-178) |
+| HU-42 | Motivo obligatorio y liberación coherente | ✔ | ✔ (SQLite) | ✔ (V-119 y V-121, Pablo, 2026-12-11) | `RevertReservationApiTests` (8); ~~V-119 Pendiente~~ V-119 y V-121 Aprobado con observación (Pablo, 2026-12-11, ~16:10 a 16:25; DT-179 y DT-180). El aviso a la Lista de Interesados es un gancho vacío hasta HU-14 |
+| HU-43 | Motivo; vuelve a Reservada y Reservado sin duplicar el abono ni avisar a la lista | ✔ | ✔ (SQLite) | ✔ (V-120 y V-121, Pablo, 2026-12-11) | `ReopenClosingApiTests` (7); ~~V-120 y V-121 Pendiente~~ V-120 Aprobado y V-121 Aprobado con observación (Pablo, 2026-12-11, ~16:17 a 16:25) |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 8 (EP-6) | 7/7 implementados y verificados; ~~0/7 validados (Ronda 11, V-113 a V-122, Pendiente)~~ ~~**3/7 validados** (2026-12-08: Ronda 11 parcial, V-113 a V-116 Aprobado; V-117 a V-122 Pendiente)~~ **7/7 validados** (2026-12-11: Ronda 11 completa, V-113 a V-122 Aprobado por Pablo; V-122 de punta a punta con observaciones, DT-178 a DT-187). Arriendo: No verificado hasta el PR #30 |
+| HU completas / puntos del lote | **0/4 HU · 0/14 pts**: en **Pruebas** hasta la validación de Pablo (Ronda 11), la auditoría §11 y el merge **(2026-12-11)** La Ronda 11 ya está completa; siguen en Pruebas hasta la auditoría §11 y el merge |
+| Relacionados (sin puntos nuevos) | DT-168 parcial (texto de Perdida con reserva sin código de HU). Documentos de la transacción también en Pendiente de comisión (HU-36, DS-54 punto 11) |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68). Con PostgreSQL falta probar el orden de bloqueos al cerrar las demás oportunidades del inmueble |
+
+## 5G. EP-2 — Motor de avalúos: C-02 y DT-80 (2026-12-08; era §5F en la rama, renombrada al integrar `develop` el 2026-12-13 porque §5F es el lote 8)
+
+HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validadas en la ronda 3, en **Pruebas** con la HU completa **POR CONFIRMAR** (C-02 y θ v1). DS-55 cambia el comportamiento con 1-2 comparables y la presentación de I-11 e I-12; **no suma puntos** mientras C-02 no lo confirme el tutor (2026-12-09).
+
+| Cambio | Impl. | Verif. | Valid. | Evidencia |
+|---|:-:|:-:|:-:|---|
+| 0 comparables: solo registro manual | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_no_comparables_is_manual`, `test_blockers_have_no_codes`; V-123 ~~Pendiente~~ Aprobado |
+| 1-2 comparables: cálculo con confianza media, aviso y rango ±20 % | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `EngineFewComparablesTests`, `FewComparablesApiTests`; V-124 y V-125 ~~Pendiente~~ Aprobado |
+| 3-5 comparables: resultados iguales a `develop` | ✔ | ✔ (SQLite) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_three_to_five_give_the_same_snapshot_as_develop`; V-126 ~~Pendiente~~ Aprobado |
+| Comparables legibles con ayuda por columna (DT-80) | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `test_old_snapshot_shows_current_title_without_rewriting_it`, `appraisalConfidence.test.mjs`; V-127 ~~Pendiente~~ Aprobado |
+| Aviso suave fuera del rango al calibrar | ✔ | ✔ (`npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `isOutsideRange`; V-128 ~~Pendiente~~ Aprobado |
+| Textos sin códigos (DT-176) y registro manual siempre disponible | ✔ | ✔ (SQLite, `npm test`) | ~~Pendiente~~ ✔ (2026-12-13, ronda del motor) | `assert_no_codes`, `test_manual_without_comparables_is_always_available`; V-129 y V-130 ~~Pendiente~~ Aprobado |
+| Publicar sin avalúo aprobado: alerta no bloqueante (DS-56; HU-53, URB-13) | ✔ | ✔ (SQLite, `npm test`) | ✔ (2026-12-13, ronda del motor), con observación | `test_publish_without_appraisal_succeeds_with_warning`, `appraisalReference.test.mjs`; V-131 Aprobado con observación y V-132 Aprobado; **(2026-12-13, 22:25, nota añadida)** V-131 repetida con #47, sin avalúo: Aprobado, sin observación |
+
+| Métrica | Valor |
+|---|---|
+| HU completas / puntos | Sin cambio: HU-04, HU-06 y HU-08 siguen en **Pruebas**, completas **POR CONFIRMAR** |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
+
 ## 6. Bloqueos y dependencias que afectan al avance
 
 | Bloqueo | HU afectadas | Cómo se desbloquea |
 |---|---|---|
 | ~~D-04: fórmula, factores y umbrales del motor~~ **Resuelta provisionalmente (2026-10-28, DS-21)** | HU-04, HU-06, HU-08 y, por extensión, HU-53 | Implementación en curso (`feat/URB-10-11-motor-avaluos`). Falta la confirmación del tutor para C-02 |
-| C-02: 1–2 comparables, ¿cálculo o manual? | HU-04, HU-06 | Decisión de negocio |
+| C-02: 1–2 comparables, ¿cálculo o manual? | HU-04, HU-06 | Decisión de negocio. **(2026-12-13, nota añadida tras la auditoría §11)** Propuesta de Pablo en **DS-55** (2026-12-08, §5G): con 1-2 comparables el motor calcula con confianza media y rango ±20 %; con 0, solo registro manual. Validada por Pablo en la ronda V-123 a V-132 (2026-12-13); falta la confirmación del tutor |
 | Faltan `zone` y los demás campos de RF-01 | HU-04, HU-05 | Definir los campos y crear una migración en `users` |
 | ~~No hay usuarios `asesor`/`admin` en la BD de desarrollo~~ | ~~Validación de todas las HU con reglas por rol~~ | **Resuelto 2026-10-27:** `pipenv run python manage.py setup_demo_data` (DT-14) |
 | D-05: política de JWT y sesión | HU-46 | Decisión técnica |
