@@ -19,6 +19,7 @@ from .services import (
     assignable_agents,
     can_register_reservation,
     closing_actions,
+    closing_documents_status,
     eligible_properties,
     is_admin,
     is_frozen,
@@ -163,7 +164,10 @@ def document_summary(document):
     HU-33 (DS-52): un documento, solo datos. Sin archivo, sin nombre original y sin enlace: la
     descarga sigue en el expediente o en la seccion de documentos de la transaccion (RF-10).
     HU-36 (DS-53): scope dice si es del expediente de la propiedad o de la transaccion.
+    HU-37 (DS-57, H5): tambien la vigencia (dia de Ecuador), el motivo del rechazo y quien y
+    cuando lo decidio, para que el asesor sepa que reemplazar.
     '''
+    datetime_field = serializers.DateTimeField()
     return {
         'id': str(document.pk),
         'scope': 'opportunity' if document.opportunity_id else 'property',
@@ -173,8 +177,17 @@ def document_summary(document):
         'is_current_version': document.is_current_version,
         'validation_status': document.validation_status,
         'validation_status_display': document.get_validation_status_display(),
+        'rejection_reason': document.rejection_reason,
+        'issue_date': document.issue_date.isoformat(),
+        'expiration_date': document.expiration_date.isoformat(),
+        'is_expired': document.is_expired,
+        'is_expiring_soon': document.is_expiring_soon,
+        'days_to_expiration': document.days_to_expiration,
+        'validated_by': user_summary(document.validated_by),
+        'validated_at': (datetime_field.to_representation(document.validated_at)
+                         if document.validated_at else None),
         'uploaded_by': user_summary(document.uploaded_by),
-        'created_at': serializers.DateTimeField().to_representation(document.created_at),
+        'created_at': datetime_field.to_representation(document.created_at),
     }
 
 
@@ -188,6 +201,8 @@ class OpportunityDetailSerializer(OpportunitySerializer):
     Lote 8 (DS-54): `closing` (captador, precio confirmado, acuerdo de comision vigente y
     acciones del admin) solo se envia al admin, con context={'request': request}; al asesor le
     llega null. El historial del cierre lo ven los dos.
+    Lote 9 (DS-57): `closing_documents` (los 5 documentos de la venta y que falta, para los dos
+    roles) y `can_validate_documents` (solo el admin ve los botones de aprobar y rechazar).
     '''
     next_status = serializers.SerializerMethodField()
     next_status_display = serializers.SerializerMethodField()
@@ -205,6 +220,8 @@ class OpportunityDetailSerializer(OpportunitySerializer):
     can_register_reservation = serializers.SerializerMethodField()
     accepts_transaction_documents = serializers.SerializerMethodField()
     closing = serializers.SerializerMethodField()
+    closing_documents = serializers.SerializerMethodField()
+    can_validate_documents = serializers.SerializerMethodField()
 
     class Meta(OpportunitySerializer.Meta):
         fields = OpportunitySerializer.Meta.fields + [
@@ -212,9 +229,17 @@ class OpportunityDetailSerializer(OpportunitySerializer):
             'accepts_interactions', 'status_history', 'interactions', 'visits', 'documents',
             'can_mark_lost', 'mark_lost_blocked_reason', 'loss_or_reversion_reason',
             'is_frozen', 'property_status', 'reservation', 'can_register_reservation',
-            'accepts_transaction_documents', 'closed_at', 'closing',
+            'accepts_transaction_documents', 'closed_at', 'closing', 'closing_documents',
+            'can_validate_documents',
         ]
         read_only_fields = fields
+
+    def get_closing_documents(self, obj):
+        return closing_documents_status(obj)
+
+    def get_can_validate_documents(self, obj):
+        request = self.context.get('request')
+        return request is not None and is_admin(request.user)
 
     def get_closing(self, obj):
         request = self.context.get('request')

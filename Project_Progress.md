@@ -2,6 +2,9 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
+| Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
+| Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
 | Última actualización · repetición de V-131 | 2026-12-13 (22:25) · Pablo (transcrito por Claude Code) · misma rama (PR #32): V-131 **repetida** con #47, sin ningún avalúo: **Aprobado** (4 capturas); la fila anterior queda como historial. Rutas de las capturas agregadas en V-123 a V-129 |
 | Última actualización · ronda del motor 10 de 10 | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (V-131 con observación); observaciones de la base y de las capturas en V-130 y V-131; nueva **DT-199**; clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56) |
@@ -468,6 +471,65 @@ Pasos propuestos sobre el alcance provisional RF-01; cotejar con Anexo 2 antes d
 |---|---|---|---|---|
 
 Validación: **Pendiente**. Evidencia en `evidence/`, una por criterio definitivo; no se han realizado ni atribuido pruebas humanas.
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: auditoría §11 del PR #34 y sus hallazgos)
+
+**Hecho**
+- **Auditoría §11** del PR #34 sobre `ea47cd6` (Claude Code, solo lectura): **Apto para PR**, 5 hallazgos que no bloquean. Registro y números en Estándares §4.
+- Fase 0 de los hallazgos con el ok de Pablo (2026-12-16), sin cambiar el comportamiento del código:
+  - (1) **DT-194** (P3, Potencial): posible carrera entre el rechazo de un documento y el cierre en PostgreSQL. Sin corregir por decisión de Pablo; se cierra con una prueba de concurrencia en PostgreSQL antes del despliegue.
+  - (2) y (3) 4 pruebas nuevas en `backend/apps/opportunities/tests.py`: correo fallido que conserva el rechazo y queda en el log; oportunidades en Cierre y Perdida sin alertas; aprobar o rechazar sin sesión; bloqueo de 19:00 a 23:59 de Ecuador sin pasar `today`.
+  - (4) Nota en **DS-57**: rechazado y vencido a la vez se muestra "Rechazado" (regla confirmada por Pablo).
+  - (5) Constancia en DS-57 y GPS: según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/`.
+- Primero las 4 pruebas nuevas (`Ran 4 tests`, OK); después la suite completa: `Ran 581 tests in 1213.612s`, **OK**; `makemigrations --check` sin cambios. Frontend sin cambios. PostgreSQL No ejecutado (Nivel 1, DT-68).
+- Commits de pruebas y de documentación, push y 2 comentarios en el PR #34 por orden de Pablo (2026-12-16). El PR ya estaba listo: Pablo lo pasó de borrador a listo el 2026-12-16 a las 06:09 UTC (lo confirmó él; el comentario 2 del PR lo menciona como errata de esta nota, ya corregida).
+
+**Falta**
+- Avisar a Sebas de **DT-190** (pendiente, según Pablo).
+- **DT-194** antes del despliegue (prueba de concurrencia en PostgreSQL).
+- **Arriendo: No verificado** hasta el PR #30.
+
+**Siguiente paso**
+- Pablo revisa y fusiona el PR #34 hacia `develop` (el PR lo abre y lo fusiona la persona, `AGENTS.md` §5).
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: registro de la Ronda 12, push y PR en borrador)
+
+**Hecho**
+- Fase 0 con el ok de Pablo (2026-12-16). `origin/develop` sigue en `ba1edaa`, ya integrado: sin merge nuevo.
+- **Ronda 12** (V-133 a V-138) registrada: 6 de 6 **Aprobado** por Pablo (2026-12-15, 23:26–23:55), V-137 con nota (23 en lugar de 25, comprobado con los datos). Capturas en `evidencias\lote9\` (10, revisadas); lo que no tiene captura dice "observado por Pablo, sin captura". Las capturas complementarias del 2026-12-16 que mencionó Pablo no estaban en `evidencias\lote9\` ni en las carpetas de imágenes al registrar: no se citan.
+- **DT-164** (venta) y **DT-172**: **Resuelto**. Nuevos **DT-191** (ancla en la URL al recargar I-06A), **DT-192** (aviso de Perdida bloqueada sin contexto) y **DT-193** (texto fijo "Vendido o Arrendado"), P3, sin corregir.
+- Observación c de Pablo (acentos del correo en la consola): no es un defecto, sin DT. El aviso "1 Issue" de Next.js de las capturas fue un login con usuario equivocado (según Pablo, 2026-12-16).
+- Push de la rama y PR en borrador hacia `develop` por orden de Pablo (2026-12-16), con un comentario sobre el riesgo de choque con los PR de Sebas.
+- Suite y resultados: Estándares §4 (2026-12-16). PR de Nivel 1: PostgreSQL No ejecutado (DT-68), sin video.
+
+**Falta**
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Arriendo: No verificado** hasta el PR #30.
+- Avisar a Sebas de DT-190 y de los cambios en `apps/documents`.
+- Despliegue: según Pablo, el profesor Eddy dijo el 2026-12-14 que se puede revisar la primera semana de enero; por ahora se sigue en SQLite y Supabase queda pendiente.
+
+**Siguiente paso**
+- Auditoría §11 del PR; después, que Pablo decida si pasarlo a listo.
+
+### 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: HU-37 y HU-39, DT-164 y DT-172; desde `develop` `985184b`, worktree `Urbanex-lote9`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones (2026-12-13), registradas como **DS-57**.
+- HU-37: el admin aprueba o rechaza documentos, con motivo y correo al rechazar. Bloqueo documental para pasar a Pendiente de cierre (DT-164) y para cerrar o registrar la comisión (DT-172). Vigencia con el día de Ecuador.
+- HU-39 (URB-43): alertas calculadas al consultar y página "Alertas de documentos".
+- `setup_documents_demo` (5 casos) y `setup_closing_demo` con los 5 documentos aprobados (opción a de Pablo).
+- Commits: `91dc12d` vigencia · `4ea9660` servicios y pruebas · `ec9a603` API de documentos · `a8884ae` API de oportunidades y comando demo · `81fa0e7` pantallas · `28744f7` merge de `develop` `ba1edaa` (motor, sin conflictos) · `75102bc` prueba de punta a punta · más este commit de documentos.
+- Nuevos **DT-189** (enlace en el menú) y **DT-190** (fecha UTC al publicar; responsable Sebas). **Ronda 12** (V-133 a V-138) redactada en Pendiente.
+- Suite y resultados: Estándares §4 (2026-12-14).
+
+**Falta**
+- **Ronda 12:** la hace Pablo.
+- **Auditoría §11** en un chat nuevo de solo lectura. Push y PR en borrador solo con la orden de Pablo.
+- **Arriendo: No verificado** hasta el PR #30. **PostgreSQL:** No ejecutado (Nivel 1, DT-68).
+- Avisar a Sebas de DT-190 y de los cambios en `apps/documents` (sin dueño en `AGENTS.md` §4).
+
+**Siguiente paso**
+- Ronda 12 (Pablo); luego la auditoría §11 y la orden de push.
 
 ### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (correcciones de la auditoría §11 del PR #32)
 - **Antes de la auditoría:** Pablo pasó el PR #32 a **listo** el 2026-12-13 a las 16:44 (evento `ready_for_review` de las 21:44:29 UTC, por `P4bl1t0ck`; `gh api …/issues/32/timeline`). Se queda así.
@@ -2541,6 +2603,143 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 |---|---|---|---|
 | Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~~~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05)~~ **~21:00–21:05** (corregida el 2026-12-13 tras la auditoría §11: la captura de V-131, de las 21:00, todavía muestra #1 en captación, y la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
+
+### Ronda 12 — Lote 9: HU-37 (validar un documento), HU-39 (alertas documentales), DT-164 y DT-172 (rama `feat/URB-41-43-HU-37-39-documentos-lote9`)
+
+> **Estado (2026-12-16): las 6 Aprobado.** Ronda hecha por Pablo el 2026-12-15, de 23:26 a 23:55 (hora de Ecuador), y dictada a Claude Code el 2026-12-16. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote9\` (10 archivos, revisados por Claude Code el 2026-12-16); lo que no tiene captura dice "observado por Pablo, sin captura". PR de Nivel 1 (decisión de Pablo, 2026-12-16): sin video y PostgreSQL No ejecutado (DT-68).
+>
+> **Estado anterior (2026-12-14): las 6 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35). Reglas: DS-57. **Arriendo: No verificado** hasta el PR #30. Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Preparación** (ya hecha por Claude Code el 2026-12-14 en el worktree `C:\Users\Pablo\Desktop\Urbanex-lote9`):
+> - `backend/.env` copiado de la carpeta principal, con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
+> - La base del worktree tiene todas las migraciones y los datos de las rondas anteriores, más `setup_documents_demo --agent-id 2 --admin-id 1`.
+> - Para arrancar, cierra antes los servidores de los otros worktrees (puertos 8000 y 3000). En PowerShell:
+>   - backend: `cd C:\Users\Pablo\Desktop\Urbanex-lote9\backend`, luego `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'` y `pipenv run python manage.py runserver`;
+>   - frontend: `cd C:\Users\Pablo\Desktop\Urbanex-lote9\frontend` y `npm run dev`; abre `http://localhost:3000`.
+> - El correo del rechazo se ve en la consola del backend.
+> - Los días que faltan para vencer se cuentan desde hoy: si haces la ronda después del 2026-12-14, "vence en 20 días" baja un día por cada día que pase.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), captador del inmueble #45.
+>
+> **Datos** (contactos ficticios; ids de la base del worktree al 2026-12-14). Las 5 están en Evaluación documental, con abono e inmueble Reservado:
+>
+> | Oportunidad | Contacto | Inmueble | Documentos | Para |
+> |---|---|---|---|---|
+> | #13 | Demo Documentos Ana | #49 Casa documentos en regla | Los 5 aprobados; el corretaje vence en 20 días | V-134, V-135, V-137 |
+> | #14 | Demo Documentos Bruno | #50 Casa falta la cédula catastral | Falta la cédula catastral | V-135, V-137 |
+> | #15 | Demo Documentos Carla | #51 Departamento predial rechazado | Predial rechazado (con motivo) | V-135, V-137 |
+> | #16 | Demo Documentos Diego | #52 Casa gravámenes vencido | Gravámenes vencido el 13/12/2026 | V-135, V-137 |
+> | #17 | Demo Documentos Elena | #53 Departamento escritura pendiente | Escritura pendiente de aprobación | V-133, V-137 |
+> | #6, #8, #9, #11 | Gabriela, Iván, Julia y Luis (Ronda 11) | #44 a #47 | Creadas antes del lote 9: sin documentos de la transacción y con el corretaje pendiente | V-136, V-137 |
+>
+> **Orden sugerido:** V-137 → V-138 → V-133 → V-134 → V-135 → V-136. Las alertas van primero porque las demás pruebas cambian los datos.
+
+### V-133 · HU-37 — Solo el administrador aprueba o rechaza (dos capas)
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#17 (Elena)** y mira la sección "Documentos para el cierre".
+2. Cierra sesión. Como **admin** abre **#17** y pulsa **"Aprobar"** en "Escritura con razón de inscripción".
+3. La segunda capa (el servidor responde 403 si un asesor llama a la API) la cubre la prueba automática `test_the_agent_who_sees_the_document_gets_403` de `DocumentValidationApiTests`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El asesor ve los 5 documentos con su estado (la escritura en ámbar, "Pendiente de aprobación") y la nota de que la escritura debe incluir la razón de inscripción, pero **no** ve "Aprobar" ni "Rechazar"?
+- ¿El admin ve "Aprobar" y "Rechazar" en los documentos cargados?
+- Al aprobar, ¿la escritura pasa a "Aprobado y vigente" con "Decidido por … el …", y arriba sale "Los 5 documentos están aprobados y vigentes."?
+- ¿Ningún texto visible lleva códigos como HU-37 o RF-10?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, aprobación a las 23:28; capturas 23:30 | #17 (Elena). **Asesor:** los 5 documentos, la escritura "Pendiente de aprobación" y ningún botón (observado por Pablo, sin captura del estado previo). **Admin:** ve "Aprobar" y "Rechazar"; al aprobar la escritura queda "Aprobado y vigente" con "Decidido por admin.demo el 15 dic 2026, 11:28 p. m.", arriba "Los 5 documentos están aprobados y vigentes." y sigue igual al recargar (`evidencias\lote9\V-133A.png`, admin, con "Rechazar" en cada documento). Después, el asesor ve los 5 aprobados y ningún botón (`evidencias\lote9\V-133B.png`). Sin códigos HU ni RF visibles. Ejemplo de un documento pendiente con "Aprobar" y "Rechazar" para el admin: el corretaje de #6 en `evidencias\lote9\V-136.png` (otra oportunidad; no es el estado previo de #17). El 403 lo cubre `test_the_agent_who_sees_the_document_gets_403` (Estándares §4); no se probó a mano | Aprobado |
+
+### V-134 · HU-37 — Rechazar exige motivo; el asesor lo ve y recibe un correo
+
+**Pasos:**
+1. Como **admin** abre **#13 (Ana)**. En "Comprobante del predial" pulsa **"Rechazar"**, deja el motivo vacío y pulsa "Rechazar" en el diálogo.
+2. Escribe `Es del año pasado` y pulsa "Rechazar".
+3. Mira la consola del backend.
+4. Cierra sesión y abre **#13** como **asesor**.
+5. Vuelve como **admin** y pulsa **"Aprobar"** en el predial (cambiar la decisión).
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo del rechazo." y el documento no cambia?
+- Con el motivo, ¿el predial queda en rojo, "Rechazado", con "Motivo del rechazo: Es del año pasado", y arriba el aviso "Faltan documentos aprobados y vigentes para el cierre: Comprobante del predial (el administrador lo rechazó)."?
+- ¿En la consola aparece el correo "Urbanex: el administrador rechazó un documento" para `asesor.demo@urbanex.test`, con la oportunidad #13 y el motivo?
+- ¿El asesor ve el motivo y no ve botones?
+- Al aprobar otra vez, ¿vuelve a "Aprobado y vigente" y **no** llega otro correo?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, rechazo a las 23:33 (hora del correo en la consola) y nueva aprobación a las 23:35; capturas 23:36 | #13 (Ana), comprobante del predial. Sin motivo no deja rechazar (observado por Pablo, sin captura). Motivo usado, distinto al de la guía (texto literal de la captura): "NO esta correcta la fecha del comprobande". Queda "Rechazado", con el aviso arriba y el motivo (observado por Pablo, sin captura). En la consola del backend llega el correo para `asesor.demo@urbanex.test`, "Urbanex: el administrador rechazó un documento", con la oportunidad #13 y el motivo (`evidencias\lote9\V-134A.png`; los acentos salen como `=C3=B3` porque la consola muestra el mensaje en quoted-printable sin decodificar: no es un defecto, sin DT, decisión de Pablo, 2026-12-16). El asesor ve el motivo y no ve botones (observado por Pablo, sin captura). El admin vuelve a aprobar: "Aprobado y vigente", "Decidido por admin.demo el 15 dic 2026, 11:35 p. m." (`evidencias\lote9\V-134B.png`), sin correo nuevo (observado por Pablo) | Aprobado |
+
+### V-135 · HU-37 y DT-164 — Un documento faltante, rechazado, vencido o pendiente impide pasar a Pendiente de cierre; con los 5 en regla se avanza y se cierra
+
+**Pasos:**
+1. Como **asesor** abre **#14 (Bruno)**, **#15 (Carla)** y **#16 (Diego)**. En cada una mira el paso "Avanzar a Pendiente de cierre" y pulsa "Ver documentos para el cierre".
+2. Abre **#13 (Ana)**, escribe el precio final `150000` y avanza a Pendiente de cierre.
+3. Como **admin** abre **#13** y confirma el cierre con el mismo precio.
+4. La respuesta 400 de la API cuando se intenta avanzar igual la cubre `AdvanceWithDocumentsApiTests`; el flujo completo por la API, `ClosingDocumentsEndToEndTests` (Estándares §4).
+
+**Resultado esperado:**
+- En #14, #15 y #16, ¿el botón "Avanzar a Pendiente de cierre" está desactivado y el aviso dice qué falta (la cédula catastral no se ha cargado; el predial lo rechazó el administrador; el certificado de gravámenes venció el 13/12/2026)?
+- ¿"Ver documentos para el cierre" lleva a la sección, con el documento marcado en su color y dónde subirlo?
+- En #13, ¿sale "Los documentos para el cierre están aprobados y vigentes.", el corretaje en ámbar "Vence en 20 días" y deja avanzar?
+- ¿El admin confirma el cierre y la oportunidad queda en "Cierre", con el inmueble #49 Vendido?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, cierre confirmado a las 23:43; capturas 23:45 | #14 (Bruno): falta la cédula catastral. #15 (Carla): predial rechazado. #16 (Diego): gravámenes vencido el 13/12/2026. En las tres no se puede avanzar y "Ver documentos para el cierre" lleva a la sección (observado por Pablo, sin captura; confirmado por Pablo el 2026-12-16). #13 (Ana): el corretaje decía "Vence en 19 días" (la guía dice 20 porque se redactó el 14-dic; se ve en `evidencias\lote9\V-134B.png`); el asesor avanzó con el precio final 150.000 y el admin confirmó el cierre: "Oportunidad cerrada el 15 dic 2026, 11:43 p. m.", precio final $150.000,00 (`evidencias\lote9\V-135A.png`), y el inmueble "[DEMO-L9] Casa documentos en regla" queda Vendido en el panel del agente (`evidencias\lote9\V-135B.png`). Observación: el texto del cierre dice "Vendido o Arrendado" (DT-193) | Aprobado |
+
+### V-136 · DT-172 — El cierre se detiene si faltan documentos; "Devolver al asesor" sigue disponible
+
+**Pasos:**
+1. Como **admin** abre **#6 (Gabriela)**, que está en Pendiente de cierre desde la Ronda 11, sin documentos de la transacción.
+2. Mira el recuadro "Cierre (administrador)" y pulsa "Ver documentos para el cierre".
+3. No la devuelvas: basta con ver el botón. La respuesta 400 al confirmar el cierre o registrar la comisión la cubre `ClosingDocumentsBlockTests` (Estándares §4).
+
+**Resultado esperado:**
+- ¿El recuadro muestra el aviso ámbar "Faltan documentos aprobados y vigentes para el cierre: …" con los 5 documentos, y **no** muestra "Confirmar el cierre"?
+- ¿"Devolver al asesor" sigue disponible?
+- ¿El enlace lleva a la sección con los 4 documentos de la transacción en "Falta" y el corretaje "Pendiente de aprobación"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; captura 23:49 | #6 (Gabriela), como admin: aviso ámbar con los 5 documentos, 4 "Falta" (sin cargar) y el corretaje "Pendiente de aprobación"; el enlace "Ver documentos para el cierre" lleva a la sección (`evidencias\lote9\V-136.png`, URL con `#closing-docs-title`). No aparece "Confirmar cierre"; sí "Devolver al asesor" y "Revertir reserva" (observado por Pablo, sin captura). La respuesta 400 la cubre `ClosingDocumentsBlockTests` (Estándares §4) | Aprobado |
+
+### V-137 · HU-39 — Alertas del asesor: faltantes, pendientes, rechazados, vencidos y por vencer
+
+**Pasos:**
+1. Como **asesor** abre `/dashboard/opportunities` y pulsa **"Alertas de documentos"**.
+2. Pulsa cada filtro y luego "Todas".
+3. Pulsa el enlace "Oportunidad #16 · Demo Documentos Diego".
+4. En I-06A de #16, pulsa "Ver alertas de documentos".
+
+**Resultado esperado** (cifras del 2026-12-14, antes de V-133 a V-136):
+- ¿El texto dice "Tus oportunidades en curso y los inmuebles que captaste." y "Todas" muestra **25**?
+- ¿Los filtros muestran: Vencidos 1 (gravámenes de Diego, "venció el 13/12/2026"), Rechazados 1 (predial de Carla), Faltan 17 (la cédula de Bruno y 4 documentos por cada oportunidad de la Ronda 11: #6, #8, #9 y #11), Pendientes de aprobación 5 (la escritura de Elena y el corretaje de #6, #8, #9 y #11) y Por vencer 1 (el corretaje de Ana, "vence en 20 días")?
+- ¿Las vencidas salen primero y las por vencer al final, cada una con su etiqueta de color y su vigencia?
+- ¿El enlace abre I-06A de #16, y "Ver alertas de documentos" vuelve a la página?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; captura 23:54 | Como asesor: "Tus oportunidades en curso y los inmuebles que captaste.", **Todas 23**, Vencidos 1, Rechazados 1, Faltan 17, Pendientes de aprobación 4 y Por vencer 0 (`evidencias\lote9\V-137.png`). **Nota:** la guía dice 25 porque son las cifras de antes de V-133 a V-136: al aprobar la escritura de Elena baja un pendiente (5 → 4), y al cerrar #13 sale el corretaje de Ana por vencer (1 → 0), porque #13 ya está en Cierre y su inmueble #49 Vendido. Explicación de Pablo, comprobada por Claude Code el 2026-12-16 con `document_alerts()` sobre la base del worktree (solo lectura): 23 = 1 + 1 + 17 + 4; los pendientes son los corretajes de #6, #8, #9 y #11. Orden (vencidas primero), filtros, enlace a #16 y vuelta a la página: bien (observado por Pablo) | Aprobado, con nota |
+
+### V-138 · HU-39 — Cada rol ve sus alertas
+
+**Pasos:**
+1. Como **captador** (`asesor.captador.demo`) abre `/dashboard/opportunities` y pulsa "Alertas de documentos".
+2. Como **admin** abre la misma página.
+3. Que sin sesión no se ven y que el corretaje de un inmueble en venta avisa al captador lo cubren `DocumentAlertsApiTests` y `test_brokerage_of_properties_on_the_market` (Estándares §4); los datos de la demo no tienen ese caso.
+
+**Resultado esperado:**
+- ¿El captador ve "No hay documentos con problemas ni por vencer." (no lleva oportunidades y el corretaje de #45 no vence en 30 días)?
+- ¿El admin ve "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 25 alertas y, en cada una, "Asesor: asesor.demo"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; capturas 23:55 | Captador (`asesor.captador.demo`): "No hay documentos con problemas ni por vencer." y todos los filtros en 0 (`evidencias\lote9\V-138_a (1).png`). Admin: "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 23 (la guía dice 25: ver la nota de V-137) y, en cada una, "Asesor: asesor.demo" (`evidencias\lote9\V-138_B.png`) | Aprobado |
 
 ## Estado actual (2026-11-02)
 
