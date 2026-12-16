@@ -3747,3 +3747,67 @@ class ReminderApiTests(RemindersTestMixin, TestCase):
         response = self.client.get(REMINDERS_URL)
         for item in response.data['results']:
             self.assertNotRegex(item['message'], r'\b(HU|RF|DS|DT)-\d+')
+
+
+class SetupRemindersDemoCommandTests(SetupClosingDemoCommandTests):
+    '''Lote 10 (DS-58): los 6 casos de los recordatorios, solo SQLite local e idempotente.'''
+
+    def run_command(self, **kwargs):
+        output = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('setup_reminders_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    # Las heredadas de los lotes 7 y 8 no aplican a este comando.
+    test_creates_the_closing_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_it_needs_demo_password = None
+
+    def test_creates_the_six_cases_then_the_command_generates_only_what_applies(self):
+        from .management.commands.setup_reminders_demo import CASES, EXPECTED_AFTER_COMMAND
+
+        users_before = list(User.objects.order_by('pk').values())
+        output = self.run_command(agent_id=self.agent.pk)
+        self.assertIn('Oportunidades creadas: 6', output)
+        by_case = {key: Opportunity.objects.get(contact__phone=phone)
+                   for key, _title, _price, _name, phone in CASES}
+        self.assertEqual({key: opp.status for key, opp in by_case.items()}, {
+            'A': Opportunity.Status.CONTACTO_INICIAL,
+            'B': Opportunity.Status.VISITA_PROGRAMADA,
+            'C': Opportunity.Status.EVALUACION_DOCUMENTAL,
+            'D': Opportunity.Status.CONTACTO_INICIAL,
+            'E': Opportunity.Status.CIERRE,
+            'F': Opportunity.Status.PERDIDA,
+        })
+        # Antes del comando solo existe la Nueva asignacion del caso D (el admin la abrio).
+        self.assertEqual(list(Reminder.objects.values_list('opportunity', 'reminder_type')),
+                         [(by_case['D'].pk, RType.NUEVA_ASIGNACION)])
+
+        generate_reminders()
+        for key, opportunity in by_case.items():
+            with self.subTest(case=key):
+                self.assertEqual(
+                    set(Reminder.objects.active().filter(opportunity=opportunity)
+                        .values_list('reminder_type', flat=True)),
+                    EXPECTED_AFTER_COMMAND[key])
+        self.assertTrue(all(r.agent_id == self.agent.pk for r in Reminder.objects.all()))
+
+        reminders_before = Reminder.objects.count()
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk))
+        self.assertEqual(Opportunity.objects.filter(contact__phone__startswith='+5939900040')
+                         .count(), 6)
+        self.assertEqual(Reminder.objects.count(), reminders_before)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_reminders_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
