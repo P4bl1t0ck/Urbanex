@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
 | Última actualización · repetición de V-131 | 2026-12-13 (22:25) · Pablo (transcrito por Claude Code) · misma rama (PR #32): V-131 **repetida** con #47, sin ningún avalúo: **Aprobado** (4 capturas); la fila anterior queda como historial. Rutas de las capturas agregadas en V-123 a V-129 |
@@ -90,6 +91,25 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: registro de la Ronda 12, push y PR en borrador)
+
+**Hecho**
+- Fase 0 con el ok de Pablo (2026-12-16). `origin/develop` sigue en `ba1edaa`, ya integrado: sin merge nuevo.
+- **Ronda 12** (V-133 a V-138) registrada: 6 de 6 **Aprobado** por Pablo (2026-12-15, 23:26–23:55), V-137 con nota (23 en lugar de 25, comprobado con los datos). Capturas en `evidencias\lote9\` (10, revisadas); lo que no tiene captura dice "observado por Pablo, sin captura". Las capturas complementarias del 2026-12-16 que mencionó Pablo no estaban en `evidencias\lote9\` ni en las carpetas de imágenes al registrar: no se citan.
+- **DT-164** (venta) y **DT-172**: **Resuelto**. Nuevos **DT-191** (ancla en la URL al recargar I-06A), **DT-192** (aviso de Perdida bloqueada sin contexto) y **DT-193** (texto fijo "Vendido o Arrendado"), P3, sin corregir.
+- Observación c de Pablo (acentos del correo en la consola): no es un defecto, sin DT. El aviso "1 Issue" de Next.js de las capturas fue un login con usuario equivocado (según Pablo, 2026-12-16).
+- Push de la rama y PR en borrador hacia `develop` por orden de Pablo (2026-12-16), con un comentario sobre el riesgo de choque con los PR de Sebas.
+- Suite y resultados: Estándares §4 (2026-12-16). PR de Nivel 1: PostgreSQL No ejecutado (DT-68), sin video.
+
+**Falta**
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Arriendo: No verificado** hasta el PR #30.
+- Avisar a Sebas de DT-190 y de los cambios en `apps/documents`.
+- Despliegue: según Pablo, el profesor Eddy dijo el 2026-12-14 que se puede revisar la primera semana de enero; por ahora se sigue en SQLite y Supabase queda pendiente.
+
+**Siguiente paso**
+- Auditoría §11 del PR; después, que Pablo decida si pasarlo a listo.
 
 ### 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: HU-37 y HU-39, DT-164 y DT-172; desde `develop` `985184b`, worktree `Urbanex-lote9`)
 
@@ -2187,7 +2207,9 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 ### Ronda 12 — Lote 9: HU-37 (validar un documento), HU-39 (alertas documentales), DT-164 y DT-172 (rama `feat/URB-41-43-HU-37-39-documentos-lote9`)
 
-> **Estado (2026-12-14): las 6 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35). Reglas: DS-57. **Arriendo: No verificado** hasta el PR #30. Video o GIF del flujo completo (Nivel 2): pendiente.
+> **Estado (2026-12-16): las 6 Aprobado.** Ronda hecha por Pablo el 2026-12-15, de 23:26 a 23:55 (hora de Ecuador), y dictada a Claude Code el 2026-12-16. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote9\` (10 archivos, revisados por Claude Code el 2026-12-16); lo que no tiene captura dice "observado por Pablo, sin captura". PR de Nivel 1 (decisión de Pablo, 2026-12-16): sin video y PostgreSQL No ejecutado (DT-68).
+>
+> **Estado anterior (2026-12-14): las 6 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35). Reglas: DS-57. **Arriendo: No verificado** hasta el PR #30. Video o GIF del flujo completo (Nivel 2): pendiente.
 >
 > **Preparación** (ya hecha por Claude Code el 2026-12-14 en el worktree `C:\Users\Pablo\Desktop\Urbanex-lote9`):
 > - `backend/.env` copiado de la carpeta principal, con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
@@ -2231,7 +2253,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15, aprobación a las 23:28; capturas 23:30 | #17 (Elena). **Asesor:** los 5 documentos, la escritura "Pendiente de aprobación" y ningún botón (observado por Pablo, sin captura del estado previo). **Admin:** ve "Aprobar" y "Rechazar"; al aprobar la escritura queda "Aprobado y vigente" con "Decidido por admin.demo el 15 dic 2026, 11:28 p. m.", arriba "Los 5 documentos están aprobados y vigentes." y sigue igual al recargar (`evidencias\lote9\V-133A.png`, admin, con "Rechazar" en cada documento). Después, el asesor ve los 5 aprobados y ningún botón (`evidencias\lote9\V-133B.png`). Sin códigos HU ni RF visibles. Ejemplo de un documento pendiente con "Aprobar" y "Rechazar" para el admin: el corretaje de #6 en `evidencias\lote9\V-136.png` (otra oportunidad; no es el estado previo de #17). El 403 lo cubre `test_the_agent_who_sees_the_document_gets_403` (Estándares §4); no se probó a mano | Aprobado |
 
 ### V-134 · HU-37 — Rechazar exige motivo; el asesor lo ve y recibe un correo
 
@@ -2251,7 +2273,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15, rechazo a las 23:33 (hora del correo en la consola) y nueva aprobación a las 23:35; capturas 23:36 | #13 (Ana), comprobante del predial. Sin motivo no deja rechazar (observado por Pablo, sin captura). Motivo usado, distinto al de la guía (texto literal de la captura): "NO esta correcta la fecha del comprobande". Queda "Rechazado", con el aviso arriba y el motivo (observado por Pablo, sin captura). En la consola del backend llega el correo para `asesor.demo@urbanex.test`, "Urbanex: el administrador rechazó un documento", con la oportunidad #13 y el motivo (`evidencias\lote9\V-134A.png`; los acentos salen como `=C3=B3` porque la consola muestra el mensaje en quoted-printable sin decodificar: no es un defecto, sin DT, decisión de Pablo, 2026-12-16). El asesor ve el motivo y no ve botones (observado por Pablo, sin captura). El admin vuelve a aprobar: "Aprobado y vigente", "Decidido por admin.demo el 15 dic 2026, 11:35 p. m." (`evidencias\lote9\V-134B.png`), sin correo nuevo (observado por Pablo) | Aprobado |
 
 ### V-135 · HU-37 y DT-164 — Un documento faltante, rechazado, vencido o pendiente impide pasar a Pendiente de cierre; con los 5 en regla se avanza y se cierra
 
@@ -2269,7 +2291,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15, cierre confirmado a las 23:43; capturas 23:45 | #14 (Bruno): falta la cédula catastral. #15 (Carla): predial rechazado. #16 (Diego): gravámenes vencido el 13/12/2026. En las tres no se puede avanzar y "Ver documentos para el cierre" lleva a la sección (observado por Pablo, sin captura; confirmado por Pablo el 2026-12-16). #13 (Ana): el corretaje decía "Vence en 19 días" (la guía dice 20 porque se redactó el 14-dic; se ve en `evidencias\lote9\V-134B.png`); el asesor avanzó con el precio final 150.000 y el admin confirmó el cierre: "Oportunidad cerrada el 15 dic 2026, 11:43 p. m.", precio final $150.000,00 (`evidencias\lote9\V-135A.png`), y el inmueble "[DEMO-L9] Casa documentos en regla" queda Vendido en el panel del agente (`evidencias\lote9\V-135B.png`). Observación: el texto del cierre dice "Vendido o Arrendado" (DT-193) | Aprobado |
 
 ### V-136 · DT-172 — El cierre se detiene si faltan documentos; "Devolver al asesor" sigue disponible
 
@@ -2285,7 +2307,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15; captura 23:49 | #6 (Gabriela), como admin: aviso ámbar con los 5 documentos, 4 "Falta" (sin cargar) y el corretaje "Pendiente de aprobación"; el enlace "Ver documentos para el cierre" lleva a la sección (`evidencias\lote9\V-136.png`, URL con `#closing-docs-title`). No aparece "Confirmar cierre"; sí "Devolver al asesor" y "Revertir reserva" (observado por Pablo, sin captura). La respuesta 400 la cubre `ClosingDocumentsBlockTests` (Estándares §4) | Aprobado |
 
 ### V-137 · HU-39 — Alertas del asesor: faltantes, pendientes, rechazados, vencidos y por vencer
 
@@ -2303,7 +2325,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15; captura 23:54 | Como asesor: "Tus oportunidades en curso y los inmuebles que captaste.", **Todas 23**, Vencidos 1, Rechazados 1, Faltan 17, Pendientes de aprobación 4 y Por vencer 0 (`evidencias\lote9\V-137.png`). **Nota:** la guía dice 25 porque son las cifras de antes de V-133 a V-136: al aprobar la escritura de Elena baja un pendiente (5 → 4), y al cerrar #13 sale el corretaje de Ana por vencer (1 → 0), porque #13 ya está en Cierre y su inmueble #49 Vendido. Explicación de Pablo, comprobada por Claude Code el 2026-12-16 con `document_alerts()` sobre la base del worktree (solo lectura): 23 = 1 + 1 + 17 + 4; los pendientes son los corretajes de #6, #8, #9 y #11. Orden (vencidas primero), filtros, enlace a #16 y vuelta a la página: bien (observado por Pablo) | Aprobado, con nota |
 
 ### V-138 · HU-39 — Cada rol ve sus alertas
 
@@ -2318,7 +2340,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-15; capturas 23:55 | Captador (`asesor.captador.demo`): "No hay documentos con problemas ni por vencer." y todos los filtros en 0 (`evidencias\lote9\V-138_a (1).png`). Admin: "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 23 (la guía dice 25: ver la nota de V-137) y, en cada una, "Asesor: asesor.demo" (`evidencias\lote9\V-138_B.png`) | Aprobado |
 
 ## Estado actual (2026-11-02)
 
