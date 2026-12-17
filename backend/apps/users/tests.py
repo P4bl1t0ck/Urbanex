@@ -39,6 +39,7 @@ from apps.users.models import (
 from apps.users.serializers import (
     PasswordResetEmailError,
     PropertySerializer,
+    send_activation_email,
     send_password_reset_email,
 )
 from apps.users.views import (
@@ -1918,6 +1919,43 @@ class UserManagementApiTests(TestCase):
         parser.feed(html)
         self.assertEqual(parser.links, [activation_url] * 2)
 
+    def test_console_prints_exact_activation_link_on_one_line(self):
+        token = "ficticio_" + "x" * 100
+        expected = f"http://localhost:3000/activate#{token}"
+        output = io.StringIO()
+        with (
+            self.settings(
+                EMAIL_PROVIDER="console",
+                EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
+                FRONTEND_BASE_URL="http://localhost:3000",
+            ),
+            mock.patch("apps.users.serializers.secrets.token_urlsafe", return_value=token),
+            mock.patch("sys.stdout", output),
+            mock.patch("apps.users.serializers.send_mail"),
+            mock.patch("apps.users.serializers.resend.Emails.send") as send_resend,
+        ):
+            send_activation_email(self.advisor)
+        self.assertIn(f"Enlace de activación: {expected}", output.getvalue().splitlines())
+        send_resend.assert_not_called()
+
+    def test_activation_resend_does_not_print_token(self):
+        output = io.StringIO()
+        with (
+            self.settings(
+                EMAIL_PROVIDER="resend",
+                RESEND_API_KEY="re_test_key",
+                DEFAULT_FROM_EMAIL="Urbanex <no-reply@urbanex.test>",
+                FRONTEND_BASE_URL="http://localhost:3000",
+            ),
+            mock.patch("sys.stdout", output),
+            mock.patch("apps.users.serializers.resend.Emails.send") as send_resend,
+            mock.patch("apps.users.serializers.send_mail") as send_console,
+        ):
+            send_activation_email(self.advisor)
+        send_resend.assert_called_once()
+        self.assertEqual(output.getvalue(), "")
+        send_console.assert_not_called()
+
     def test_resend_failure_returns_gateway_error_and_rolls_back_user_creation(self):
         self.client.force_authenticate(user=self.admin)
 
@@ -2208,6 +2246,35 @@ class UserManagementApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_password_reset_does_not_reactivate_deactivated_user(self):
+        self.advisor.is_active = False
+        self.advisor.deactivation_reason = "Baja administrativa."
+        self.advisor.save(update_fields=["is_active", "deactivation_reason"])
+
+        raw_token = "reset-token-inactive-user"
+        PasswordResetToken.objects.create(
+            user=self.advisor,
+            token_hash=hashlib.sha256(raw_token.encode("utf-8")).hexdigest(),
+            expires_at=timezone.now() + timedelta(minutes=60),
+        )
+
+        request_response = self.client.post(
+            "/api/auth/password-reset/request/",
+            {"email": self.advisor.email},
+            format="json",
+        )
+        self.assertEqual(request_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 0)
+
+        confirm_response = self.client.post(
+            "/api/auth/password-reset/confirm/",
+            {"token": raw_token, "password": "NewPassword2026!"},
+            format="json",
+        )
+        self.assertEqual(confirm_response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.advisor.refresh_from_db()
+        self.assertFalse(self.advisor.is_active)
 
 
 class PropertyOwnershipTests(TestCase):

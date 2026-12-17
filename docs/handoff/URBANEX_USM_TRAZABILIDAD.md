@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#1–#5): 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 6 de 6 **Aprobado** (V-133 a V-138, Pablo, 2026-12-15); PROC-06 pasos 3 y 5 siguen en Pruebas hasta la auditoría §11 y el merge |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: PROC-06 pasos 3 (HU-37) y 5 (HU-39, URB-43) con su código; en Pruebas (DS-57); Ronda 12 (V-133 a V-138) Pendiente |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
