@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): correcciones de auditoría §11 (#1–#5): `html-activacion.png` pasada a **Pendiente** por discrepancia sin nueva captura, filas `2026-12-16` en los 6 documentos, aclaración de activación en consola en Seguridad, y 3 pruebas nuevas (`626 OK` en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado `DT-68`) |
 | Última actualización fix HU-44/HU-46 · integración de `develop` (PR #30) | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): `origin/develop` (`d94fd49`, PR #30) integrado; `serializers.py` y `backend/.env.example` fusionados sin conflicto; conflictos en `tests.py` y documentación resueltos conservando ambas partes; suite backend 623 OK en SQLite, `makemigrations --check --dry-run` sin cambios |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
@@ -98,6 +99,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (correcciones de auditoría §11 del PR #28)
+- **Hecho:** atendidos los 5 puntos de la auditoría §11 sobre `dfb128b`: (#1) fila de `evidence/HU-46/html-activacion.png` cambiada a **Pendiente** con aclaración fechada al no haberse tomado nueva captura; (#2) agregada la fila del `2026-12-16` (integración de `d94fd49` / PR #30, `626 OK` y PostgreSQL No ejecutado `DT-68`) en los 6 documentos de `docs/handoff/` que faltaban; (#3) aclarado en `URBANEX_SEGURIDAD_Y_DEUDA.md` que `send_activation_email` también imprime el enlace en consola solo con proveedor y backend de consola, nunca con Resend; (#4 y #5) agregadas 3 pruebas en `backend/apps/users/tests.py` (`test_console_prints_exact_activation_link_on_one_line`, `test_activation_resend_does_not_print_token` y `test_password_reset_does_not_reactivate_deactivated_user`).
+- **Pruebas:** `connection.vendor` = `sqlite`; `manage.py test apps.users.tests apps.documents.tests apps.appraisals.tests apps.opportunities.tests apps.visits.tests --verbosity 1` → `Ran 626 tests in 314.513s`, `OK`, exit 0; `makemigrations --check --dry-run` → `No changes detected`, exit 0; PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Falta:** cuando Sebas repita la captura real de activación con el botón HTML visible en `evidence/HU-46/`, podrá registrarse en la tabla; merge del PR #28 en GitHub.
+- **Siguiente paso:** revisar y hacer merge del PR #28 hacia `develop`.
 
 ### 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (integración de `origin/develop` con PR #30)
 - **Hecho:** se integró `origin/develop` (`d94fd49`, que incluye el PR #30) en `fix/URB-02-04-HU-44-46-correos` (`c6dc743`). `backend/apps/users/serializers.py` y `backend/.env.example` se fusionaron automáticamente sin conflictos; los conflictos en `backend/apps/users/tests.py`, `Project_Progress.md` y los 7 archivos de `docs/handoff/` se resolvieron conservando ambas partes (`AGENTS.md` §4).
@@ -3284,8 +3291,10 @@ Según Sebas (2026-11-16), el envío real anterior con Resend y texto funcionó;
 
 | Quién | Fecha | Hora (Guayaquil) | Qué vio exactamente | Evidencia local | Resultado |
 |---|---|---|---|---|---|
-| Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de activación con estilo Urbanex. El botón «Activar mi cuenta» abrió la página de activación correctamente. | evidence/HU-46/html-activacion.png | Aprobado |
+| Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de activación con estilo Urbanex. El botón «Activar mi cuenta» abrió la página de activación correctamente. | evidence/HU-46/html-activacion.png | Pendiente |
 | Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de recuperación con estilo Urbanex. El botón «Restablecer contraseña» abrió el formulario correctamente. | evidence/HU-46/html-recuperacion.png | Aprobado |
+
+**Aclaración de auditoría §11 (2026-12-16):** sin nueva captura en `evidence/HU-46/` que resuelva la discrepancia previa (`html-activacion.png` mostraba el correo anterior sin el botón HTML), la fila de activación pasa a **Pendiente** conforme a `AGENTS.md` §9 y la auditoría del PR #28.
 
 **Reporte humano del ajuste (2026-11-16):** Sebas confirmó en la conversación que todo funciona y pidió crear los commits. Se registra su confirmación sin atribuir al agente una aprobación ni completar por inferencia horarios, casos específicos o rutas de evidencia. Las validaciones anteriores se conservan. La preparación de commits no sustituye la auditoría de solo lectura del PR.
 

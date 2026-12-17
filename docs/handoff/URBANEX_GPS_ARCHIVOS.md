@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#4/#5 pruebas en `backend/apps/users/tests.py`); 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: fila nueva en la sección del lote 9 de §1 con las 4 pruebas de los hallazgos de la auditoría §11 del PR #34 (sin cambios de código); DT-194 sin corregir. Según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/` (DS-57) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: evidencia visual de las pantallas del lote 9 en §1 (V-133 a V-138 Aprobado por Pablo, 2026-12-15); sin archivos de código nuevos; DT-191 a DT-193 en las precauciones de I-06A y A-03 |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: `InterestForm.tsx` y `VisitRequestForm.tsx` restaurados a `develop`; `agenda`, `availability` y `opportunities` con `PageLayout`/`PageHeader` sin `"← Volver al panel"` (`PLANTILLA_VISTA.md`, `DS-42`) |
