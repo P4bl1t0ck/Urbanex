@@ -359,6 +359,15 @@ class EngineFewComparablesTests(SimpleTestCase):
             snapshot = compute(self.subject, comparables, THETA_V1, params_version=1).snapshot
             self.assertTrue(DS55_SNAPSHOT_KEYS <= set(snapshot))
             before = {key: value for key, value in snapshot.items() if key not in DS55_SNAPSHOT_KEYS}
+            # PR #30 agrega 'operation_type' a cada muestra; se excluye al comparar contra las huellas de a13e8ab.
+            if isinstance(before.get('subject'), dict):
+                before['subject'] = {k: v for k, v in before['subject'].items() if k != 'operation_type'}
+            for list_key in ('comparables', 'outliers'):
+                if isinstance(before.get(list_key), list):
+                    before[list_key] = [
+                        {k: v for k, v in item.items() if k != 'operation_type'}
+                        for item in before[list_key]
+                    ]
             digest = hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
             self.assertEqual(digest, DEVELOP_SNAPSHOT_HASHES[name], name)
 
@@ -744,3 +753,40 @@ class AppraisalEngineApiTests(AppraisalTestMixin, TestCase):
         response = self.client.patch(detail, {'suggested_value': '1.00',
                                               'final_justification': 'x'}, format='json')
         self.assertEqual(response.data['suggested_value'], '143861.35')
+class OperationAppraisalTests(TestCase):
+    def test_candidates_never_mix_monthly_rent_and_sale(self):
+        from .services import find_candidates, subject_blocker
+        subject = Property.objects.create(title='Sujeto', description='Prueba', property_type='casa',
+            operation_type='venta', price=150000, area_m2=100, location='Quito', latitude='-0.18', longitude='-78.48')
+        sale = Property.objects.create(title='Comparable venta', description='Prueba', property_type='casa',
+            operation_type='venta', status='disponible', price=150000, area_m2=100, location='Quito', latitude='-0.18', longitude='-78.48')
+        rent = Property.objects.create(title='Comparable alquiler', description='Prueba', property_type='casa',
+            operation_type='arriendo', status='disponible', price=650, area_m2=100, location='Quito', latitude='-0.18', longitude='-78.48')
+        self.assertEqual([item.pk for item, _ in find_candidates(subject, THETA_V1)], [sale.pk])
+        subject.operation_type = 'arriendo'
+        subject.save()
+        self.assertIn('solo para propiedades en venta', subject_blocker(subject))
+        self.assertEqual(find_candidates(subject, THETA_V1), [])
+
+    def test_create_draft_rejects_automatic_appraisal_for_rent(self):
+        from django.contrib.auth import get_user_model
+        from django.core.exceptions import ValidationError
+        agent = get_user_model().objects.create_user(username='agent-rent', email='agent-rent@test.local', password='x', role='asesor')
+        subject = Property.objects.create(title='Sujeto arriendo', description='Prueba', property_type='casa',
+            operation_type='arriendo', price=650, area_m2=100, location='Quito', latitude='-0.18', longitude='-78.48', agent=agent)
+        rent = Property.objects.create(title='Comparable alquiler', description='Prueba', property_type='casa',
+            operation_type='arriendo', status='disponible', price=650, area_m2=100, location='Quito', latitude='-0.18', longitude='-78.48')
+        with self.assertRaisesMessage(ValidationError, 'solo para propiedades en venta'):
+            Appraisal.create_draft(property=subject, agent=agent, comparables=[rent])
+
+    def test_pure_engine_rejects_mixed_operations_before_manual_fallback(self):
+        from dataclasses import replace
+        subject = sample(100, '150000', '100')
+        rent = replace(sample(1, '650', '100'), operation_type='arriendo')
+        with self.assertRaisesMessage(EngineError, 'misma operación'):
+            compute(subject, [rent], THETA_V1)
+
+    def test_new_snapshot_records_operation_without_rewriting_history(self):
+        subject = sample(100, '150000', '100')
+        result = compute(subject, [], THETA_V1)
+        self.assertEqual(result.snapshot['subject']['operation_type'], 'venta')

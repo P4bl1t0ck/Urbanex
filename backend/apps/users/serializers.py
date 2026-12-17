@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.db import transaction
+from django.template.loader import render_to_string
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import APIException, AuthenticationFailed
@@ -67,6 +68,15 @@ def send_activation_email(user):
         "Usa este enlace dentro de las próximas 24 horas para establecer tu "
         f"contraseña y activarla:\n{activation_url}\n"
     )
+    html_message = render_to_string(
+        "users/emails/activation.html",
+        {
+            "subject": subject,
+            "recipient_name": user.first_name or user.email,
+            "action_url": activation_url,
+            "action_label": "Activar mi cuenta",
+        },
+    )
 
     if settings.EMAIL_PROVIDER == "resend":
         resend.api_key = settings.RESEND_API_KEY
@@ -77,6 +87,7 @@ def send_activation_email(user):
                     "to": [user.email],
                     "subject": subject,
                     "text": message,
+                    "html": html_message,
                 }
             )
         except ResendError as exc:
@@ -95,7 +106,13 @@ def send_activation_email(user):
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[user.email],
         fail_silently=False,
+        html_message=html_message,
     )
+    if (
+        settings.EMAIL_PROVIDER == "console"
+        and settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend"
+    ):
+        print(f"Enlace de activación: {activation_url}")
 
 
 def send_password_reset_email(user, token):
@@ -110,6 +127,15 @@ def send_password_reset_email(user, token):
         f"{reset_url}\n\n"
         "Si no solicitaste este cambio, puedes ignorar este mensaje."
     )
+    html_message = render_to_string(
+        "users/emails/password_reset.html",
+        {
+            "subject": subject,
+            "recipient_name": user.first_name or user.email,
+            "action_url": reset_url,
+            "action_label": "Restablecer contraseña",
+        },
+    )
 
     if settings.EMAIL_PROVIDER == "resend":
         resend.api_key = settings.RESEND_API_KEY
@@ -120,6 +146,7 @@ def send_password_reset_email(user, token):
                     "to": [user.email],
                     "subject": subject,
                     "text": message,
+                    "html": html_message,
                 }
             )
         except ResendError as exc:
@@ -139,7 +166,15 @@ def send_password_reset_email(user, token):
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
             fail_silently=False,
+            html_message=html_message,
         )
+        if (
+            settings.EMAIL_PROVIDER == "console"
+            and settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend"
+        ):
+            # El correo MIME puede codificar '=' y partir la URL: facilitar su copia
+            # solo en la consola de desarrollo, conservando el token original.
+            print(f"Enlace de recuperación: {reset_url}")
     except (smtplib.SMTPException, OSError) as exc:
         logger.exception(
             "Could not send password reset email for user_id=%s",
@@ -354,6 +389,17 @@ class PasswordAwareRefreshSerializer(serializers.Serializer):
         return {"access": str(refresh.access_token)}
     
 class PropertyImageSerializer(serializers.ModelSerializer):
+    def validate_property(self, property_obj):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if not user or not user.is_authenticated or not user.is_active:
+            raise serializers.ValidationError("No tienes permiso para gestionar estas fotografías.")
+        if user.role != User.Role.ADMIN and property_obj.agent_id != user.pk:
+            raise serializers.ValidationError("No tienes permiso para gestionar estas fotografías.")
+        if self.instance and self.instance.property_id != property_obj.pk:
+            raise serializers.ValidationError("No se puede trasladar una fotografía a otro inmueble.")
+        return property_obj
+
     class Meta:
         model = PropertyImage
         fields = ['id', 'property', 'image', 'caption', 'uploaded_at']
@@ -365,6 +411,7 @@ class PropertyWithdrawalSerializer(serializers.Serializer):
 
 
 class PropertySerializer(serializers.ModelSerializer):
+    operation_type = serializers.ChoiceField(choices=Property.OPERATION_CHOICES, required=True)
     agent_name = serializers.SerializerMethodField()
     #Agregamos las imagenes vinculadas.
     images = PropertyImageSerializer(many=True, read_only=True)
@@ -373,7 +420,7 @@ class PropertySerializer(serializers.ModelSerializer):
         #fields = '__all__' # No hace caso a las peticiones y comrpobaciones durante las modificaciones de json files.
         fields = [
             'id', 'agent', 'agent_name', 'title', 'description', 
-            'property_type', 'status', 'price', 'area_m2', 
+            'property_type', 'operation_type', 'status', 'price', 'area_m2',
             'bedrooms', 'bathrooms', 'parking_spaces', 'location',
             'latitude', 'longitude',
             'images',
@@ -397,6 +444,12 @@ class PropertySerializer(serializers.ModelSerializer):
         return None
     
     def validate(self, attrs): 
+        if self.instance and 'operation_type' in attrs and attrs['operation_type'] != self.instance.operation_type:
+            if self.instance.status != 'captacion' or self.instance.appraisals.exists():
+                raise serializers.ValidationError({'operation_type':
+                    'No cambies la operación de una propiedad publicada o con avalúos. Requiere revisar su historial.'})
+        if attrs.get('property_type', getattr(self.instance, 'property_type', None)) == 'terreno':
+            attrs['bedrooms'] = attrs['bathrooms'] = 0
         # Obtener el estado del objeto actual o de los datos entrantes
         status = attrs.get('status', getattr(self.instance, 'status', None))
         unavailability_reason = attrs.get('unavailability_reason', getattr(self.instance, 'unavailability_reason', None))

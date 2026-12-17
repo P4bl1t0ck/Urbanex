@@ -262,6 +262,13 @@ export default function ClosingAdminPanel({ data, closing, onUpdated, onAuthErro
           {closing.blocked_reason}
         </p>
       )}
+      {/* Lote 9 (DS-57): sin los 5 documentos aprobados y vigentes no se cierra ni se registra la comisión */}
+      {closing.documents_blocked_reason && (
+        <p role="status" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {closing.documents_blocked_reason}{" "}
+          <a href="#closing-docs-title" className="font-semibold underline">Ver documentos para el cierre</a>
+        </p>
+      )}
 
       {/* Acuerdo vigente (el último registrado), inmutable */}
       {agreement && (
@@ -462,7 +469,7 @@ export default function ClosingAdminPanel({ data, closing, onUpdated, onAuthErro
       {data.status === "CIERRE" && !closing.can_reopen && (
         <p className="mt-4 text-sm text-slate-600">El inmueble ya no está Vendido ni Arrendado: este cierre no se puede reabrir.</p>
       )}
-      {!anyAction && data.status !== "CIERRE" && !closing.blocked_reason && (
+      {!anyAction && data.status !== "CIERRE" && !closing.blocked_reason && !closing.documents_blocked_reason && (
         <p className="mt-4 text-sm text-slate-600">No hay acciones de cierre para este estado.</p>
       )}
 

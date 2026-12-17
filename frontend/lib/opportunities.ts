@@ -7,6 +7,8 @@ import type {
   AgentOption,
   CommissionPayload,
   ConfirmClosingPayload,
+  DocumentAlertsResponse,
+  DocumentReviewPayload,
   EligibleProperty,
   Interaction,
   InteractionCreatePayload,
@@ -214,4 +216,21 @@ export async function downloadDocument(document: TransactionDocument) {
   // Se libera después del click: revocarla en el mismo instante puede cortar la descarga
   // en algunos navegadores (auditoría §11 del PR #29).
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lote 9 (DS-57): aprobar o rechazar (solo el admin; 403 al asesor que lo ve, 404 si no lo ve,
+// 400 sin motivo al rechazar o si la versión ya fue reemplazada) y alertas de documentos.
+// ---------------------------------------------------------------------------------------------
+
+export function reviewDocument(documentId: string, payload: DocumentReviewPayload) {
+  return authFetch<TransactionDocument>(`${DOCUMENTS}${documentId}/validate/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// El asesor ve las de sus oportunidades y sus inmuebles; el admin, todas.
+export function getDocumentAlerts() {
+  return authFetch<DocumentAlertsResponse>(`${BASE}document-alerts/`);
 }
