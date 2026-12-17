@@ -42,6 +42,7 @@ from .services import (
     agent_whatsapp_number,
     assignable_agents,
     confirm_closing,
+    document_alerts,
     eligible_properties,
     is_admin,
     is_internal_user,
@@ -164,6 +165,14 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
     POST /api/opportunities/<id>/return/ {"reason"} -> HU-40, devolver al asesor
     POST /api/opportunities/<id>/revert-reservation/ {"reason"} -> HU-42
     POST /api/opportunities/<id>/reopen/ {"reason"} -> HU-43
+
+    Lote 9 (DS-57):
+    GET  /api/opportunities/<id>/ -> tambien closing_documents (los 5 documentos de la venta) y
+         can_validate_documents (solo el admin)
+    POST /api/opportunities/<id>/status/ -> 400 {"documents"} sin los 5 aprobados y vigentes
+    GET  /api/opportunities/document-alerts/ -> HU-39: faltantes, pendientes, rechazados,
+         vencidos y por vencer; el asesor, los suyos (asignado o captador); el admin, todos
+    Aprobar o rechazar un documento: POST /api/documents/<uuid>/validate/ (HU-37).
     '''
     permission_classes = [permissions.IsAuthenticated, IsInternalUser]
     http_method_names = ['get', 'post', 'head', 'options']
@@ -181,7 +190,9 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
             return queryset.prefetch_related(
                 'status_history__changed_by', 'interactions__author', 'visits',
                 'property__documents__uploaded_by',  # HU-33 (DS-52)
+                'property__documents__validated_by',  # HU-37 (DS-57)
                 'documents__uploaded_by',  # HU-36 (DS-53)
+                'documents__validated_by',  # HU-37 (DS-57)
                 'reservation_deposits__registered_by',  # HU-35 (DS-53)
             )
         queryset = filter_opportunities(queryset, self.request.query_params)
@@ -360,6 +371,11 @@ class OpportunityViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         return Response(
             EligiblePropertySerializer(properties, many=True, context={'request': request}).data
         )
+
+    @action(detail=False, methods=['get'], url_path='document-alerts')
+    def document_alerts_action(self, request):
+        '''HU-39 (DS-57): alertas calculadas al consultar, sin modelo ni tarea programada.'''
+        return Response(document_alerts(request.user))
 
     @action(detail=False, methods=['get'])
     def agents(self, request):

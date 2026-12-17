@@ -1,6 +1,7 @@
 import builtins
 import uuid
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -28,6 +29,15 @@ ALLOWED_MIME_TYPES = {
     'image/webp',
 }
 EXPIRATION_ALERT_DAYS = 30  # Alerta cuando faltan 30 dias o menos (RF-10 / RF-16)
+
+# Lote 9 (DS-57, Q4 b; cierra H1): la vigencia se compara con el dia de Ecuador, no con el de
+# TIME_ZONE = 'UTC' (DT-01). Sin esto, de 19:00 a 24:00 un documento se veia vigente en
+# pantalla y ya vencido para el cierre, o al reves. El ultimo dia de vigencia todavia vale.
+ECUADOR_TZ = ZoneInfo('America/Guayaquil')
+
+
+def ecuador_today():
+    return timezone.now().astimezone(ECUADOR_TZ).date()
 
 # Campos que la validacion administrativa (HU-37) puede tocar. is_current_version
 # solo lo cambia upload_new_version() al crear la siguiente version.
@@ -84,7 +94,7 @@ class DocumentQuerySet(models.QuerySet):
         return self.filter(is_current_version=True)
 
     def expiring_soon(self, days=EXPIRATION_ALERT_DAYS):
-        today = timezone.localdate()
+        today = ecuador_today()
         return self.current().filter(
             expiration_date__gte=today,
             expiration_date__lte=today + timedelta(days=days),
@@ -226,11 +236,11 @@ class Document(models.Model):
 
     @builtins.property  # 'property' es el nombre del FK en esta clase
     def is_expired(self):
-        return self.expiration_date < timezone.localdate()
+        return self.expiration_date < ecuador_today()
 
     @builtins.property
     def days_to_expiration(self):
-        return (self.expiration_date - timezone.localdate()).days
+        return (self.expiration_date - ecuador_today()).days
 
     @builtins.property
     def is_expiring_soon(self):

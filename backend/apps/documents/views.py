@@ -1,11 +1,17 @@
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.http import FileResponse
 from rest_framework import mixins, permissions, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.response import Response
 
+from apps.appraisals.serializers import to_drf_error
+from apps.opportunities.services import DocumentNotFound, is_admin, review_document
 from .models import Document
-from .serializers import DocumentSerializer, DocumentUploadSerializer
+from .serializers import DocumentReviewSerializer, DocumentSerializer, DocumentUploadSerializer
 
 
 class DocumentViewSet(mixins.ListModelMixin,
@@ -28,6 +34,11 @@ class DocumentViewSet(mixins.ListModelMixin,
     POST /api/documents/  multipart con opportunity en vez de property; ajena o inexistente: 404
     El asesor ve los de su propiedad (captador) y los de sus oportunidades (asignado); el
     captador no ve los de una oportunidad de otro asesor. El admin, todos.
+
+    HU-37 (DS-57), solo el admin:
+    POST /api/documents/<uuid>/validate/ {"decision": "APROBADO"|"RECHAZADO", "reason"?}
+         -> 404 si el asesor no lo ve; 403 si lo ve pero no es admin; 400 sin motivo al
+            rechazar o si la version ya fue reemplazada. Devuelve el documento actualizado.
     '''
     permission_classes = [permissions.IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
@@ -59,6 +70,29 @@ class DocumentViewSet(mixins.ListModelMixin,
 
     def get_serializer_class(self):
         return DocumentUploadSerializer if self.action == 'create' else DocumentSerializer
+
+    @action(detail=True, methods=['post'])
+    def validate(self, request, pk=None):
+        # Primero el documento (ajeno -> 404), luego el rol (asesor -> 403), luego la entrada.
+        document = self.get_object()
+        if not is_admin(request.user):
+            raise PermissionDenied('Solo el administrador aprueba o rechaza documentos.')
+        data = DocumentReviewSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            document = review_document(
+                document_id=document.pk, user=request.user,
+                approved=data.validated_data['decision'] == Document.ValidationStatus.APROBADO,
+                reason=data.validated_data['reason'],
+            )
+        except DocumentNotFound:
+            raise NotFound('No encontrado.')
+        except DjangoPermissionDenied as error:
+            raise PermissionDenied(str(error))
+        except DjangoValidationError as error:
+            raise to_drf_error(error)
+        document = self.get_queryset().get(pk=document.pk)
+        return Response(DocumentSerializer(document, context={'request': request}).data)
 
     @action(detail=True, methods=['get'])
     def file(self, request, pk=None):

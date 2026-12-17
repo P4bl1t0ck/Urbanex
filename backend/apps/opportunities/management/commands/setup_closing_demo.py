@@ -5,11 +5,13 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework.test import APIRequestFactory, force_authenticate
 
+from apps.documents.models import Document
 from apps.opportunities.models import (
     Contact,
     Opportunity,
@@ -18,14 +20,20 @@ from apps.opportunities.models import (
     ReservationDeposit,
 )
 from apps.opportunities.services import (
+    CLOSING_DOCUMENTS,
+    DOC_OK,
+    DOC_PENDING,
     ECUADOR_TZ,
     advance_status,
     change_status,
     confirm_closing,
+    document_state,
     local_today,
     register_reservation,
+    review_document,
+    upload_transaction_document,
 )
-from apps.users.management.commands.setup_demo_data import DEMO_PROPERTIES
+from apps.users.management.commands.setup_demo_data import DEMO_PDF, DEMO_PROPERTIES
 from apps.users.management.commands.setup_demo_data import Command as DemoDataCommand
 from apps.users.models import Property
 from apps.users.views import PropertyPublishView
@@ -43,6 +51,9 @@ reversion de la reserva y reapertura.
 - Crea propiedades "[DEMO-L8] ..." publicadas por la vista de HU-53 y oportunidades con
   contactos ficticios (+59399000380X). Los pasos se dan con los servicios reales (abono,
   avance y, en el escenario de reapertura, el cierre del admin), asi el historial es el real.
+- Lote 9 (DS-57): antes de Pendiente de cierre carga los 5 documentos de la venta (4 de la
+  transaccion y el corretaje del inmueble) y el admin los aprueba; los escenarios, sus nombres y
+  su orden no cambian.
 - Idempotente: una oportunidad que ya existe para ese contacto y propiedad no se toca.
 '''
 
@@ -126,10 +137,13 @@ class Command(BaseCommand):
                 if target != 'frozen':
                     self.reserve(opportunity, agent)
                 if target in ('closing', 'closed'):
-                    for step, price in ((Opportunity.Status.EVALUACION_DOCUMENTAL, None),
-                                        (Opportunity.Status.PENDIENTE_CIERRE, final_price)):
-                        advance_status(opportunity_id=opportunity.pk, user=agent,
-                                       target_status=step, agreed_final_price=price)
+                    advance_status(opportunity_id=opportunity.pk, user=agent,
+                                   target_status=Opportunity.Status.EVALUACION_DOCUMENTAL)
+                    # Lote 9 (DS-57): sin los 5 documentos aprobados y vigentes no se avanza.
+                    self.approved_closing_documents(opportunity, agent, admin)
+                    advance_status(opportunity_id=opportunity.pk, user=agent,
+                                   target_status=Opportunity.Status.PENDIENTE_CIERRE,
+                                   agreed_final_price=final_price)
                 if target == 'closed':
                     confirm_closing(opportunity_id=opportunity.pk, user=admin,
                                     confirmed_price=final_price)
@@ -212,6 +226,39 @@ class Command(BaseCommand):
         for step in (Opportunity.Status.VISITA_PROGRAMADA, Opportunity.Status.EN_NEGOCIACION):
             change_status(opportunity, step, changed_by=agent, reason=DEMO_REASON)
         return opportunity
+
+    def approved_closing_documents(self, opportunity, agent, admin):
+        '''
+        Lote 9 (DS-57): deja los 5 documentos de la venta aprobados y vigentes, con los servicios
+        reales. Los 4 de la transaccion los sube el asesor asignado; el corretaje del inmueble se
+        reutiliza si ya esta aprobado y vigente, se aprueba si esta pendiente y, si falta, fue
+        rechazado o vencio, el captador sube una version nueva. Todos los aprueba el admin.
+        '''
+        today = local_today()
+        for doc_type, scope, _label in CLOSING_DOCUMENTS:
+            if scope == 'opportunity':
+                document = upload_transaction_document(
+                    opportunity_id=opportunity.pk, user=agent, doc_type=doc_type,
+                    file=ContentFile(DEMO_PDF, name=f'{doc_type.lower()}_demo.pdf'),
+                    issue_date=today, expiration_date=today + timedelta(days=365),
+                    mime_type='application/pdf',
+                )
+            else:
+                property_obj = opportunity.property
+                document = Document.objects.current().filter(
+                    property=property_obj, doc_type=doc_type).first()
+                state = document_state(document, today)
+                if state == DOC_OK:
+                    continue
+                if state != DOC_PENDING:
+                    document = Document.upload_new_version(
+                        property=property_obj, doc_type=doc_type,
+                        file=ContentFile(DEMO_PDF, name='corretaje_demo.pdf'),
+                        uploaded_by=property_obj.agent, issue_date=today,
+                        expiration_date=today + timedelta(days=365), is_critical=True,
+                        mime_type='application/pdf',
+                    )
+            review_document(document_id=document.pk, user=admin, approved=True)
 
     def reserve(self, opportunity, agent):
         register_reservation(opportunity_id=opportunity.pk, user=agent, amount=Decimal('5000.00'),
