@@ -121,13 +121,28 @@ def get_missing_publication_requirements(property_obj):
             "message": "El contrato de corretaje está vencido; suba una nueva versión.",
         })
 
-    if not Appraisal.objects.approved().filter(property=property_obj).exists():
-        missing.append({
-            "code": "appraisal",
-            "message": "La propiedad necesita un avalúo aprobado.",
-        })
-
+    # DS-56 (2026-12-11): el avalúo aprobado ya no es requisito; ver get_publication_warnings().
     return missing
+
+
+PUBLISH_WITHOUT_APPRAISAL_MESSAGE = (
+    "Esta propiedad se publicará sin avalúo aprobado. "
+    "El avalúo es una referencia comercial y no fija el precio publicado."
+)
+
+
+def get_publication_warnings(property_obj):
+    '''
+    DS-56 (respuesta de la empresa, 2026-12-10): avisos que no impiden publicar.
+    Sin avalúo aprobado se publica igual (N-05: precio publicado y avalúo son independientes).
+    '''
+    warnings = []
+    if not Appraisal.objects.approved().filter(property=property_obj).exists():
+        warnings.append({
+            "code": "no_approved_appraisal",
+            "message": PUBLISH_WITHOUT_APPRAISAL_MESSAGE,
+        })
+    return warnings
 
 '''
 The Views work to enrute, fetch, grab, get and retrive the information from the database and send it to the Template. 
@@ -147,6 +162,35 @@ class PropertyImageViewSet(viewsets.ModelViewSet):
     # Corrección de nombres de variables
     parser_classes = [MultiPartParser, FormParser] 
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if not user.is_authenticated or not user.is_active:
+            return super().get_queryset().none()
+        if user.role == User.Role.ADMIN:
+            return super().get_queryset()
+        return super().get_queryset().filter(property__agent=user)
+
+    def destroy(self, request, *args, **kwargs):
+        with transaction.atomic():
+            image = self.get_object()
+            property_obj = Property.objects.select_for_update().get(pk=image.property_id)
+            # Releer después del bloqueo: dos borrados no pueden quitar la última foto.
+            image = self.get_object()
+            if property_obj.status in PUBLIC_STATUSES and property_obj.images.count() <= 1:
+                raise serializers.ValidationError({
+                    "detail": "Una propiedad publicada debe conservar al menos una fotografía. Sube su reemplazo antes de eliminarla."
+                })
+            storage = image.image.storage
+            image_name = image.image.name
+            image.delete()
+            if image_name:
+                if getattr(storage, "prefix", None) and image_name.startswith(storage.prefix):
+                    # Cloudinary debe fallar antes del COMMIT para revertir el borrado en BD (503).
+                    storage.delete(image_name)
+                else:
+                    transaction.on_commit(lambda: storage.delete(image_name))
+        return Response(status=status.HTTP_204_NO_CONTENT)
     
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -459,6 +503,7 @@ class UserActivationView(APIView):
         )
         
 class PropertyCatalogQuerySerializer(serializers.Serializer):
+    operation_type = serializers.ChoiceField(choices=Property.OPERATION_CHOICES, required=False)
     property_type = serializers.ChoiceField(choices=Property.PROPERTY_TYPES, required=False)
     price_min = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False)
     price_max = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False)
@@ -529,6 +574,7 @@ class PropertyListCreateView(generics.ListCreateAPIView):
         query = PropertyCatalogQuerySerializer(data=params)
         query.is_valid(raise_exception=True)
         lookups = {
+            "operation_type": "operation_type",
             "property_type": "property_type", "price_min": "price__gte",
             "price_max": "price__lte", "bedrooms": "bedrooms__gte",
             "bathrooms": "bathrooms__gte", "area_min": "area_m2__gte",
@@ -625,13 +671,16 @@ class PropertyPublishView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+            # DS-56: los avisos se calculan antes de publicar y no bloquean.
+            warnings = get_publication_warnings(property_obj)
             property_obj.status = 'disponible'
             property_obj.save(update_fields=['status', 'updated_at'])
 
         return Response(
             {
                 "detail": "Propiedad publicada con éxito. Ahora es visible en el catálogo público.",
-                "status": property_obj.status
+                "status": property_obj.status,
+                "warnings": warnings,
             },
             status=status.HTTP_200_OK
         )
@@ -700,6 +749,8 @@ class PropertyPublicationRequirementsView(APIView):
             "status": property_obj.status,
             "can_publish": property_obj.status == 'captacion' and not missing,
             "missing_requirements": missing,
+            # DS-56: avisos que no bloquean (hoy, publicar sin avalúo aprobado).
+            "warnings": get_publication_warnings(property_obj),
         })
 
 

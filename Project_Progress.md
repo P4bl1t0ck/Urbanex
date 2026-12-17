@@ -2,8 +2,20 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización · URB-16 Bloque 2 (V-50 Aprobado) | 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: V-50 **Aprobado** por Sebas (4 capturas locales en `evidence/URB-16/`) y cabeceras §10 actualizadas en `docs/handoff/`; aviso a Pablo realizado por compartidos (`SiteNav.tsx`, `users/views.py`); pendiente integración de `develop` tras HU-11 |
+| Última actualización · URB-16 Bloque 2 (integración `develop` `d94fd49`, V-50 Aprobado) | 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: integrado `origin/develop` (`d94fd49`, PR #30 HU-11) conservando `HomeSearch.tsx` y `page.tsx`; backend **613 OK** en SQLite y frontend **77/77**, `build`, `tsc`, `eslint` en `0` (Estándares §4); V-50 **Aprobado** por Sebas; listo para commit del merge, push, auditoría §11 y PR |
+| Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
+| Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
+| Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
+| Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
+| Última actualización · repetición de V-131 | 2026-12-13 (22:25) · Pablo (transcrito por Claude Code) · misma rama (PR #32): V-131 **repetida** con #47, sin ningún avalúo: **Aprobado** (4 capturas); la fila anterior queda como historial. Rutas de las capturas agregadas en V-123 a V-129 |
+| Última actualización · ronda del motor 10 de 10 | 2026-12-13 · Pablo (transcrito por Claude Code) · misma rama (PR #32): ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** por Pablo (V-131 con observación); observaciones de la base y de las capturas en V-130 y V-131; nueva **DT-199**; clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56) |
+| Última actualización lote 8 · auditoría §11 del PR #31 | 2026-12-13 · Pablo (con Claude Code) · auditoría §11 sobre `160337a` (2026-12-12): **Apto con correcciones**, corregidas solo en documentos: claves de Jira (URB-44 a URB-47), Ronda 11 sin capturas guardadas (Nivel 1), rango DT de Sebas pendiente de su ok, DT-188; HU-40 a HU-43 siguen en Pruebas hasta el merge |
+| Última actualización · publicación sin avalúo obligatorio (DS-56) | 2026-12-11 · Pablo (con Claude Code) · misma rama (PR #32, en borrador): por la respuesta de la empresa (2026-12-10), publicar ya no exige avalúo aprobado: alerta no bloqueante; θ v1 sin cambios de valores (solo fuentes y estados, C-13); base de demo recreada sin cambio de ids; V-131 y V-132 Pendiente; backend 479 OK y `npm test` 54 OK |
+| Última actualización lote 8 · Ronda 11 completa | 2026-12-11 · Pablo (transcrito por Claude Code) · Ronda 11 completa: **10 de 10 Aprobado** (V-117 a V-122 el 2026-12-11; con observaciones en V-113, V-114, V-115, V-117, V-119, V-121 y V-122); DT-178 a DT-187 (sin corregir) y notas en DT-164 y DT-172; HU-40 a HU-43 siguen en Pruebas; arriendo No verificado hasta el PR #30 |
+| Última actualización · motor de avalúos C-02 y DT-80 | 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (desde `develop` `a13e8ab`): DS-55 implementada (1-2 comparables con confianza media y rango; 0, manual; DT-80 comparables legibles; DT-176 textos sin códigos); validación **V-123 a V-130** redactada en Pendiente, pensada para el tutor (2026-12-09); commits locales, sin push |
 | Última actualización lote 7 · auditoría §11 del PR #29 | 2026-12-02 · Pablo (con Claude Code) · auditoría §11 sobre `4ea794e`: **Apto con correcciones**; correcciones 1 a 4 y 6 aplicadas (`a3e15dd` código, adenda de DS-53), la 5 queda para la suite de PostgreSQL (DT-68); comentario de la auditoría publicado en el PR #29 por orden de Pablo; HU-35 y HU-36 siguen en Pruebas hasta el merge |
+| Última actualización lote 8 · Ronda 11 parcial | 2026-12-08 · Pablo (transcrito por Claude Code) · Ronda 11: 4 de 10 (V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**); quedan V-117 a V-122; DT-177 (sin corregir); pasos de la guía corregidos en V-115, V-119 y V-120 |
+| Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (desde `develop` `a13e8ab`): HU-40 a HU-43 implementadas (DS-54, C-12); **Ronda 11** (V-113 a V-122) redactada en Pendiente; commits por capa; DT-170 a DT-173 (bloque nuevo aprobado por Pablo); push y PR en borrador por orden de Pablo (2026-12-13: Ronda 11 completa, 10 de 10; auditoría §11 Apto con correcciones, corregida en este commit) |
 | Última actualización lote 7 · Ronda 10 completa | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 cerrada: V-104 a V-112 **Aprobado** por Pablo (V-107 al repetir tras `51db8d2`; V-108 con observación en (c), registrada sin ID); DT-158 y DT-163 validados; HU-35 y HU-36 siguen en Pruebas hasta la auditoría §11 y el merge del PR #29 |
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
@@ -82,11 +94,523 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
 
-### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp` · Bloque 2 (buscador multi-campo, Inicio `/` y enlace WhatsApp)
-- **Hecho:** en `backend/apps/users/views.py` (`PropertyListCreateView.get_queryset`), `location` ahora busca por palabras sobre `location`, `title`, `description` y por `id` (`#id` o número), con prueba nueva en `backend/apps/users/tests.py`. En `frontend/components/SiteNav.tsx`, el enlace `"Urbanex"` apunta a `/`. En `frontend/components/HomeSearch.tsx`, franja horizontal compacta sin `(opcional)` y con `Limpiar búsqueda` condicional. En `frontend/app/page.tsx`, escala editorial y 1 fila de 3 propiedades recientes reales (con respaldo de 3 bloques informativos si la API falla o está vacía). En `frontend/lib/opportunityPipeline.ts` y `frontend/components/WhatsAppContactButton.tsx`, `buildWhatsAppLink` incluye el enlace directo a `/properties/<id>`, con prueba actualizada en `opportunityPipeline.test.mjs`.
-- **Evidencia:** backend SQLite `Ran 465 tests in 204.168s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `46/46`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`14/14` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
-- **Falta:** commits por capa, push a `origin/feat/URB-16-buscador-inicio-whatsapp`, validación visual en navegador de Inicio (`/`) y buscador, y auditoría §11 en chat nuevo antes del PR hacia `develop`.
-- **Siguiente paso:** revisar visualmente `/` y `/properties`, hacer commits por capa + push, y definir si seguimos con Bloque 3 (atributos/tags por tipo de inmueble).
+### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp` · integración de `origin/develop` (`d94fd49`) y cierre previo a auditoría §11
+- **Hecho:** integrado `origin/develop` (`d94fd49`, incluye PR #30 HU-11, PR #31 lote 8, PR #32 motor y PR #34 lote 9) en `feat/URB-16-buscador-inicio-whatsapp`, conservando `frontend/components/HomeSearch.tsx` y `frontend/app/page.tsx` de esta rama y resolviendo de forma aditiva los conflictos en los 7 archivos de documentación (`Project_Progress.md` y `docs/handoff/`). Aviso a Pablo ya realizado por los archivos compartidos (`frontend/components/SiteNav.tsx` y `backend/apps/users/views.py`); validación humana **V-50** aprobada por Sebas (`2026-12-15`).
+- **Evidencia:** backend SQLite (`connection.vendor=sqlite`) `Ran 613 tests in 340.503s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `77/77` (`TEST=0`), `npm run build` (`next build --webpack`, `15/15` páginas, `BUILD=0`), `tsc` (`TSC=0`) y `eslint` (`ESLINT=0`) ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1 `DS-35`).
+- **Falta:** commit del merge y `git push` (cuando Sebas lo autorice), auditoría §11 en chat nuevo de solo lectura y apertura del PR hacia `develop`.
+- **Siguiente paso:** autorizar el commit del merge + push y ejecutar la auditoría §11 antes de abrir el PR.
+
+### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de auditoría §11 (PR #30)
+- **Hecho:** resueltos los 5 puntos de la auditoría §11 sobre `050ef22`: (1) `backend/.env.example` actualizado con `MEDIA_PROVIDER=local` y `CLOUDINARY_*`/`SQLITE_DB_PATH` comentados para evitar errores de arranque por variables vacías; (2) restaurada la fila original `D-05` en `docs/handoff/URBANEX_MASTER_CONTEXT.md` §14 manteniendo la resolución como adenda debajo de la tabla; (3) actualizado `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para usar `transaction.on_commit(...)` en almacenamiento local (y registrado **DT-130** en `URBANEX_DEUDA_TECNICA.md` para el borrado previo al `COMMIT` en Cloudinary necesario para revertir BD ante error 503), junto con `test_rollback_after_db_delete_preserves_local_file` en `backend/apps/users/tests.py`; (4) aclaración explícita de claves Jira: **HU-11 = URB-15** (la rama `feat/URB-14-HU-11-ficha-detalle` conserva el prefijo histórico) y **HU-53 = URB-13**; (5) confirmadas localmente las **12 capturas** de **V-47** (`01`–`05`) y **V-48** (`v48-a`–`v48-g`) en `evidence/HU-11/` (no se suben a Git por `.gitignore` y §6).
+- **Evidencia:** backend SQLite `Ran 612 tests in 268.301s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend sin cambios en esta corrección ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
+- **Falta:** re-ejecutar auditoría §11 en chat nuevo de solo lectura y, tras el merge del PR #30, prueba de cierre y documentos con una propiedad en arriendo de verdad (a cargo de Pablo).
+- **Siguiente paso:** auditoría §11 final para merge del PR #30 hacia `develop`.
+
+### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · revisión previa PR #30, merge lote 9 y corrección de borrado de fotos
+- **Hecho:** integrado `origin/develop` (`7e2d185`, lote 9 / PR #34) en `feat/URB-14-HU-11-ficha-detalle`. Resueltos los 5 conflictos: `frontend/app/dashboard/opportunities/page.tsx` (conservando `PageLayout`/`PageHeader` de `DS-42` y agregando el botón `"Alertas de documentos"` junto a `"Cola de cierre"`) y los 4 documentos (`Project_Progress.md`, `URBANEX_AVANCE_EPICAS.md`, `URBANEX_ESTADO_PROCESOS.md`, `URBANEX_GPS_ARCHIVOS.md`) manteniendo las filas de ambos. Agregadas `MEDIA_PROVIDER=`, `CLOUDINARY_*=` y `SQLITE_DB_PATH=` (sin valores) en `backend/.env.example`. Corregido el orden de borrado en `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para eliminar primero el registro en BD dentro de `transaction.atomic()` y luego el archivo en storage, con la prueba `test_db_delete_failure_preserves_local_file` (`backend/apps/users/tests.py`).
+- **Evidencia:** backend SQLite `Ran 611 tests in 268.608s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `77/77`, `eslint` `0`, `npm run build` (16 rutas) `0`, `tsc` `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
+- **Falta:** tomar/enviar a Pablo las capturas locales de **V-47** y **V-48** en `evidence/HU-11/` (carpeta local vacía en este equipo; no se sube a Git) y ejecutar la auditoría §11 en un chat nuevo de solo lectura.
+- **Siguiente paso:** entregar capturas de V-47/V-48 a Pablo y pasar auditoría §11 para merge del PR #30.
+
+### 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · integración de `origin/develop` (`ba1edaa`) para PR #30
+- **Hecho:** integrado `origin/develop` (`ba1edaa`, incluye PR #31 y PR #32) en `feat/URB-14-HU-11-ficha-detalle`. Resueltos los 7 conflictos: `backend/apps/users/tests.py` (imports combinados de `DS-56` y almacenamiento), `frontend/app/dashboard/opportunities/page.tsx` (`PageLayout`/`PageHeader` de `DS-42` integrando el botón `"Cola de cierre"` de `isAdmin` del PR #31), y los 5 documentos (`Project_Progress.md`, `URBANEX_AVANCE_EPICAS.md`, `URBANEX_DEUDA_TECNICA.md`, `URBANEX_ESTADO_PROCESOS.md`, `URBANEX_GPS_ARCHIVOS.md`) conservando las entradas de ambas ramas sin reescribir las de Pablo. Ajustada `EngineFewComparablesTests.test_three_to_five_give_the_same_snapshot_as_develop` en `backend/apps/appraisals/tests.py` para excluir `'operation_type'` de `subject`, `comparables` y `outliers` al comparar contra las huellas históricas de `a13e8ab`.
+- **Evidencia:** backend SQLite `Ran 560 tests in 234.415s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `72/72`, `eslint` `0`, `npm run build` (`15/15` páginas) `0`, `tsc` (tras `build`) `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
+- **Falta:** commit de este merge, `git push origin feat/URB-14-HU-11-ficha-detalle` y auditoría §11 final en un chat nuevo de solo lectura antes del merge del PR #30.
+- **Siguiente paso:** Sebas confirma commit y push; luego auditoría §11 para dejar el PR #30 listo para merge.
+
+### 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de revisión de Pablo y cierre V-48
+- **Hecho:** restauradas las casillas explícitas de `InterestForm.tsx` (HU-16, `RF-03`: `"Quiero recibir novedades de propiedades en mi correo."`) y `VisitRequestForm.tsx` (HU-19, `RF-04`: `"Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp."`) idénticas a `origin/develop`. Mantenidos `PageLayout`/`PageHeader` sin el enlace redundante `"← Volver al panel"` en `agenda`, `availability` y `opportunities` (justificación UX/UI en `PLANTILLA_VISTA.md:44` y `DS-42`). Restauradas las filas originales de `D-05` y `SEC-05`; añadidas adendas para `DS-41` (modifica `DS-21`), `N-02`, `DT-19`, `DT-166`, `DT-167`, `DT-169` y nuevos `DS-42`, `DT-127`, `DT-128`, `DT-129`. Validación humana **V-48** (`a`–`g`) completada y aprobada por Sebas (`2026-12-14`).
+- **Evidencia:** backend SQLite `Ran 493 tests in 209.911s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `60/60`, `eslint` `0`, `npm run build` (`15/15` páginas) `0`, `tsc` (tras `build`) `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** `git push origin feat/URB-14-HU-11-ficha-detalle`, auditoría §11 final en chat nuevo, editar título/cuerpo del PR (`feat(URB-15): HU-11 ficha de detalle` con checklist DoD completo y nota UX/UI sobre `DS-42`).
+- **Siguiente paso:** hacer push, pasar auditoría §11 y actualizar el PR para merge de Pablo.
+
+### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · limpieza de alcance, ajustes de Pablo e integración de `origin/develop`
+- **Hecho:** respaldada telemetría y `/dashboard/dev` en la rama `feat/telemetry-estadisticas` (`4fe929d`); retirada telemetría de `feat/URB-14-HU-11-ficha-detalle` (`f95b291`, `8b8fcfb`, `1f7503e`, `c4039b3`). Aplicados los ajustes pedidos por Pablo: avalúo automático solo para `venta` con HTTP 400 y aviso manual en `arriendo` (`0ecd4ee`); `"referencial"` junto al precio en ficha y checkbox explícito de confirmación por correo en `VisitRequestForm` (`a05d792`). Integrado `origin/develop` (`a13e8ab`, PR #29) en `1911083`, resolviendo `agenda/page.tsx` con `PageLayout`/`PageHeader` + botón *"Registrar visita coordinada"* y diálogos de lotes 5 y 6, y conservando ambas partes en `Project_Progress.md` y `URBANEX_DEUDA_TECNICA.md`. Registrados `DS-41`, `DT-124`, `DT-125` y `DT-126`.
+- **Evidencia:** backend SQLite `Ran 493 tests in 212.560s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `60/60`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`15/15` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** commit de esta documentación, `git push origin feat/URB-14-HU-11-ficha-detalle`, auditoría §11 en chat nuevo de solo lectura y apertura de PR hacia `develop` (recordar clave Jira `URB-15` y avisar `pipenv install` tras el merge por `cloudinary`).
+- **Siguiente paso:** hacer commit de docs + push de la rama y ejecutar la auditoría §11.
+
+### Sincronización de contexto maestro y corrección de login - 2026-11-21
+
+Se toma `docs/handoff/URBANEX_MASTER_CONTEXT.md` como fuente conforme a `AGENTS.md` y se sincroniza su copia de raíz. D-05 queda Resuelta en la tabla y se identifica como política personalizada aprobada por Pablo el 2026-11-06 15:06 (-05:00), según Sebas; no es Opción A ni la recomendación B. Se corrigen los resúmenes activos de Deuda, Seguridad y Avance que aún la llamaban pendiente. También se actualiza el texto neutral de login, idéntico para cuenta bloqueada y credenciales erróneas: «No se pudo iniciar sesión. Revisa tu correo y contraseña e inténtalo de nuevo.». Sin cambio de la regla de bloqueo, tokens o permisos.
+
+### Consolidación de decisiones D-05, HU-45 y HU-09 - 2026-11-21
+
+Tras revisión de código, pruebas y handoffs, se actualiza `URBANEX_MASTER_CONTEXT.md` para trasladar decisiones ya implementadas: D-05 deja de figurar como pendiente; se documentan access 24 h, refresh 7 días en cookie HttpOnly/CSRF, invalidación por `password_changed_at`, recuperación neutral con token de 60 min/un uso y desbloqueo válido de cuenta activa. También se agrega la transición HU-09 No disponible → En captación, sin retorno directo a Disponible y con publicación posterior que revalida RF-01. El entorno local canónico queda `localhost:3000`/`localhost:8000`; no alternar con `127.0.0.1` en una misma sesión.
+
+HU-45 conserva el mensaje realmente implementado «No se pudo iniciar sesión. Revisa tus credenciales.», igual para credenciales incorrectas y cuenta bloqueada; no se cambió código para adoptar otra redacción. No existe todavía un protocolo operativo aprobado ni un management command específico para recuperar el control si todos los administradores quedan bloqueados: queda pendiente de decisión. `npm test` dio 55/55 OK en esta sesión. La suite backend completa se inició pero no produjo una salida final comprobable en este entorno; no se registra como ejecución nueva. Sin commit, push, PR, migración ni cambio de datos.
+
+### Relevo detallado para retomar HU-11 - 2026-11-20
+
+Sebas solicita un documento para retomar el trabajo al agotarse el contexto de conversación. Se crea `docs/handoff/URBANEX_CONTINUIDAD_HU11.md`: separa lo ya respaldado en `cebd44f` de los cambios locales sin commit, enumera archivos/funcionalidad, orden propuesto de commits, pruebas y validaciones humanas pendientes, decisiones de producto y ruta hacia PR. No se hizo commit, push, PR, migración ni cambio de datos para esta nota.
+
+Fase 0 de esta sesión: `git status --short --branch` confirmó la rama `feat/URB-14-HU-11-ficha-detalle` sincronizada con su remoto y 20 archivos modificados más `HomeSearch.tsx` nuevo, esperados de la sesión anterior. `npm test` dio 55/55 OK el 2026-11-20; `git diff --check` no dio errores de contenido (solo advertencias CRLF). Repetir `npm run build` falló porque el entorno no pudo descargar Geist/Geist Mono de Google Fonts, no se atribuye al código. La suite backend intentada no produjo salida comprobable en esta sesión: se conserva como referencia, no como ejecución nueva, la última registrada de 406 OK SQLite y migraciones sin cambios del 2026-11-18. PostgreSQL sigue No ejecutado (DT-68). Validaciones humanas y auditoría de PR Pendientes.
+
+### Contacto: WhatsApp y correo opcional sin novedades - 2026-11-19
+
+Ultima actualizacion: 2026-11-19. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Sebas reporta WhatsApp ausente, pide ayuda celular solo ante error y retirar casilla de novedades; posteriormente pregunta finalidad del correo segun contexto maestro. RF-03 lineas72-73 contempla correo opcional y opt-in novedades, no obliga correo para interes. HU-20/URB-24 confirma visitas en flujo distinto. Lectura de servicios confirma register_web_interest no envia email; correo se muestra al asesor en oportunidades/[id]/page.tsx:239. Se propone mantener correo opcional como canal para consulta, no se implementa confirmacion automatica ni campana, pendiente decision de alcance futura. Retirar casilla es solicitud explicita de Sebas; no se reescribe RF-03 ni DS-50 historicos.
+
+Diagnostico WhatsApp comprobado sin mostrar numeros: GET de las7propiedades200 y whatsapp_phone ausente; SQLite modo solo lectura confirma asesores activos sin celular registrado en las7asignaciones. No es problema del enlace: falta dato de asesor. No se inventa numero ni se modifica usuario; configurar desde Administrar usuarios > editar asesor > Telefono. WhatsAppContactButton.tsx mantiene reglas de backend, muestra estado de carga/no disponible/error en lugar de desaparecer sin explicacion, Reintentar ante fallo; numero valido produce wa.me existente. Ningun numero real leido en salida ni clave expuesta.
+
+InterestForm.tsx y VisitRequestForm.tsx retiran ayuda permanente de celular, agregan validacion contactPhoneError al salir del campo/enviar y mensaje accesible solo ante error. Helper acepta formatos DS-28 (local09 o +5939, separadores permitidos). InterestForm retira casilla novedades/validacion asociada y envia email_opt_in=false; correo sigue opcional, LOPDP obligatorio. No implica alta publicitaria ni modifica consentimientos previos de contactos existentes: DS-28 conserva datos de contacto reutilizado. Sin backend, migraciones o dependencias nuevas. Fix HU-15/URB-21, HU-16/URB-20 y presentacion celular HU-19/URB-23.
+
+Pruebas:55/55 frontend, tipos/lint/build exit0, build16/16. Helper nuevo cubre formatos validos, faltante, corto/largo y extranjero. Navegador real datos demo: aviso no disponible, una sola casilla LOPDP, ayuda no aparece inicialmente, teclado real invalido+blur muestra error y corregir lo retira. Primera prueba con eventos sinteticos fallo; repetida con Input de CDP verifico validacion. Pruebas mock iniciales de reintento fallaron por asumir una sola consulta al montar: StrictMode hace dos y el mock daba exito en la segunda. Mock corregido para mantener fallo hasta Reintentar -> WHATSAPP_RETRY_OK,3GET simulados, enlace visible con numero sintetico, nunca abierto. No contactos/visitas enviados, correos, cambios en usuarios ni archivos evidence; navegadores cerrados. Revision visual/telefono humano Pendiente, HU-11 en Pruebas, sin aprobacion V, commit/push/PR. Siguiente paso: Sebas registra celular de trabajo en asesor y decide si quiere confirmacion transaccional como funcion nueva. Suite backend no repetida; PostgreSQL No ejecutado DT-68.
+
+
+### Fix HU-10: resaltado de grupos aplicados - 2026-11-19
+
+Ultima actualizacion: 2026-11-19. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Reporte de Sebas confirmado: CatalogFilters solo resaltaba tipo/operacion. Ahora usa panelKeys para precio, habitaciones/banos, tipo y mas filtros; grupo azul si tiene algun campo aplicado, no por borrador sin confirmar. Boton movil Filtros tambien azul cuando hay filtros activos. Precio0 cuenta como filtro; desmarcar precio deja otros grupos azules. Solo CatalogFilters.tsx y docs, sin backend/BD/dependencias nuevos. npm test54/54, tsc/lint/build exit0; lectura HTTP+HTMLParser de3URLs verifica estados precio/rooms/more [false,false,false], [true,true,true], [false,true,true]. Validacion visual humana Pendiente. HU-11 en Pruebas, sin nuevos commits/push ni evidence. Siguiente paso: Sebas revisa resaltado al aplicar/quitar filtros.
+
+
+### 2026-11-19 - Codex con Sebas - busqueda opcional y limpieza por panel
+
+Rama feat/URB-14-HU-11-ficha-detalle. Sebas autoriza ambas mejoras propuestas y solicita Comprar/Alquilar opcional en portada. HomeSearch usa radios nativos sin seleccion inicial y Limpiar busqueda restaura todos los campos. Sin escoger operacion, GET catalogo muestra ambas. Paneles incluyen Limpiar este filtro; movil Limpiar todo. Borrado modifica solo draft/errores del panel, conserva otros campos, Filtrar confirma y Cerrar descarta. Terreno avisa que quitara habitaciones/banos, los excluye solo al aplicar, mantiene precio/ubicacion/operacion, deshabilita controles y no restaura filtros eliminados al cambiar a casa. Enlaces directos incompatibles se normalizan antes de API con aviso visible. Fix HU-10/URB-16, sin backend/DB/dependencias nuevas.
+
+Archivos: HomeSearch.tsx, app/page.tsx, CatalogFilters.tsx, app/properties/page.tsx, lib/catalogFilters.ts y catalogFilters.test.mjs. Se conservan cambios locales anteriores sin sobrescribirlos. Linea base51/51; final54/54, tsc/lint/build exit0, build16/16, diff check exit0 con avisos CRLF. Edge aislado/CDP por stdin sin scripts/capturas en evidence: desktop1440x1000 busca sin operacion, reset nativo, Terreno avisa antes de aplicar, Cancelar conserva banos, Filtrar quita banos manteniendo venta/Quito y devuelve terreno, controles disabled, limpieza de precio cancelada y confirmada, enlace antiguo devuelve terreno y aviso. Movil375x812: tipo Terreno deshabilita controles y al confirmar limpia banos; Limpiar todo espera confirmar y devuelve7propiedades, sin overflow. No contactos/visitas enviados ni datos de prueba escritos; navegador cerrado.
+
+Validacion humana Pendiente: claridad Comprar/Alquilar opcional, limpiar/cancelar/aplicar en cada panel, terreno y movilidad real. Suite backend/makemigrations no repetidos por frontend/docs; referencia previa2026-11-18 sqlite406 OK en164.451s y check sin cambios, No verificado de nuevo. PostgreSQL No ejecutado DT-68. HU-11 sigue en Pruebas sin V aprobada ni puntos. Sin commit/push/PR ni nueva evidencia local. Siguiente paso: Sebas revisa comportamiento y autoriza respaldo si corresponde; sesion entre pestanas de produccion permanece pendiente.
+
+
+### Ajuste HU-10: nombres fijos y operacion eliminable - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Sebas solicita retirar CTA Acceso Portal Asesores de portada, mantener nombre de filtros aunque se seleccione opcion, evitar repeticion Venta o alquiler y permitir limpiar operacion. Tras preguntar sobre limpieza, Sebas aclara que quiere nombre fijo y sin opcion por defecto; se comunica interpretacion aplicada: catalogo directo sin operacion muestra ventas y alquileres, eleccion desde portada se conserva. Esto sustituye el anterior default venta/no mezclar en UI; API no cambia. Boton fijo propuesto Comprar o alquilar y Tipo de inmueble; azul solo con filtro aplicado, opciones elegidas en chips eliminables. Limpiar filtros elimina operacion y conserva orden; quitar chip de operacion limpia tambien precios para no arrastrar rangos de otra modalidad. Repetir opcion de operacion permite desmarcarla. Panel desktop tiene un solo titulo; movil tiene leyenda dentro de filtros. HomeSearch conserva sus radios de entrada Venta/Alquiler y no pierde la eleccion al buscar. CTA asesores eliminado solo de portada, navegacion raiz intacta.
+
+Archivos: app/page.tsx, app/properties/page.tsx, components/CatalogFilters.tsx, lib/catalogFilters.ts y test. No nuevo backend, modelo, dependencia, datos ni claves. Pruebas51/51, tsc/lint/build exit0. Prueba Edge aislada por stdin: desktop1440x1000, portada sin CTA duplicado, catalogo7 sin operacion, venta4 y chip elimina operacion/precio a7, alquiler3 y tipoCasa1 con nombres invariables, titulo panel una vez, limpiar restaura7. Movil375x812 elimina chip Alquiler a7 y sin overflow. No formularios contacto/visita ni archivos evidence, navegador cerrado. Validacion humana Pendiente sobre etiqueta Comprar o alquilar y revision visual; observacion automatizada no aprueba V. Fix/ampliacion HU-10/URB-16, HU-11 permanece en Pruebas sin puntos. Sin commit/push/PR. Cambios previos de ficha y tarjetas conservados. Siguiente paso: Sebas revisa nombres y confirma UX.
+
+
+### 2026-11-18 - Codex con Sebas - buscador inicial, operacion unica y tarjetas compactas
+
+Rama feat/URB-14-HU-11-ficha-detalle. Fase0 y ok de Sebas. Fix/ampliacion HU-10/URB-16: HomeSearch en portada, Venta/Alquiler, tipo opcional y ciudad/sector, GET nativo sin dependencia JS. Catalogo directo usa venta; eleccion desde inicio se conserva en filtros/URL/paginacion. Operacion top visible tambien en movil; panel con Filtrar, cancelar no cambia consulta, elegir otra operacion reinicia precios. Tipo de inmueble sin Todos, activo muestra nombre/azul y repetirlo permite desmarcar. Limpiar filtros conserva operacion/orden. API/modelo no cambiaron.
+
+Tarjetas: minimo320px catalogo, foto16:10, sin Precio de venta/Alquiler mensual (conserva /mes), caracteristicas mas cerca del titulo, titulo y direccion hasta dos lineas. Seleccion de similares sin cambios; render de tarjeta compartido. Se conserva cambio local previo de contraste en ficha; no se incorpora por accidente al alcance nuevo ni se borra. Sin dependencias, migraciones, datos nuevos o solicitudes a geocodificadores. Import SiteNav sin uso se retira de portada que ya usa navegacion raiz; ESLint ahora sin avisos.
+
+Pruebas: npm test51/51, tsc/ESLint/build exit0, build16/16. Tres casos nuevos cubren defaults/URL/paginacion, limpiar manteniendo operacion/orden y borrador/precios/inmutabilidad. Edge headless existente, perfil temporal fuera del proyecto, script por stdin sin archivos evidence: desktop1440x1000 verifica cuatro ventas por defecto, cancelar sin aplicar, confirmar tres alquileres, limpiar precios, tipo aplica/desmarca, ausencia Todos, limpiar mantiene alquiler y sin overflow. Movil375x812: formulario nativo transmite arriendo/departamento/Quito, panel operacion disponible y sin overflow. Primera prueba navegador fallo por confirmar en mismo turno JS que click, antes de React actualizar estado; script ajustado a esperar aria-pressed, repeticion exit0. No cambio de codigo para ocultar fallo, no envios de contacto/visita ni escrituras de datos demo. Navegador aislado cerrado. Sin capturas, JSON, scripts o DB nuevos en evidence.
+
+Validacion humana Pendiente: revisar portada, legibilidad de tarjetas, tipo opcional y busqueda movil; combinaciones de precio/tipo/ubicacion. Backend suite/makemigrations no repetidos por cambios solo frontend/docs; referencia previa sqlite406 OK en164.451s/check sin cambios, PostgreSQL No ejecutado DT-68. HU-11 en Pruebas sin nuevas aprobaciones/puntos. Sin commit/push/PR. Siguiente paso: Sebas revisa UX y autoriza guardado si lo desea. Sesion entre nuevas pestanas de produccion sigue pendiente; mapa catalogo y facturacion oficial no implementados.
+
+
+### HU-11: distinguir tarjetas de caracteristicas - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Tras respaldo remoto cebd44f, Sebas solicita distinguir cuadritos de area/banos/etc. Ficha [id]/page.tsx: fondo general slate-100 en vez de slate-50; tarjetas blancas con borde slate-200/70 y shadow-sm, titulo centrado conservado. Solo presentacion, sin reglas/backend/BD/dependencias nuevos. Frontend48/48, tsc/lint/build exit0, aviso previo SiteNav. Revision visual humana Pendiente; HU-11 en Pruebas. Cambio local sin commit ni push nuevos; no se presume que el respaldo remoto ya lo incluye. Sin capturas nuevas. Siguiente paso: Sebas revisa contraste y autoriza guardar este ajuste si corresponde.
+
+
+### Respaldo de trabajo para retomar - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama `feat/URB-14-HU-11-ficha-detalle`. Sebas autoriza expresamente commits y push para conservar avance en GitHub y retomar en dos dias (2026-11-20); NO solicita abrir PR ni integrar develop. Ajuste final pedido: ficha reduce direccion de text-lg/mt-2 a text-base/mt-1, espacio hasta precio y cuadro de mt-6 a mt-4, titulo Caracteristicas principales centrado. Implementado en `frontend/app/properties/[id]/page.tsx`; revision visual humana Pendiente.
+
+Estado de continuidad: 16 commits de codigo por capa guardados desde b75e227 hasta 3d5552a; contratos serializer+Property juntos conforme GPS y archivos compartidos con commits dedicados. Documentacion se guarda despues de registrar resultados. git fetch origin ejecutado; origin/develop sigue 6e0caca, misma base (comparacion previa HEAD...origin/develop 0/0), sin cambios que integrar. No se abre PR ni se declara Apto para PR; auditoria obligatoria en chat nuevo sigue pendiente antes del futuro PR. Esta subida es respaldo de trabajo, HU-11 sigue en Pruebas y validaciones humanas Pendiente.
+
+Comprobacion final nueva: con PIPENV_DONT_LOAD_ENV=1, DB_ENGINE=sqlite, EMAIL_PROVIDER=console, MEDIA_PROVIDER=local, suite completa incluyendo telemetry 406 OK en 164.451s, SUITE_EXIT=0; makemigrations --check --dry-run No changes detected, MIGRATIONS_EXIT=0. Frontend48/48, tsc/ESLint/build exit0 y aviso previo SiteNav; build16/16. Sin PostgreSQL (No ejecutado DT-68, Nivel1), sin capturas nuevas. No se versionan archivos .env, DB, media/private_media o evidence; fotos antiguas ya rastreadas en develop no cambiaron y no se incluyeron en estos commits.
+
+Al retomar: abrir esta rama y leer esta nota primero; comprobar git status y referencias remotas. Base local habitual backend/db.sqlite3 conserva siete propiedades y tres usuarios; no se sube, ni se suben sus fotos/documentos locales. Otras maquinas deben configurar su propio entorno, aplicar migraciones solo contra BD local comprobada y recrear datos demo si corresponde. Migraciones nuevas: users.0010 y telemetry.0001; no editar aplicadas ni migrar Supabase desde rama. CARTO retirado, clave local sin uso; mapa Leaflet/OSM. Desarrollo navega fichas en misma pestana y produccion en nueva.
+
+Pendientes para continuar: recuperacion de sesion al iniciar nueva pestana en produccion (sin bypass ni localStorage), validacion humana movil/desktop y envios de formularios, criterios Anexo2 POR CONFIRMAR, auditoria de solo lectura antes de PR y documentar cualquier hallazgo. No mapa de catalogo ni medicion de facturacion oficial implementados. Plantilla visual PageLayout y guia PLANTILLA_VISTA disponibles; panel/oportunidades/disponibilidad/agenda usan standard y24px arriba. Estadisticas en Panel > Estadisticas, solo admin. Explicacion de backend/frontend y fixes por HU permanece en notas anteriores/GPS. Push se confirma por hash remoto al terminar, no se presume exito en esta nota.
+
+
+### Correccion de ancho agenda/disponibilidad - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Sebas reporta diferencia de ancho tras plantilla. Causa confirmada: availability y agenda usaban width narrow=max-w-5xl, a diferencia de panel/oportunidades standard=max-w-6xl. Se corrigen ambos estados carga/contenido a standard en las dos paginas; PLANTILLA_VISTA.md actualiza standard para cuatro vistas internas y reserva narrow para futuros casos justificados. Correccion sustituye indicacion anterior de conservar5xl en esas dos vistas; historial previo conservado. Fix HU-22/URB-19 y HU-24/URB-27, sin logica/auth/backend/BD/dependencias nuevos. Frontend48/48, tsc/lint/build exit0, aviso previo SiteNav. Validacion visual humana Pendiente; HU-11 sigue en Pruebas. Sin commit/push/PR ni capturas nuevas; siguiente paso comparar anchos en escritorio y movil.
+
+
+### Fixes visuales: plantilla comun de paginas - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Alcance visual confirmado por Sebas: nuevo `frontend/components/PageLayout.tsx` (PageLayout y PageHeader) y `docs/handoff/PLANTILLA_VISTA.md`; adopcion en `frontend/app/properties/page.tsx`, `frontend/app/dashboard/page.tsx`, `frontend/app/dashboard/opportunities/page.tsx`, `frontend/app/dashboard/availability/page.tsx`, `frontend/app/dashboard/agenda/page.tsx`. Archivo dashboard compartido avisado antes. Separacion principal py-6=24px con configuracion actual, gutters px-4/sm:px-6/lg:px-8, ancho conservado catalogo1600/standard6xl/narrow5xl. Antetitulo/titulo/descripcion y acciones responsivas uniformes. PageHeader mb-6; carga de panel/disponibilidad/agenda tambien usa contenedor comun. SiteNav raiz intacto, sin duplicarlo.
+
+Se retira Volver al panel de listas principales oportunidades/disponibilidad/agenda, conservando navegacion superior. Sin retirar regresos contextuales de detalles/formularios fuera de alcance. Sin cambios de autenticacion, pesta?as, backend, DB, migraciones, reglas de negocio, dependencias ni proveedor de mapas. Sesion entre pesta?as nuevas de produccion sigue pendiente, misma pesta?a en desarrollo ya implementada antes. No se agrega template a login, ficha o estadisticas porque no forman parte de esta adopcion.
+
+Trazabilidad: ajuste catalogo fix HU-10/URB-16; panel plantilla compartida transversal; oportunidades fix HU-34/URB-34; disponibilidad fix HU-22/URB-19; agenda fix HU-24/URB-27. No son nuevos criterios HU-11 ni se cambian estados de otras HU. Sin IDs nuevos. Guia documenta ejemplo de nueva vista, anchos, espaciado, acciones, carga, limites y que autorizacion sigue en API. Seguridad sin cambio de riesgos.
+
+Comprobaciones: linea base y final frontend48/48, tsc/ESLint/build exit0 (aviso previo SiteNav), build16/16. No se crean pruebas que solo repliquen clases visuales. Sin backend nuevo: referencia anterior sqlite406 OK/check sin cambios, no repetidos. PostgreSQL No ejecutado DT-68. Validacion humana Pendiente: comparar los cinco antetitulos a24px bajo la misma navegacion en escritorio/movil, acciones sin overflow, pantallas de carga, ausencia de enlaces redundantes y funcionalidad de filtros/formularios/agenda. No hay captura nueva ni V aprobada. HU-11 sigue en Pruebas sin puntos adicionales; sin commit/push/PR. Siguiente paso: Sebas revisa las cinco vistas y la guia.
+
+
+### Fix HU-10/URB-16: navegacion de tarjetas durante desarrollo - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Sebas aclara que la molestia es acumular pestanas al probar; solicita mantener nueva pestana al publicar sin depender de recordar un cambio. PropertyCard.tsx usa NODE_ENV production: solo entonces target blank, rel noopener noreferrer y anuncio accesible de nueva pestana. npm run dev y test navegan misma pestana; npm run build/npm start y despliegues produccion abren nueva. Aplica a catalogo y similares porque reutilizan tarjeta. Sin flag extra, credenciales ni bypass de autenticacion. CTRL/cmd+clic del navegador sigue disponible.
+
+Sesion: navegar en misma pestana conserva sessionStorage en desarrollo, pero NO implementa restauracion en pestanas nuevas de produccion. Cookie refresh existe, bootstrap de sesion pendiente de alcance separado; no prometer solucion ni cambiar seguridad/localStorage. No se modifica Browser Use (aclarado que no era la molestia). Ajustes de PageLayout/espacios y enlaces principales siguen pendientes del ok de alcance visual anterior. Sin backend/BD/migraciones/dependencias nuevos. HU-11 sigue en Pruebas; GUI y prueba humana de admin Pendiente.
+
+Resultado: frontend48/48, tipos/lint/build exit0, aviso previo SiteNav. Lectura HTML local /properties: 7 enlaces de tarjeta, 0 target blank y 0 anuncios de pesta?a nueva. Eso verifica atributos servidos, no validacion humana ni restauracion real de sesion. Sin commit/push/PR ni archivos evidence. Siguiente paso: Sebas prueba misma pestana y confirma alcance de plantilla visual.
+
+
+### 2026-11-18 - Codex con Sebas - retirar prueba CARTO y diagnostico de consistencia
+
+Ultima actualizacion: 2026-11-18. Rama feat/URB-14-HU-11-ficha-detalle. Sebas solicita mantener solo Leaflet y evitar consumo CARTO. Se retira lectura de clave, selector desarrollo, URLs/atribucion CARTO, helper y prueba especifica; queda Leaflet + mosaicos OSM, zoom inferior derecho y aviso generico de error. Archivos de entorno intactos y clave ya no referenciada por codigo del mapa. Esta version no solicita CARTO; otras pestanas/despliegues anteriores deben recargarse/reemplazarse. No prometer ausencia de condiciones/capacidad limitada del servicio OSM.
+
+Diagnostico pendiente de nuevo alcance: catalogo py-6 (24px), panel/oportunidades/disponibilidad/agenda py-10 (40px), enlaces Volver al panel agregan altura. Se propone componente PageLayout + guia de vistas, ajustar paginas y retirar enlaces redundantes de vistas principales tras confirmar alcance. Sesion access en sessionStorage y enlaces target blank con noopener no comparten acceso; cookie refresh HttpOnly existe pero frontend no restaura al iniciar pesta?a nueva. No se desactiva autenticacion ni se comparte token con localStorage. Pregunta a Sebas pendiente: molestia en desarrollo se refiere a perdida de sesion o mensaje Browser Use. No cambio de sesiones, plantillas ni margenes en esta etapa.
+
+Resultados: linea base 49/49 frontend; tras retirar caso exclusivo CARTO quedan 48/48, tsc y eslint exit 0 (aviso previo SiteNav), build exit 0 16/16 paginas, sin mostrar valores .env. Backend sin cambios, suite no repetida; referencia previa sqlite 406 OK/check sin cambios. Validacion humana Pendiente, HU-11 en Pruebas, PostgreSQL No ejecutado DT-68. Sin commit/push/PR ni evidencia auxiliar. Siguiente paso: confirmar alcance de plantilla/espacios y aclarar problema de desarrollo.
+
+
+### 2026-11-18 - Codex con Sebas - configuracion local CARTO
+
+Rama feat/URB-14-HU-11-ficha-detalle. Diagnostico sin mostrar valores: variable publica CARTO estaba en backend/.env; frontend/.env.local no existia. Por solicitud de revision se configuro exclusivamente esa variable en frontend/.env.local, sin modificar backend/.env ni copiar otras variables. `git check-ignore frontend/.env.local` devuelve esa ruta, exit 0; TCP localhost3000 responde True. No se imprimieron claves ni se guardaron en documentos. No cambio de codigo; suites no repetidas. Estado visual CARTO No verificado; siguiente paso reiniciar npm run dev y revisar selector en ficha. HU-11 en Pruebas, validacion humana Pendiente; sin commit/push/PR ni archivos evidence.
+
+
+### HU-11: prueba de fondos CARTO - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Continuacion del cambio de fondo autorizado por Sebas; segun Sebas ya obtuvo API key, no entregada ni leida por agente. `PropertyLocationMap.tsx` lee NEXT_PUBLIC_CARTO_BASEMAP_API_KEY: con valor no vacio inicia Voyager, sin clave mantiene OSM sin peticiones anonimas a CARTO. En NODE_ENV development, con clave presente muestra selector OSM/Voyager/Positron. Cambia solo TileLayer, mantiene MapContainer, marcador, zoom y contador de inicializaciones; selector no se muestra en build de produccion. No atribuir a la prueba de build comparacion visual de estilos: no clave configurada ni pruebas reales de CARTO por agente. tileerror muestra aviso generico sin imprimir URL/key; no se agrega fallback automatico de proveedor. Ayuda y controles existentes conservados.
+
+`lib/propertyDetail.ts` agrega mapTileSource y MapStyle, prueba nueva en propertyDetail.test.mjs para fallback sin clave, rutas voyager/positron, encodeURIComponent de valor ficticio y atribucion OSM+CARTO. No dependencias nuevas ni cambio backend/API/BD. Flujo de configuracion: Sebas crea/edita frontend/.env.local con NEXT_PUBLIC_CARTO_BASEMAP_API_KEY=<valor local>, sin compartir clave; reinicia npm run dev. En produccion variables NEXT_PUBLIC se fijan al compilar, requiere rebuild/redeploy al cambiarlas. Archivo ignorado por .gitignore, no escrito por agente. Clave browser-delivered visible en solicitudes: restringir dominios autorizados en CARTO, no afirmar que .env la oculta al navegador. No modificar backend/.env.
+
+Fuente oficial de estilos/rutas/atribucion y consumo: https://carto.com/basemaps/ y https://carto.com/basemaps/apikey/; condiciones https://carto.com/legal/basemap-terms/. Solicitudes de mosaicos no equivalen a inicializaciones del contador actual; mover/zoom/cambiar fondo puede consumir mas mosaicos. Sin medicion de velocidad ni uso facturado. Validacion humana Pendiente: configurar clave, comparar Quito en tres fondos, atribucion, errores, telefono y controles inferiores; uso real de CARTO No verificado. Sin V aprobada ni puntos; HU-11 en Pruebas. Sin commit/push/PR, sin nuevos archivos evidence. Siguiente paso: Sebas configura variable local y revisa selector en ficha.
+
+Resultados: frontend 49/49, tipos/lint/build exit 0; detalle en Estandares.
+
+
+### Acceso visual a estadisticas operativas - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Solicitud expresa de Sebas: no depender de consola para consultar estadisticas. Trabajo transversal adicional a HU-11: nueva pantalla `frontend/app/dashboard/dev/page.tsx` en /dashboard/dev, contrato `frontend/types/telemetry.ts`, enlace Estadisticas solo admin junto a Administrar usuarios en `frontend/app/dashboard/page.tsx` (archivo compartido), grupo de botones con flex-wrap para movil. No se toca SiteNav. Usa authFetch y sesion existente, renovacion de token habitual y respuesta 401/403 controlada; no muestra token ni lo pone en URL. Suscripcion a cambios de sesion y cancelacion logica de respuestas obsoletas evitan mostrar datos anteriores a cambio/cierre de sesion. Backend conserva autorizacion admin real; ocultar enlace no es permiso de seguridad.
+
+Pantalla con estados de sesion, carga, error/reintento y sin actividad; Actualizar manual sin polling, tarjetas de mapas/fotos/versiones, peso documental registrado y tabla diaria desplazable en movil. Indica ausencia de medicion de costos/trafico/transformaciones/correos, inventario vs archivos reales y estimaciones vs factura. No incluye comparacion con cupos gratuitos ni API de facturacion externa. Sin cambios backend/BD/migraciones ni dependencias. Atribucion: pantalla de consumo transversal y enlace en panel, no nuevo criterio HU-11; HU-11 permanece en Pruebas. Sin ID nuevo ni V aprobada.
+
+Comprobaciones: linea base y final npm test 48/48; tsc y eslint exit 0 con aviso previo SiteNav; backend focal telemetry 6 OK en 0.085s. Resultado build en registro de Estandares. Validacion humana Pendiente: administrador ve boton y datos, Actualizar, sin actividad/error y telefono; asesor no ve enlace y no consulta endpoint. API autorizacion cubierta por pruebas, GUI no verificada en navegador. Sin commit/push/PR ni archivos nuevos en evidence. Siguiente paso: Sebas entra como administrador a Panel del agente > Estadisticas.
+
+
+### HU-11: posicion del zoom - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama feat/URB-14-HU-11-ficha-detalle. Solicitud de Sebas dentro del alcance del mapa: PropertyLocationMap.tsx desactiva zoomControl por defecto y agrega ZoomControl bottomright, titulos Acercar/Alejar. Sin cambio de proveedor, mosaicos, marcador, telemetria, dependencias ni backend. Iconos de lugares estan integrados en mosaicos raster OSM y no se ocultaron; estilo base mas limpio requiere evaluar proveedor/estilo, pendiente de decision. Revision visual desktop/movil y convivencia con atribucion Pendiente; HU-11 sigue en Pruebas. Frontend 48/48, tipos/lint/build exit 0, aviso previo SiteNav; sin commit/push/PR ni nuevas capturas.
+
+Siguiente paso: revision visual de Sebas; decidir si se cambia estilo base. Seguridad sin cambio de riesgos.
+
+
+### HU-11: mapa de ficha y estadisticas operativas - 2026-11-18
+
+Resultado final: suite SQLite 406 OK en 165.586s, frontend 48/48, tipos/lint/build exit 0 (aviso previo SiteNav), makemigrations sin cambios. Revision visual y validacion humana Pendiente. Siguiente paso: Sebas revisa ficha y consulta endpoint admin; PostgreSQL No ejecutado DT-68. Sin commit/push/PR.
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama `feat/URB-14-HU-11-ficha-detalle`. Fase 0 y ok explicito: mapa publico con punto exacto guardado, estadisticas solo admin. HU-11/URB-14: `PropertyLocationMap.tsx` entre descripcion y similares, Leaflet/OSM existente, marcador azul propio, contenedor redondeado, zoom con rueda desactivado, carga al acercarse a viewport, sin SSR de Leaflet y enlace Abrir en Google Maps. No se cambia proveedor/estilo de calles ni se usan mapas de Google; estetica propia en controles/marcador/contenedor. Coordenadas finitas y dentro de rango; faltantes/invalidas muestran mensaje y no inicializan mapa. No se agrega mapa al catalogo (ampliacion HU-10/URB-16 pendiente) ni se ocultan coordenadas del dashboard en esta etapa.
+
+Trabajo transversal adicional, no criterio original HU-11: modulo `backend/apps/telemetry/` (apps.py, models.py, views.py, urls.py, tests.py, __init__.py, migrations/0001_initial.py y migrations/__init__.py), settings.py y urls.py compartidos. Una tabla DailyMapLoads en la MISMA BD, agregados por dia local/pantalla/proveedor, incremento F atomico y clave unica. Solo detail/leaflet instrumentado. POST /api/telemetry/map-loads/ anonimo con CSRF obligatorio, payload cerrado de valores admitidos, propiedad publica existente y throttle 30/min/IP. No guarda IP, property_id ni datos personales en tabla; throttle DRF usa IP transitoriamente en cache. Cache limitadora actual por proceso: no proteccion global distribuida. Contador susceptible de reportes perdidos/repetidos/falsificados, bots y bloqueo de cookies/JS; no sirve para garantizar ausencia de cobros ni visitantes unicos. Reporte best effort, no reintenta ni bloquea mapa; cookie CSRF debe ser accesible en despliegue conforme configuracion compartida frontend/backend.
+
+GET /api/dev/stats/ requiere usuario activo con role admin, no is_staff, Cache-Control private,no-store. Incluye periodo mes actual hasta hoy en zona configurada, total/serie diaria, referencias de fotos locales/cloudinary, versiones actuales/totales y suma file_size_bytes de TODAS las versiones documentales. Tamano de fotos, trafico, transformaciones y cobro oficial son null/no medidos; no se escanea disco ni se consulta Cloudinary. Documento usa private_storage local existente; traslado a almacenamiento privado remoto es HU-38, no implementado. Inventario no verifica existencia fisica ni archivos huerfanos. Correos, tamano BD, hosting y facturacion oficial declarados unmeasured, sin inventar ceros ni umbral de Google. Referencias de costos: Cloudinary storage/bandwidth/transformations (https://cloudinary.com/documentation/developer_onboarding_faq_track_credits), Supabase compute/disk/egress (https://supabase.com/docs/guides/platform/billing-on-supabase).
+
+Migracion nueva telemetry.0001 aplicada solo SQLite backend/db.sqlite3 tras assert de motor y ruta; no nuevas bases, no Supabase, no alteraciones a usuarios/propiedades ni migraciones existentes. Comprobacion APIClient local: stats anonimo 401, admin 200; 7 fotos locales, 0 cloudinary, 7 versiones/7 vigentes, 1351 bytes declarados documentales, 0 cargas; propiedades 7, usuarios 3. Sin contenido de .env ni claves expuestas. Sin dependencias nuevas, Google key ni cambio automatico de proveedor. Seis pruebas de permisos, agregacion, mes, CSRF/throttle, propiedad privada y valores invalidos e inventario. Frontend nueva prueba de coordenadas (incluye cero y limites).
+
+Validacion humana Pendiente: revisar Ubicacion en escritorio/movil, scroll sin zoom accidental, marcador y popup, abrir Google, galeria/formularios sobre mapa y endpoint admin con sesion real. Revisar contador antes/despues de abrir mapa; APIClient y suite no sustituyen navegador ni facturacion oficial. HU-11 en Pruebas, sin nueva V aprobada ni puntos; Anexo 2 POR CONFIRMAR. Sin commit/push/PR; evidence solo seis PNG anteriores, sin capturas nuevas ni scripts/bases auxiliares.
+
+Uso del endpoint: backend /api/dev/stats/ no es una pagina frontend /dev; requiere Authorization Bearer del acceso de un administrador, igual que otras API internas. No poner token en URL ni compartirlo. GET no modifica contadores. Cargas instrumentadas solo al inicializar el mapa cercano a viewport, no por marcador, imagen de mosaico o gesto de zoom. La medicion empieza con este despliegue; no reconstruye meses anteriores.
+
+
+### Fixes de contacto, visita y ayuda de celular - 2026-11-18
+
+Ultima actualizacion: 2026-11-18. Codex con Sebas, rama `feat/URB-14-HU-11-ficha-detalle`. Alcance autorizado tras Fase 0: WhatsApp primero en panel Contactar agente, numero del asesor visible, separador antes del formulario. Fix HU-15/URB-21 y HU-16/URB-20. Si no hay asesor activo/celular valido o falla API, no se inventa enlace; se conserva formulario. No se agrega WhatsApp al selector de horarios; se agrega en tarjetas de asesores del detalle de visita existente (fix HU-20), solo celular ecuatoriano valido, normalizado a 5939 seguido de ocho digitos, target blank y rel noopener noreferrer.
+
+Fix HU-19/URB-23 y HU-20: por instruccion expresa de Sebas se sustituye la casilla de confirmacion por correo de DS-39 por campo Correo para recibir la confirmacion (opcional) con ayuda visible de finalidad/canal. Campo vacio al montar visita, aunque haya correo en el borrador de interes. `visitConfirmation` recorta espacios y envia email_opt_in=true solo con email no vacio; vacio/blancos envia false. Backend mantiene validacion de email, envio tras commit y ausencia de token en respuesta. No cambia API, migraciones, backend ni opt-in del formulario de interes; privacidad LOPDP sigue obligatoria. La regla anterior de DS-39 queda como historial; esta modificacion de interfaz se atribuye a Sebas, sin reescribir decision de Pablo ni asignar DS nuevo.
+
+Ayuda visual de celular: convencion del proyecto `09XXXXXXXX` (ocho X), no norma internacional ni mascara de entrada. Guias consultadas no prescriben X mayuscula/minuscula/asterisco: ONS https://service-manual.ons.gov.uk/design-system/patterns/phone-numbers y GOV.UK https://design-system.service.gov.uk/components/text-input/ recomiendan tipo de telefono explicito y ayuda visible. Se agrega texto permanente de diez digitos/prefijo 09; internacional +5939XXXXXXXX solo donde ya se acepta. Registro de usuarios conserva su entrada local de diez digitos. Fix HU-44/URB-02 y ayudas de contacto/oportunidad/visita, sin cambiar validadores.
+
+Archivos: PropertyActions.tsx, WhatsAppContactButton.tsx, VisitRequestForm.tsx, InterestForm.tsx, app/visits/[token]/PublicVisitView.tsx, app/dashboard/users/page.tsx, app/dashboard/opportunities/new/page.tsx, lib/propertyDetail.ts y propertyDetail.test.mjs. Sin dependencias nuevas. Pruebas frontend 47/47; tipos/lint/build exit 0, aviso previo SiteNav. Validacion humana Pendiente: orden WhatsApp/formulario y numero, visita con/sin correo, enlace de asesores valido/invalido y ayudas en movil. Envios reales No verificado. HU-11 permanece en Pruebas; sin commit/push/PR. evidence conserva seis PNG anteriores; no se generaron archivos adicionales ni bases.
+
+
+### Ajuste HU-11: caracteristicas y acciones al desplazarse - 2026-11-17
+
+Ultima actualizacion: 2026-11-17. Rama `feat/URB-14-HU-11-ficha-detalle`. Solicitud y autorizacion de Sebas: tarjetas blancas sobre fondo gris, titulo a la izquierda, valor encima de etiqueta y solo datos positivos/aplicables. Acciones iniciales junto a las caracteristicas; `IntersectionObserver` muestra barra inferior solo cuando el bloque inicial ya paso por encima de la pantalla. Contactar agente es principal azul; Agendar visita secundario con borde. Dialogos nativos abiertos (incluida galeria) ocultan barra; altura de pantalla <=450px tambien la oculta. Se conservan restricciones de Reservado, formularios bajo demanda, datos en memoria y consentimientos independientes. Sin dependencias nuevas ni cambios de backend/BD.
+
+Archivos: `frontend/app/properties/[id]/page.tsx` y `frontend/components/PropertyActions.tsx`. Composicion HU-11/URB-14; presentacion de contacto fix HU-15/URB-21 y HU-16/URB-20, visitas fix HU-18/URB-18 y HU-19/URB-23; no cambian contratos ni reglas de esos flujos. Riesgos a revisar: transicion de barra, retorno de foco, zoom, teclado/safe area y telefono fisico. Validacion humana Pendiente; HU-11 en Pruebas, sin puntos ni nueva V aprobada.
+
+Limpieza expresamente autorizada: `evidence/` conserva solo seis PNG de `HU11-ux/`. Se eliminaron borradores, scripts, JSON, perfil temporal y bases auxiliares/respaldo. `backend/db.sqlite3` se conserva. Las rutas historicas a archivos eliminados se mantienen como historial; ya no son evidencias disponibles. Los seis PNG conservados corresponden a la version anterior del footer y no verifican este ajuste. No se guardaran archivos auxiliares ni bases en evidence; solo capturas segun instruccion de Sebas. Sin commit/push/PR.
+
+
+### 2026-11-17 · Codex con Sebas · HU-11: barra fija, acciones y similares · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Fase 0 y ok de Sebas. Cuadro gris Características principales bajo precio, valores centrados y solo positivos/aplicables; retirada repetición inferior. Barra fija precio + Contactar agente/Agendar visita, escritorio lateral/móvil apilado, safe area y espacio de reserva. Formularios/calendario ya no visibles permanentemente; se montan bajo demanda en diálogo nativo. Barra oculta mientras diálogo abierto, Escape/foco/scroll y bloqueo de cierre durante envío. Reservado no ofrece contacto/visitas.
+- **Reutilización:** nombre/celular/correo en memoria de la misma ficha; se conserva entrada al cambiar de intención, sin localStorage ni consentimientos/opt-ins/mensaje/horario compartidos. Props opcionales mantienen contratos de formularios. Similar por mismo tipo, misma operación primero, públicos, sin actual/duplicados; máximo seis sobre primera página de candidatos, tarjetas existentes y fila móvil desplazable. Si no hay candidatos se omite sección; no se inventan inmuebles ni recomendaciones de valor.
+- **Atribución:** composición/cuadro/barra/similares HU-11/URB-14. Reubicación/reutilización de contacto fix HU-15/URB-21 y HU-16/URB-20; horarios/solicitud fix HU-18/URB-18 y HU-19/URB-23. Sin cambios de backend, DTO de envío, reglas DS-39/DS-50, BD, permisos o dependencias.
+- **Resultados:** línea base frontend 43/43, final 46/46; TypeScript/ESLint/build exit 0 y un aviso previo SiteNav. Backend sin cambios desde 400 OK/check sin cambios de esta sesión, no repetidos. Edge headless mediante CDP, sin paquetes nuevos: escritorio 1440×1000 y móvil emulado 375×812, sin overflow, footer al borde inferior incluso al hacer scroll, formularios bajo demanda, datos reutilizados y ambos consentimientos no copiados. Escape/foco correctos; terreno omite ceros; similares excluyen actual; 404 simulado de horarios muestra mensaje. Horarios simulados, cero formularios enviados/cero escrituras. Capturas/JSON/script en evidence/HU11-ux/; observación del agente no es aprobación humana.
+- **Falta/siguiente paso:** Sebas revisa pantalla y teléfono real (teclado/safe area), Reservado y envíos con datos de prueba. PostgreSQL No ejecutado (DT-68), Anexo 2 POR CONFIRMAR, HU-11 en Pruebas sin puntos nuevos; auditoría en chat nuevo antes de PR. Sin commit/push/PR.
+
+#### HU-11 · barra y flujos bajo demanda · validación humana Pendiente
+
+1. Precio seguido del cuadro gris centrado; no mostrar ceros, campos no aplicables ni bloque inferior repetido.
+2. Recorrer ficha en escritorio/móvil: barra fija y contenido inferior accesible; precio/acciones legibles y zona segura respetada. Abrir acciones y comprobar barra oculta con teclado real abierto, scroll del diálogo y foco al cerrar.
+3. Contactar agente: WhatsApp y consulta disponibles según reglas actuales. Escribir datos, cerrar y abrir Agendar visita: nombre/celular/correo conservados, consentimientos sin marcar; mensaje/horario no transferidos. Elegir franja sin enviar solicitudes reales salvo validación humana planificada.
+4. Reservado: sin botones habilitados ni acceso a formularios de contacto/visita. Probar sin horarios y propiedad que deja de admitir visitas; errores visibles sin aparentar éxito.
+5. Similares del mismo tipo, excluyendo actual; priorizar misma operación y mostrar su etiqueta al incluir otra. En terreno único, omitir fila vacía. Tarjetas abren nueva pestaña como catálogo.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación **Pendiente**; evidencias automáticas en evidence/HU11-ux/ no completan esta tabla ni sustituyen prueba humana.
+
+### 2026-11-17 · Codex con Sebas · activación de siete demos en db.sqlite3 · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Autorización:** Sebas solicita usar la base habitual y autoriza sustituir los ejemplos anteriores si se mantienen los mismos usuarios y contraseñas. Cambio de datos demo/entorno, soporte DT-14 a HU-11 y fixes relacionados; no nuevo avance de HU.
+- **Hecho:** detenido exclusivamente Django local de Urbanex en puerto 8000, verificando proceso/ancestros por entorno backend-56_nAkxj y runserver. Backup completo de 28 inmuebles en evidence/HU11-operacion/backup-28-20261117-2b58429f.sqlite3. Copia preparada de siete, cuentas comparadas y registros auxiliares de cuenta preservados; sustitución de backend/db.sqlite3 con todas las conexiones cerradas. No borrados SQL de historial protegido de la base anterior ni eliminación de fotos/Cloudinary.
+- **Comprobación:** mismos 3 usuarios, IDs, hashes de contraseña y todos sus campos idénticos; 1 registro de activación y 15 de recuperación conservados. Activa: 7 propiedades, 4 ventas/3 alquileres y foreign_key_check sin errores. Configuración habitual pipenv run (sin variables adicionales) confirma SQLite y backend/db.sqlite3; API catálogo HTTP 200/count 7. Backend reiniciado con pipenv run python manage.py runserver, respuesta HTTP real 200/count 7. No se imprime credencial ni contenido de .env.
+- **Incidencia corregida:** primer intento de sustituir falló WinError 32 porque una conexión de verificación al staging seguía abierta; original intacta. Repetición con cierres explícitos y comprobación del backup terminó correctamente. Sin nuevos cambios de código, suites previas 400 backend/43 frontend OK no repetidas por sustitución de datos; ver Estándares §4.
+- **Siguiente paso:** Sebas recarga catálogo y valida visualmente ejemplos, operaciones y terrenos; usa su cuenta habitual. Inicio normal sin SQLITE_DB_PATH adicional. Backup anterior se conserva; no aplicar migraciones en Supabase, no subir DB/backup. Sin commit/push/PR.
+
+### 2026-11-17 · Codex con Sebas · HU-11: atribución de fixes por historia · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Sebas pide distinguir cambios propios de HU-11 de fixes a otras HU/URB. Se agrega traza en Estado/Deuda/GPS/USM/Avance. Sin IDs FX nuevos, código o estados humanos modificados.
+- **Precisiones:** operation_type y alta explícita (fix HU-01/URB-05, deuda DT-19); terrenos (fix HU-05/URB-08); edición con historial (fix HU-09/URB-09); filtro/tarjetas (fix HU-10/URB-16); comparables (fix HU-04/URB-10); rechazo de mezcla/snapshot (fix HU-06/URB-11); metadatos (fix HU-12/URB-17). Ficha/galería/texto de precio pertenecen a HU-11/URB-14. Cloudinary y demos son soporte transversal DT-69/DT-14.
+- **Publicación HU-53/URB-15:** no se añadió chequeo independiente de operación en PropertyPublishView/get_missing_publication_requirements. El alta exige operación y el constraint limita el campo a venta/arriendo; el publicador recibe ese dato válido. No afirmar que se agregó un requisito/mensaje independiente en la publicación. Original sin migrar; copia/muestra sí probadas.
+- **Comprobación:** solo documentación, sin repetir suites; anteriores de esta sesión 400 backend/43 frontend OK y checks registrados. Revisión humana Pendiente; siguiente paso revisar alcance cruzado antes del PR. Sin commit/push/PR.
+
+### 2026-11-17 · Codex con Sebas · HU-11: operación, terrenos y muestra de siete · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Decisiones recibidas:** Sebas confirma que los registros actuales son Venta; se incorpora Venta/Alquiler mensual, terrenos sin habitaciones/baños y siete ejemplos en total. Fase 0 ampliada aprobada para selector de base SQLite; archivos compartidos avisados. Sin borrar registros anteriores.
+- **Hecho:** operation_type en modelo/API/contrato, operación explícita en alta, filtro/URL/etiquetas de catálogo y precios de venta o alquiler por mes en registro/tarjetas/ficha/metadatos. Regreso al catálogo azul. Terrenos se normalizan a cero con constraint y se ocultan campos en interfaz. Comparables y motor separan operaciones y las guardan en nuevos snapshots; históricos intactos. Cambio de operación con publicación/avalúos bloqueado mientras se decide su revisión.
+- **Migración:** users.0010 nueva, sin editar aplicadas. git fetch y git pull --ff-only origin develop: Already up to date, base 6e0caca. Remotos revisados sin users posterior a 0009 (trabajo local ajeno No verificado). Probada en copia evidence/HU11-operacion/migracion-0010.sqlite3: 28 ventas, terrenos inválidos 0; IDs/precios conservados, 29 imágenes/27 avalúos/26 documentos conservados. Hash de backend/db.sqlite3 sin cambios y aún sin columna nueva: no se migró la base de trabajo ni Supabase.
+- **Muestra:** evidence/HU11-operacion/demo-7.sqlite3, cuatro ventas (casa/departamento/local/terreno) y tres alquileres (casa/departamento/local), siete disponibles publicados mediante HU-53. API catálogo HTTP 200/count 7, terrenos inválidos 0. Cuentas existentes copiadas localmente sin imprimir credenciales o cambiar contraseñas; archivos demo nuevos en almacenamiento local, sin subidas Cloudinary. El primer poblado se detuvo por DEBUG=False; repetido con DEBUG=True terminó correctamente, sin sobrescribir la base original.
+- **Comprobaciones:** primera focalizada 70 pruebas: 2 fallos por altas sin campo nuevo y 1 etiqueta de clase inexistente, corregidos. Comprobación rápida completa con MD5 solo en proceso de test: 397 OK en 9.745s antes de añadir tres pruebas de avalúos; suite final normal en Estándares §4. Frontend 43/43, TypeScript/ESLint/build exit 0 y un aviso previo; sin dependencias nuevas.
+- **Resultado final:** suite con hashers habituales 400 OK en 355.829s, exit 0; makemigrations --check --dry-run sin cambios, exit 0; foreign_key_check sin errores en copia y muestra; diff --check exit 0. Base original SHA sin cambios, 28 registros y sin columna nueva; no aplicada a Supabase. Revisión humana y PostgreSQL pendientes.
+- **Falta/siguiente paso:** iniciar backend con SQLITE_DB_PATH apuntando a la muestra (guía GPS), comprobar venta/alquiler/terreno en móvil/escritorio, revisar migración con Pablo antes de ambientes compartidos. PostgreSQL No ejecutado (DT-68), Anexo 2 POR CONFIRMAR, HU-11 en Pruebas sin puntos nuevos. Barra fija, formularios bajo demanda y similares siguen como siguiente etapa UX, no incluidos en esta implementación de base. Sin commit/push/PR.
+
+#### Venta/Alquiler y siete demos · validación humana Pendiente
+
+1. Arrancar backend local con base demo según GPS y volver a iniciar sesión; catálogo debe mostrar siete inmuebles. Original de 28 conservada, sin aplicar migrate sobre ella.
+2. Filtrar Venta → cuatro; Alquiler → tres, con USD/mes; recargar URL y comprobar conservación del filtro/orden y distribución de precios del conjunto elegido.
+3. Abrir terreno: sin habitaciones/baños en tarjeta/ficha/edición. Abrir casa/departamento/local y revisar características coherentes.
+4. Registrar nuevo inmueble: exige elegir operación; comprobar precios en registro/catálogo/ficha/metadatos. No intentar reclasificar una propiedad publicada o con avalúos sin decisión sobre su historial.
+5. Revisar copia de migración y nueva users.0010 con Pablo. La prueba técnica de copia no autoriza migraciones en Supabase ni sustituye suite PostgreSQL local/desechable.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación **Pendiente**; móvil/visual No verificado. Sin aprobar V ni asignar ID nuevo.
+
+### 2026-11-17 · Codex con Sebas · HU-11: foto principal completa dentro del marco · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** corrección explícita de Sebas: principal de ficha usa object-contain en marco 4:3 para mostrarla completa sin deformar; franjas libres permitidas. Miniaturas y collage sin cambios. Una clase en PropertyGallery más seguimiento.
+- **Comprobado:** npm test 41/41; TypeScript/ESLint/build exit 0, un aviso previo de SiteNav; diff --check exit 0. Backend no repetido, sin cambios desde 391 OK/check sin cambios de esta sesión. PostgreSQL No ejecutado (DT-68).
+- **Falta/siguiente paso:** Sebas comprueba foto vertical/horizontal completa en escritorio y móvil. Visual No verificado; validación humana Pendiente, HU-11 en Pruebas. Sin commit/push/PR, dependencias o migraciones nuevas.
+
+### 2026-11-17 · Codex con Sebas · HU-11: formato uniforme y collage separado · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** corrección explícita de Sebas dentro del alcance aprobado: proporción natural solo en collage; principal vuelve a marco 4:3 y miniaturas a tamaño uniforme. Collage conserva alto natural, ahora con 8 px de separación y relleno exterior. Se mantiene navegación, centrado, disposición y adaptación móvil. Solo PropertyGallery y seguimiento.
+- **Comprobado:** npm test 41/41; TypeScript/ESLint exit 0, un aviso previo; build y diff --check registrados en Estándares §4. Backend sin cambios desde 391 OK/check sin cambios de esta sesión, no repetidos. PostgreSQL No ejecutado (DT-68).
+- **Pendiente/siguiente paso:** Sebas revisa el marco de ficha y separación suave del collage en escritorio/teléfono. Visual No verificado; validación humana Pendiente, HU-11 en Pruebas, Anexo 2 POR CONFIRMAR. Sin commit/push/PR ni nuevas dependencias.
+
+### 2026-11-17 · Codex con Sebas · HU-11: proporciones y navegación de ficha · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Sebas aclaró imágenes izquierda/datos derecha y navegación dentro de la ficha, no en tarjetas; Fase 0 y ok recibidos. Se invierten columnas de escritorio manteniendo fotos primero en móvil. Galería permite flechas, teclado, miniaturas y gesto horizontal sin interceptar scroll vertical; miniaturas centradas si caben y desplazables si no. Clic principal conserva collage blanco. Imágenes con proporción natural y sin recorte; collage sin relleno, separación o leyendas visibles. Catálogo/nueva pestaña sin cambios.
+- **Técnica:** dos archivos de código (PropertyGallery y página de detalle). Se usan img nativas para respetar alto natural sin dimensiones impuestas; lazy loading en miniaturas/collage, alt descriptivo sin leyenda de demostración. No se modifica el caption guardado. API no aporta dimensiones, por lo que la altura se define al cargar; CLS/experiencia móvil real No verificado. Sin backend, dependencias o cambios de almacenamiento.
+- **Resultados:** frontend 41/41, TypeScript/ESLint/build exit 0, un aviso previo de SiteNav; diff --check exit 0. Backend no repetido: sin cambios desde 391 OK/check sin cambios de esta sesión, sqlite confirmado entonces. PostgreSQL No ejecutado (DT-68). Visual/gestos/teléfono No verificado; validación humana Pendiente.
+- **Siguiente paso:** Sebas revisa escritorio y móvil, fotos verticales/horizontales, navegación sin abrir collage, centrado de miniaturas y cierre/Escape/scroll. HU-11 en Pruebas, Anexo 2 POR CONFIRMAR y auditoría pendiente. Sin commit, push o PR.
+
+#### HU-11 · proporciones y móvil · validación humana Pendiente
+
+1. Escritorio: comprobar galería izquierda/datos derecha. Móvil: galería arriba, datos debajo y página sin desbordamiento horizontal.
+2. Probar una foto vertical y otra horizontal: sin recorte o marco cuadrado en principal, miniaturas y collage. Confirmar ausencia de leyendas visibles, margen/relleno/separación entre imágenes del collage.
+3. Cambiar principal con flechas, miniaturas y teclado sin abrir collage. En teléfono, deslizar horizontalmente para cambiar foto y verticalmente para recorrer la página; el gesto horizontal no debe abrir collage accidentalmente.
+4. Con pocas fotos comprobar miniaturas centradas; con muchas, desplazamiento horizontal sin cortar el acceso a primera/última. Pulsar principal para abrir collage; recorrerlo, cerrar con Escape/Cerrar y comprobar foco y scroll.
+5. Revisar carga lenta, foto fallida y cero/una foto. Evaluación visual/CLS y gestos reales Pendiente; no equivalen a aprobación de tipos/build.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación **Pendiente**, sin V nueva ni aprobación del agente.
+
+### 2026-11-17 · Codex con Sebas · HU-11: disposición y collage · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Fase 0 y ok de Sebas. Tarjeta completa abre ficha en nueva pestaña, con aviso accesible; datos a izquierda y fotos a derecha en escritorio, fotos primero en móvil. Debajo, descripción, características, interés y visitas en una columna. Volver al catálogo compacto; estado sobre foto con punto verde Disponible o ámbar Reservado, también en catálogo. Miniaturas 160×112/192×128 px. Clic abre collage blanco de dos columnas (una móvil), con scroll hacia foto seleccionada, sin botón Ampliar, contadores ni navegación una por una; Escape y foco nativo conservados.
+- **Archivos:** PropertyCard, PropertyGallery y página pública de detalle, más seguimiento. Sin cambios de API, almacenamiento, modelos, dependencias ni permisos. Metadatos, contacto/visitas condicionales y borrado anterior conservados. Solo datos existentes, sin ampliar DT-19.
+- **Resultados:** línea base sqlite 391 OK (530.749 s) y migraciones sin cambios, ambos exit 0; frontend 41/41 y TypeScript/ESLint/build exit 0, un aviso previo de SiteNav; detalle en Estándares §4. Backend no repetido tras presentación porque no cambió. Playwright/Puppeteer no disponibles; interacción visual **No verificado**, validación humana **Pendiente**. PostgreSQL No ejecutado (DT-68).
+- **Falta y siguiente paso:** Sebas comprueba pestaña nueva, disposición escritorio/móvil, collage, scroll, cierre y foco. Anexo 2 POR CONFIRMAR, HU-11 en Pruebas sin puntos nuevos, auditoría en chat nuevo antes de PR. Sin commit, push o PR.
+
+#### HU-11 · rediseño 2026-11-17 · validación humana Pendiente
+
+1. En catálogo filtrado, pulsar tarjeta y comprobar ficha en nueva pestaña, manteniendo el catálogo abierto y un solo enlace por tarjeta; verificar anuncio accesible de nueva pestaña.
+2. En escritorio comprobar datos izquierda/fotos derecha, link de regreso compacto, estado sobre esquina superior izquierda y punto verde/ámbar con texto en catálogo y ficha.
+3. Comprobar que principal y miniaturas grandes abren collage blanco; varias fotos visibles en escritorio, scroll vertical y posicionamiento próximo a foto pulsada. Sin Ampliar, Foto X de Y o controles una por una.
+4. Con teclado abrir, enfocar área de scroll, desplazar galería, cerrar con Escape y comprobar retorno de foco/scroll. Repetir en móvil; verificar ausencia de desbordamiento horizontal de página y miniaturas desplazables.
+5. Revisar descripción y características inferiores, contacto/visitas solo Disponible, una/sin fotos y foto fallida. No enviar solicitudes reales para esta comprobación de presentación.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación **Pendiente**, sin V nueva ni aprobaciones del agente. Guardar evidencia local por criterio definitivo tras cotejar Anexo 2.
+
+### 2026-11-16 · Codex con Sebas · HU-11: tarjeta completa como enlace · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** ajuste aprobado por Sebas: PropertyCard tiene un único Link que envuelve foto y datos hacia `/properties/<id>`; se eliminan los enlaces interiores y se conserva foco visible. Solo ese archivo de código y documentación de seguimiento. Cloudinary sin cambios adicionales.
+- **Resultados:** npm test 41/41; TypeScript, ESLint y build exit 0; cero errores y un aviso previo de SiteNav; diff --check exit 0. No se repite backend ni migraciones al no haber cambios desde 391 OK y check sin cambios registrados en esta sesión. PostgreSQL No ejecutado (DT-68). Sin dependencias ni pruebas nuevas para este ajuste de estructura.
+- **Pendiente:** revisión humana en `/properties`: pulsar foto, precio, título y espacio interior; comprobar mismo destino y una parada de Tab por tarjeta con Enter para abrir. Validación Pendiente, sin tabla humana completada ni V nueva. HU-11 en Pruebas; Anexo 2 POR CONFIRMAR.
+- **Siguiente paso:** Sebas comprueba la tarjeta. Sin commit, push ni PR. Breakpoints Cloudinary, organización por inmueble y limpieza general de huérfanos siguen pendientes; no se amplía almacenamiento en este ajuste.
+
+### 2026-11-16 · Codex con Sebas · HU-11: fixes de imágenes y nav · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Fase 0 y ok de Sebas para enlace de foto del catálogo a ficha, ampliación nativa con teclado/Escape, retirada del nav repetido y eliminación de fotos guardadas con confirmación inmediata. Backend owner/admin, destino validado y última foto publicada protegida. Borrado local/remoto con manejo de fallo 503. DT-10 Resuelto en código; validación Pendiente. Sin dependencias ni migraciones nuevas.
+- **Comprobado:** SQLite local registra foto Cloudinary 29 del inmueble 1; petición pública HTTP 200 image/png, muestra 1024 bytes (primer intento sin red URLError, repetido con red autorizada). Archivos locales: backend/media/properties/images, 42 al consultar; cero referencias compartidas entre filas. Sin leer `.env`, sin subir o borrar imágenes reales. Línea base 383 OK (300.514 s); focalizadas 17/17 (0.114 s), frontend 41/41, TypeScript/ESLint/build exit 0 y un aviso previo. Suite final en Estándares §4.
+- **Resultado final:** motor sqlite confirmado; suite completa 391 OK en 258.814 s, exit 0; check de migraciones sin cambios, exit 0; diff --check exit 0. Sin aprobación visual del agente ni cambio a Listo. El bloqueo de fila del borrado coincide con el existente en PropertyPublishView; concurrencia PostgreSQL No verificado.
+- **Falta:** revisión humana de los fixes y Anexo 2 POR CONFIRMAR; PostgreSQL No ejecutado. DT-69/DS-20 siguen vigentes. No se implementa transacción distribuida de archivo/BD ni limpieza general de huérfanos. Sin commit, push ni PR.
+- **Siguiente paso:** Sebas prueba fotos de un inmueble de prueba: clic desde catálogo, ampliación/cierre, un solo nav y eliminación/reemplazo. No aprobar V ni sumar puntos automáticamente; auditoría de solo lectura en chat nuevo antes de PR.
+
+#### HU-11 · fixes · validación humana Pendiente
+
+1. En `/properties`, pulsar la foto de una tarjeta y comprobar apertura de `/properties/<id>` con un solo nav.
+2. Ampliar foto, recorrer con botones/flechas, recorrer foco con Tab y cerrar con Escape; comprobar retorno de foco y scroll, también en móvil.
+3. En Multimedia de un inmueble de prueba con varias fotos, cancelar una confirmación de borrado y comprobar conservación; confirmar otra y verificar desaparición tras recargar. La acción es inmediata, incluso si después se cancela la edición. Usar fotos descartables.
+4. En Disponible/Reservado con una sola foto, comprobar rechazo; guardar reemplazo y luego borrar la equivocada. Probar cuenta de otro asesor sin acceso, propietario y admin.
+5. Comprobar tanto foto local como Cloudinary con datos de prueba; fallo de almacenamiento no debe aparentar éxito ni quitar referencia. Los tests automáticos simulan este fallo sin alterar claves reales.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación: **Pendiente**. Interacción visual del agente **No verificado**. Evidencia humana local en evidence/, por criterio definitivo tras cotejar Anexo 2.
+
+### 2026-11-16 · Codex con Sebas · HU-11: proveedor local/Cloudinary · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** Sebas autorizó ampliar HU-11 a almacenamiento configurable. `config/media_storage.py` y settings compartido agregan selección local/Cloudinary para nuevas fotos, conservando URLs de ambos proveedores y el storage documental privado. SDK cloudinary 1.47.0 + six 1.17.0, sin cambios de versiones previas. Sin modelos ni migraciones nuevas. Guía de variables en GPS; `.env` no leído ni editado y `.env.example` no recreado.
+- **Pruebas:** nueve pruebas focalizadas OK en 0.060 s, con Cloudinary simulado. Primera ejecución 9 pruebas, un error por transacción de la prueba de fallo; corregida aislando la petición. Suite completa y check de migraciones registrados en Estándares §4 al terminar. Un intento de consultar versión desde la raíz terminó PackageNotFoundError por seleccionar otro entorno; repetido desde backend confirmó 1.47.0. Sin dependencias instaladas en el entorno raíz.
+- **Resultado final:** motor sqlite confirmado; suite completa 383 OK en 154.942 s, exit 0; makemigrations --check --dry-run sin cambios, exit 0; diff --check exit 0. Frontend no se modificó en la ampliación, se conserva el registro de esta sesión sin repetirlo. PostgreSQL No ejecutado (DT-68). Mocks no acreditan funcionamiento de una cuenta real.
+- **Falta:** configurar cuenta localmente, subida real y validación humana Pendiente; Anexo 2 POR CONFIRMAR. DT-69/INF-02 siguen abiertos (documentos Supabase, archivos locales existentes y despliegue). No se automatiza migración de fotos ni limpieza de huérfanos. Sin commit, push ni PR.
+- **Siguiente paso:** Sebas configura las variables en su entorno y reinicia Django; sube una foto de prueba desde el registro/edición, abre catálogo/ficha y verifica HTTPS. Cambiar nuevamente a local y comprobar las fotos de ambos proveedores. Conservar fotos antiguas; no pedir ni compartir secretos.
+
+#### HU-11 · ampliación Cloudinary · validación humana Pendiente
+
+1. Con `MEDIA_PROVIDER=local`, subir una foto y comprobarla en catálogo/ficha.
+2. Configurar Cloudinary localmente y reiniciar; subir otra foto y comprobar URL HTTPS y visualización en galería. Confirmar que las fotos locales anteriores siguen visibles.
+3. Volver a local, reiniciar y comprobar que la foto remota continúa visible.
+4. Comprobar que el expediente no se publicó en el proveedor de fotos. No ejecutar borrados remotos ni migraciones de archivos para esta validación.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación: **Pendiente**. No se asigna un nuevo V hasta cotejar criterios literales y disponibilidad del ID en ramas remotas.
+
+### 2026-11-16 · Codex con Sebas · HU-11: ficha y galería · rama `feat/URB-14-HU-11-ficha-detalle`
+
+- **Hecho:** rama creada desde `origin/develop` `6e0caca`, carpeta limpia antes de iniciar y Fase 0 aprobada por Sebas. Galería con miniaturas, teclado, leyendas, contador y errores; ficha con estado, precio referencial y parqueaderos. Dos regresiones backend agregadas. Se mantienen metadatos y controles existentes de contacto/visitas.
+- **Falta:** criterios literales del Anexo 2 POR CONFIRMAR; validación humana Pendiente y auditoría en chat nuevo antes de PR. Cloudinary no está configurado: las fotos siguen en almacenamiento local. DT-19/DT-111 sin ampliar y DT-157 solo parcialmente atendido. Sin dependencias, migraciones, commit ni push.
+- **Siguiente paso:** Sebas revisa la ficha y decide si Cloudinary se prepara como tarea separada o mediante ampliación explícita de Fase 0. Resultados técnicos de esta sesión en Estándares §4; no constituyen aprobación humana.
+- **Resultados:** SQLite confirmado; línea base 372 OK y final 374 OK (199.814 s); check de migraciones sin cambios; frontend 41/41, TypeScript/ESLint/build exit 0, un aviso previo. PostgreSQL No ejecutado (DT-68). Build inicial de línea base falló por fuentes y se repitió con red. Después del build final solo se corrigieron tres textos; detalle en Estándares §4. Revisión visual No verificado.
+
+#### HU-11 · Validación humana Pendiente (sin ID nuevo)
+
+Pasos propuestos sobre el alcance provisional RF-01; cotejar con Anexo 2 antes de asignar evidencia final por criterio:
+
+1. Desde el catálogo, abrir una propiedad Disponible con dos fotos; comprobar título, ubicación, precio referencial USD, descripción y cuatro características.
+2. Seleccionar miniaturas y recorrer con botones/flechas de teclado; comprobar foto, leyenda, contador y foco visible, también en pantalla móvil.
+3. Abrir una ficha sin fotos y una con URL de imagen fallida; comprobar avisos sin impedir leer los datos.
+4. Abrir Reservado: comprobar badge y ausencia de contacto/visitas; no exigir HU-13 en este alcance.
+5. Abrir un id inexistente/no público y detener la API para diferenciar no encontrado de fallo de conexión. Comprobar metadatos HU-12 y controles existentes sin completar solicitudes reales.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local |
+|---|---|---|---|---|
+
+Validación: **Pendiente**. Evidencia en `evidence/`, una por criterio definitivo; no se han realizado ni atribuido pruebas humanas.
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: auditoría §11 del PR #34 y sus hallazgos)
+
+**Hecho**
+- **Auditoría §11** del PR #34 sobre `ea47cd6` (Claude Code, solo lectura): **Apto para PR**, 5 hallazgos que no bloquean. Registro y números en Estándares §4.
+- Fase 0 de los hallazgos con el ok de Pablo (2026-12-16), sin cambiar el comportamiento del código:
+  - (1) **DT-194** (P3, Potencial): posible carrera entre el rechazo de un documento y el cierre en PostgreSQL. Sin corregir por decisión de Pablo; se cierra con una prueba de concurrencia en PostgreSQL antes del despliegue.
+  - (2) y (3) 4 pruebas nuevas en `backend/apps/opportunities/tests.py`: correo fallido que conserva el rechazo y queda en el log; oportunidades en Cierre y Perdida sin alertas; aprobar o rechazar sin sesión; bloqueo de 19:00 a 23:59 de Ecuador sin pasar `today`.
+  - (4) Nota en **DS-57**: rechazado y vencido a la vez se muestra "Rechazado" (regla confirmada por Pablo).
+  - (5) Constancia en DS-57 y GPS: según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/`.
+- Primero las 4 pruebas nuevas (`Ran 4 tests`, OK); después la suite completa: `Ran 581 tests in 1213.612s`, **OK**; `makemigrations --check` sin cambios. Frontend sin cambios. PostgreSQL No ejecutado (Nivel 1, DT-68).
+- Commits de pruebas y de documentación, push y 2 comentarios en el PR #34 por orden de Pablo (2026-12-16). El PR ya estaba listo: Pablo lo pasó de borrador a listo el 2026-12-16 a las 06:09 UTC (lo confirmó él; el comentario 2 del PR lo menciona como errata de esta nota, ya corregida).
+
+**Falta**
+- Avisar a Sebas de **DT-190** (pendiente, según Pablo).
+- **DT-194** antes del despliegue (prueba de concurrencia en PostgreSQL).
+- **Arriendo: No verificado** hasta el PR #30.
+
+**Siguiente paso**
+- Pablo revisa y fusiona el PR #34 hacia `develop` (el PR lo abre y lo fusiona la persona, `AGENTS.md` §5).
+
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: registro de la Ronda 12, push y PR en borrador)
+
+**Hecho**
+- Fase 0 con el ok de Pablo (2026-12-16). `origin/develop` sigue en `ba1edaa`, ya integrado: sin merge nuevo.
+- **Ronda 12** (V-133 a V-138) registrada: 6 de 6 **Aprobado** por Pablo (2026-12-15, 23:26–23:55), V-137 con nota (23 en lugar de 25, comprobado con los datos). Capturas en `evidencias\lote9\` (10, revisadas); lo que no tiene captura dice "observado por Pablo, sin captura". Las capturas complementarias del 2026-12-16 que mencionó Pablo no estaban en `evidencias\lote9\` ni en las carpetas de imágenes al registrar: no se citan.
+- **DT-164** (venta) y **DT-172**: **Resuelto**. Nuevos **DT-191** (ancla en la URL al recargar I-06A), **DT-192** (aviso de Perdida bloqueada sin contexto) y **DT-193** (texto fijo "Vendido o Arrendado"), P3, sin corregir.
+- Observación c de Pablo (acentos del correo en la consola): no es un defecto, sin DT. El aviso "1 Issue" de Next.js de las capturas fue un login con usuario equivocado (según Pablo, 2026-12-16).
+- Push de la rama y PR en borrador hacia `develop` por orden de Pablo (2026-12-16), con un comentario sobre el riesgo de choque con los PR de Sebas.
+- Suite y resultados: Estándares §4 (2026-12-16). PR de Nivel 1: PostgreSQL No ejecutado (DT-68), sin video.
+
+**Falta**
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Arriendo: No verificado** hasta el PR #30.
+- Avisar a Sebas de DT-190 y de los cambios en `apps/documents`.
+- Despliegue: según Pablo, el profesor Eddy dijo el 2026-12-14 que se puede revisar la primera semana de enero; por ahora se sigue en SQLite y Supabase queda pendiente.
+
+**Siguiente paso**
+- Auditoría §11 del PR; después, que Pablo decida si pasarlo a listo.
+
+### 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (lote 9: HU-37 y HU-39, DT-164 y DT-172; desde `develop` `985184b`, worktree `Urbanex-lote9`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones (2026-12-13), registradas como **DS-57**.
+- HU-37: el admin aprueba o rechaza documentos, con motivo y correo al rechazar. Bloqueo documental para pasar a Pendiente de cierre (DT-164) y para cerrar o registrar la comisión (DT-172). Vigencia con el día de Ecuador.
+- HU-39 (URB-43): alertas calculadas al consultar y página "Alertas de documentos".
+- `setup_documents_demo` (5 casos) y `setup_closing_demo` con los 5 documentos aprobados (opción a de Pablo).
+- Commits: `91dc12d` vigencia · `4ea9660` servicios y pruebas · `ec9a603` API de documentos · `a8884ae` API de oportunidades y comando demo · `81fa0e7` pantallas · `28744f7` merge de `develop` `ba1edaa` (motor, sin conflictos) · `75102bc` prueba de punta a punta · más este commit de documentos.
+- Nuevos **DT-189** (enlace en el menú) y **DT-190** (fecha UTC al publicar; responsable Sebas). **Ronda 12** (V-133 a V-138) redactada en Pendiente.
+- Suite y resultados: Estándares §4 (2026-12-14).
+
+**Falta**
+- **Ronda 12:** la hace Pablo.
+- **Auditoría §11** en un chat nuevo de solo lectura. Push y PR en borrador solo con la orden de Pablo.
+- **Arriendo: No verificado** hasta el PR #30. **PostgreSQL:** No ejecutado (Nivel 1, DT-68).
+- Avisar a Sebas de DT-190 y de los cambios en `apps/documents` (sin dueño en `AGENTS.md` §4).
+
+**Siguiente paso**
+- Ronda 12 (Pablo); luego la auditoría §11 y la orden de push.
+
+### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (correcciones de la auditoría §11 del PR #32)
+- **Antes de la auditoría:** Pablo pasó el PR #32 a **listo** el 2026-12-13 a las 16:44 (evento `ready_for_review` de las 21:44:29 UTC, por `P4bl1t0ck`; `gh api …/issues/32/timeline`). Se queda así.
+- **Auditoría §11** (chat nuevo de solo lectura, 2026-12-13, sobre `806ed38`): **Apto con correcciones**, todas de documentación; registrada en Estándares §4.
+- **Hecho:** Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp (GPS §1, esta nota y el checklist del PR dicen lo mismo). `backend/db.backup-2026-12-11.sqlite3` movido fuera del repo, a `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\` (por orden de Pablo). Filas de V-123 a V-129: tachado "sin captura guardada", con la hora de las capturas (20:20–20:27, después de cada validación) y una línea de qué muestra cada una; igual en Estado de procesos (HU-04, HU-06, HU-08). V-132 a las ~21:00–21:05 y "sin captura (Nivel 1)". Nota de DS-56 en el criterio de HU-04; DS-55 en la fila C-02 de Avance §6; errata del paréntesis de más corregida (aquí, Estado de procesos HU-53 y Avance §5G).
+- **Hallazgos sin DT nueva** (en Estándares §4): `.gitignore` solo ignora `backend/db.sqlite3`, no otros `*.sqlite3` (la regla va en la rama `docs/` de Pablo); clave JWT de 26 bytes; la etiqueta de "Mis propiedades" trae toda la lista de `/api/appraisals/` (`frontend/app/dashboard/page.tsx:320`).
+- **Falta:** el merge (lo hace Pablo; no se fusiona desde aquí); C-02 con el tutor; repreguntas de C-13; Anexo 2 (HU-53); PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Siguiente paso:** Pablo revisa el PR #32 y decide el merge.
+
+### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (ronda del motor e integración de `develop`)
+- **Hecho:** ronda V-123 a V-132 **completa**: 10 de 10 **Aprobado** por Pablo (2026-12-13), V-131 con observación; V-130 y V-131 con captura. Observaciones de la base: el registro manual de V-130 quedó aprobado (#1, $120.000) y #46 se publicó con un registro manual aprobado de $1.750.000. Nueva **DT-199** (mapa de ubicación al registrar una propiedad). Clave de Jira de HU-53 corregida a **URB-13** (nota en DS-56 y DT-174; los commits viejos con URB-15 no se reescriben). Observaciones de Pablo para DT-181 y DT-187, que llegan con `develop`.
+- **Hecho después:** `develop` (`985184b`) integrado por merge (`8c5be62`; conflictos solo de documentos, conservando las dos partes; la sección del motor en Avance pasa a §5G). Pruebas en SQLite: 531 OK, `makemigrations --check` sin cambios, `npm test` 58/58, `tsc`, `eslint` y `build` exit 0 (Estándares §4). Notas fechadas en DT-181 y DT-187.
+- **Hecho al final:** V-131 repetida por Pablo con #47, sin avalúo: **Aprobado** (capturas `V-131-1.png` a `V-131-4.png`); rutas de las capturas de V-123 a V-129 agregadas.
+- **Falta:** ~~auditoría §11 del PR #32~~ hecha: **Apto con correcciones** (ver la nota de arriba); ~~aviso a Sebas antes del merge~~ **Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp**; C-02 con el tutor; repreguntas de C-13; Anexo 2 (HU-53); PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Siguiente paso:** auditoría §11 del PR #32 en un chat nuevo de solo lectura; la rama queda al día con `develop`.
+
+### 2026-12-13 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (correcciones de la auditoría §11 del PR #31)
+- **Hecho:** auditoría §11 sobre `160337a` (2026-12-12): **Apto con correcciones**. Corregido solo en documentos, sin cambios de código: claves de Jira HU-40 = URB-44 … HU-43 = URB-47 (nota en DS-54, Estado de procesos y Avance §5F; los commits viejos y la rama conservan URB-43 a 46); Ronda 11 sin capturas guardadas (Pablo no las tomó; carpeta `evidencias\` revisada el 2026-12-13), anotado en V-113 a V-122; celda de Sebas en `AGENTS.md` §4 devuelta a `develop` (rango DT-200..229 propuesto, pendiente de su ok); notas en las cabeceras viejas; **DT-188** (orden de la cola de cierre, sin corregir); auditoría registrada en Estándares §4; descripción del PR #31 actualizada por orden de Pablo.
+- **Falta:** ok de Sebas al rango DT-200..229; video o GIF de V-122 y suite contra PostgreSQL (Nivel 2, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** Pablo pasa el PR #31 a listo cuando lo decida. Orden de merge: #31, después #32 (motor) y al final #30. El PR sigue en borrador.
+
+### 2026-12-11 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (publicación sin avalúo obligatorio, DS-56; worktree `Urbanex-motor`)
+- **Hecho:** Fase 0 y respuestas de Pablo (P1 a P6). **DS-56:** publicar ya no exige avalúo aprobado; sin él, alerta no bloqueante en el diálogo "¿Publicar?", en el aviso verde, como etiqueta en "Mis propiedades" y en el Expediente (`backend/apps/users/views.py` y `tests.py`, `frontend/app/dashboard/page.tsx`, `frontend/types/appraisal.ts`, `frontend/lib/appraisalReference.ts`). θ v1 sin cambios de valores: fuentes y estados en el documento del motor y notas en C-13, N-02, N-03 y N-05. Re-avalúo: ya existe (DS-06), sin DT nueva. Base de demo respaldada (`backend/db.backup-2026-12-11.sqlite3`) y recreada, sin cambio de ids. Backend 479 OK, `npm test` 54 OK, build, `tsc` y `eslint` sin errores; PostgreSQL No ejecutado (DT-68).
+- **Falta:** validación visual V-123 a V-132 (Pablo, Pendiente; V-131 y V-132 al final, después de V-128); Pablo avisa a Sebas del cambio en `apps/users` antes del push; repreguntar a la empresa γ y la antigüedad del dato (C-13); actualizar el Anexo 2 de la tesis (criterio de HU-53); auditoría §11 antes de pasar el PR #32 a listo.
+- **Siguiente paso:** Pablo hace la ronda V-123 a V-132 desde este worktree.
+
+### 2026-12-11 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (Ronda 11 completa)
+- **Hecho:** Ronda 11 completa, **10 de 10 Aprobado** por Pablo: V-117 a V-122 el 2026-12-11, con observaciones en V-117, V-119, V-121 y V-122. Inmueble #49 y oportunidad #13 de V-122, leídos de la base en modo solo lectura. Nuevos **DT-178** a **DT-187** (sin corregir); notas en **DT-164** (evidencia y los 5 documentos obligatorios para cerrar una venta, Marco, 2026-12-10, según Pablo) y **DT-172**. Línea base registrada en Estándares §4 (516 OK, SQLite). Solo documentación, sin cambios de código.
+- **Falta:** auditoría §11 en un chat nuevo de solo lectura; video o GIF de V-122 (Nivel 2); PostgreSQL No ejecutado (Nivel 1, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** auditoría §11 del PR #31. Si sale apta, Pablo pasa el PR a listo. El PR sigue en borrador.
+
+### 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (motor de avalúos: C-02 y DT-80; worktree `Urbanex-motor`, desde `develop` `a13e8ab`)
+- **Hecho:** Fase 0 (2026-12-07) y decisiones de Pablo registradas en **DS-55** (modifica DS-21). Motor: con 1-2 comparables calcula con confianza media, aviso y rango ±20 %; con 3-5, idéntico a `develop` (prueba con huella del snapshot), con rango ±10/±15 %; con 0, manual; corregida la división por cero con 1 comparable. I-11 e I-12: avisos, rango, aviso suave fuera de rango, comparables por título y ubicación con leyenda (DT-80), textos sin códigos (DT-176). Datos de demo: Pifo (0), Conocoto (1) y Calderón (2). Documentos: DS-55, C-02, C-13, DT-174 a DT-176, notas en DT-80, DT-168, N-02, N-03 y N-05 (cerrada), DS-21 §6 y §10, Estado de procesos, Avance de épicas, GPS y Estándares §4. Commits locales `6edcf53` (backend), `cd57f92` (pantallas), `4a96b6c` (demo sin comparables), `061583c` (rango sin centavos) y el de documentos; **sin push**. Suite final: 476 OK en SQLite, `npm test` 50/50 (Estándares §4).
+- **Falta:** validación visual V-123 a V-130 (Pablo, Pendiente); confirmar C-02 con el tutor el 2026-12-09; integrar `develop` cuando entre el PR #30 de Sebas (choque esperado en `compute()` y en `subject_blocker()`); push y PR en borrador solo con orden de Pablo; auditoría §11; suite contra PostgreSQL (Nivel 1: No ejecutado, DT-68).
+- **Siguiente paso:** Pablo hace la demo del 2026-12-09 desde este worktree (guía de V-123 a V-130) y decide el push.
+
+### 2026-12-08 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (Ronda 11 parcial)
+- **Hecho:** Ronda 11 del 2026-12-08 registrada (4 de 10): V-113, V-114 y V-115 **Aprobado** con observación; V-116 **Aprobado**. Nuevo **DT-177** (precio final acordado tras el cierre, sin corregir; DT-174 a DT-176 reservados para la rama del motor). Paso para ver el inmueble corregido en V-115, V-119 y V-120. Orden de la cola y color del aviso: solo nota en V-113. Solo documentación, sin cambios de código.
+- **Falta:** V-117 a V-122 (Pablo); auditoría §11; PostgreSQL No ejecutado (Nivel 1, DT-68); arriendo No verificado hasta el PR #30.
+- **Siguiente paso:** terminar la Ronda 11. El PR #31 sigue en borrador.
+
+### 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8` (lote 8: HU-40 a HU-43, desde `develop` `a13e8ab`, worktree `Urbanex-lote8`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones, registradas como **DS-54**, más **C-12**.
+- HU-40 (confirmar el cierre y devolver al asesor), HU-41 (acuerdo de comisión inmutable), HU-42 (revertir la reserva) y HU-43 (reabrir el cierre), con una sola migración: `opportunities/0005`.
+- Recuadro "Cierre (administrador)" en I-06A y botón "Cola de cierre", ambos solo para el admin.
+- Comando `setup_closing_demo` y **Ronda 11** (V-113 a V-122), en Pendiente.
+- DT-168 parcial.
+- Commits por capa: `ec19e21` modelo · `e0c42eb` API y pruebas · `5058971` comando demo · `a079a51` frontend · más este commit de documentos.
+- Suite y resultados: Estándares §4 (2026-12-07).
+- **IDs (ok de Pablo, 2026-12-07):** bloque DT-170..199 para Pablo y DT-200..229 para Sebas (después de su DT-127..139); DS y V siguen correlativos. H1 a H4 quedaron como DT-170 a DT-173, y la tabla de `AGENTS.md` §4 se actualizó en un commit aparte.
+- Pruebas nuevas al final de `frontend/lib/opportunityPipeline.test.mjs` (autorizado por Pablo). Push de la rama y PR en **borrador** hacia `develop`, por orden de Pablo.
+
+**Falta**
+- **Arriendo: No verificado** hasta que el PR #30 entre a `develop`. Entonces hay que integrar, quitar el valor por defecto de `operation_of()` y añadir las pruebas de arriendo.
+- **Ronda 11:** la hace Pablo.
+- **Auditoría §11:** en un chat nuevo de solo lectura.
+- **PostgreSQL:** No ejecutado (Nivel 1, DT-68). Falta revisar el orden de bloqueos de `finalize_closing()`.
+
+**Siguiente paso**
+- Ronda 11 (Pablo); luego la auditoría §11 y, si sale apta, Pablo pasa el PR a listo.
 
 ### 2026-12-02 (noche, después de la auditoría) · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (correcciones de la auditoría §11 del PR #29)
 - **Hecho:** auditoría §11 (chat de solo lectura) sobre `4ea794e`: **Apto con correcciones**, ninguna bloqueante. Decisiones de Pablo como adenda de **DS-53** (Deuda §4). Aplicadas: (1) DT-31 Resuelto; (2) `register_reservation()` impide una segunda reserva aunque el inmueble se retire, se reactive y se publique (409 `property_reserved`); (3) reprogramar y pedir franjas para reprogramar con el inmueble Reservado responden 409 `property_reserved`, y la visita se puede cancelar; (4) descarga del frontend con `revokeObjectURL` diferido; (6) `db_respaldo_v110.sqlite3` sigue en `backend/` (Pablo lo deja ahí, ya tiene su respaldo) y nunca se commitea. Pendiente (5): concurrencia en la suite de PostgreSQL de Nivel 2 (DT-68). Pruebas nuevas: 3 (1 en `apps.opportunities.tests`, 2 en `apps.visits.tests`); con el código anterior fallan (5 fallos), salvo la de cancelar desde el enlace, que protege lo que ya funcionaba. Suite: Estándares §4 (2026-12-02). Commits `a3e15dd` (código) y el de documentación; push de esta rama; comentario de la auditoría publicado en el PR #29 (orden explícita de Pablo, solo ese comentario).
@@ -1761,6 +2285,481 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Pablo (worktree `Urbanex-lote7`, SQLite) | 2026-12-01, 23:25 | Abono de 3000, efectivo, sin referencia (se muestra "—"); Diego quedó Reservada. Avanzó a Evaluación documental sin pedir documentos. Con 0 y "abc" el botón siguió deshabilitado; con 142500 el modal mostró el precio y quedó Pendiente de cierre con "Precio final acordado: $142.500,00", sin botón de avance y con el aviso de que el cierre lo confirma el administrador. La sección de documentos dice que la aprobación del administrador llega con HU-37. El precio público del #41 sigue en $180.000, con la etiqueta Reservado y sin formularios en la ficha. Evidencia en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (fuera del repo). | **Aprobado** |
 
 
+### Ronda 11 — Lote 8: HU-40 (confirmar cierre), HU-41 (acuerdo de comisión), HU-42 (revertir reserva caída) y HU-43 (reabrir cierre) (rama `feat/URB-43-46-HU-40-43-cierre-lote8`)
+
+> **Estado (2026-12-11): Completa: 10 de 10 Aprobado (con observaciones en V-113, V-114, V-115, V-117, V-119, V-121 y V-122).** V-117 a V-122 los hizo Pablo el 2026-12-11 (de ~14:30 a ~18:10; horas aproximadas, según sus notas). Observaciones nuevas registradas como **DT-178** a **DT-187** (sin corregir; ninguna bloquea el PR #31) y evidencia en **DT-164** (paso a Pendiente de cierre sin documentos; lista de los 5 documentos obligatorios de Marco, 2026-12-10, según Pablo). HU-40 a HU-43 siguen en **Pruebas** hasta la auditoría §11 y el merge. **Arriendo: No verificado** hasta el PR #30 (DS-54 punto 1). Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Evidencias (2026-12-13, auditoría §11):** la carpeta `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` no tiene capturas de V-113 a V-122 (ningún archivo del 2026-12-07 en adelante; Pablo no las tomó). Es Nivel 1: cada prueba queda con la validación de Pablo registrada con fecha y hora. El video o GIF de V-122 sigue para el Nivel 2.
+>
+> **Datos ya usados (2026-12-11):** Julia (#9) y Marta (#12) quedaron Perdida, Luis (#11) volvió a Pendiente de cierre con un precio de prueba de 15.000, Iván (#8) quedó en Cierre, y la oportunidad #13 (Chuchito) y el inmueble #49 son los de V-122. Para repetir pruebas hay que correr `setup_closing_demo`. **Ojo:** sobre esta misma base el comando no las recrea, porque omite las oportunidades que ya existen para el mismo contacto e inmueble (`setup_closing_demo.py:119-124`) y reutiliza los inmuebles por título (`:177`). Hay que correrlo sobre una base nueva o recreada.
+>
+> **Estado (2026-12-08, parcial): 4 de 10 Aprobado por Pablo.** V-113, V-114 y V-115 Aprobado con observación; V-116 Aprobado (22:05 a 22:52). Quedan **V-117 a V-122** Pendiente. Observaciones: DT-177 (precio final acordado tras el cierre, V-114, sin corregir); el paso de la guía para ver el inmueble se corrigió en V-115, V-119 y V-120 (el admin no ve esos inmuebles en `/dashboard`); en V-113, orden de la cola y color del aviso solo como nota. Ninguna HU cambia de estado: siguen en **Pruebas**.
+>
+> **Estado (2026-12-07): las 10 pruebas Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35) y una prueba de punta a punta (V-122). Reglas: DS-54. **Arriendo: No verificado** hasta que el PR #30 de Sebas entre a `develop`, porque hoy todo inmueble se trata como venta (DS-54 punto 1).
+>
+> **Preparación** (worktree `C:\Users\Pablo\Desktop\Urbanex-lote8`):
+> - `backend/.env` con `DB_ENGINE=sqlite` y correo `console`. Nunca Supabase ni Resend.
+> - La base del worktree ya tiene `migrate`, incluida `opportunities.0005`.
+> - Ya tiene los datos de `setup_demo_data`, `setup_catalog_demo --agent-id 2`, `setup_reservation_demo --agent-id 2` y `setup_closing_demo --agent-id 2 --admin-id 1`.
+> - Para empezar de cero, vuelve a correr `pipenv run python manage.py setup_closing_demo --agent-id 2 --admin-id 1`. Es idempotente: crea oportunidades nuevas solo si faltan, así que los ids pueden cambiar; el comando los imprime.
+> - Los correos (devolución, reapertura y aviso de visitas) se ven en la consola del backend.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), que lo crea el comando y es el captador del inmueble #45.
+>
+> **Datos** (contactos ficticios; ids de la base del worktree al 2026-12-07):
+>
+> | Oportunidad | Contacto | Inmueble | Estado inicial | Para |
+> |---|---|---|---|---|
+> | #6 | Demo Cierre Gabriela | #44 Casa cierre directo | Pendiente de cierre, $182.000 | V-114, V-115 |
+> | #7 | Demo Congelada Hugo | #44 | En negociación (congelada) | V-115 |
+> | #8 | Demo Comisión Iván | #45 Departamento co-intermediación (captador id 3) | Pendiente de cierre, $140.000 | V-113, V-116, V-117 |
+> | #9 | Demo Reversión Julia | #46 Casa reserva para revertir | Reservada (abono de $5.000) | V-119 |
+> | #10 | Demo Congelada Karen | #46 | En negociación (congelada) | V-119 |
+> | #11 | Demo Devolución Luis | #47 Local para devolver | Pendiente de cierre, $95.000 | V-118 |
+> | #12 | Demo Reapertura Marta | #48 Casa cerrada para reabrir | Cierre (inmueble Vendido), $255.000 | V-120, V-121 |
+>
+> **Orden sugerido:** V-113 → V-114 → V-115 → V-116 → V-117 → V-118 → V-119 → V-120 → V-121 → V-122.
+
+### V-113 · HU-40 a HU-43 — Solo el administrador ve y usa la cola y el panel de cierre (dos capas)
+
+**Pasos:**
+1. Como **asesor** abre `/dashboard/opportunities` y luego I-06A de **#8 (Iván)**.
+2. Cierra sesión. Como **admin** abre `/dashboard/opportunities` y pulsa "Cola de cierre".
+3. Luego pulsa "Ver todas". 
+4. La segunda capa (el servidor responde 403 si un asesor llama a las acciones) la cubre la prueba automática `ClosingPermissionTests` de `apps/opportunities/tests.py`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El asesor **no** ve el botón "Cola de cierre" ni el recuadro "Cierre (administrador)" en #8, solo el estado "Pendiente de cierre"?
+- ¿El admin ve "Cola de cierre", y al pulsarlo la lista muestra solo oportunidades en "Pendiente de cierre" o "Pendiente de comisión" (#6, #8 y #11), la que más tiempo lleva primero, con el aviso azul?
+- ¿"Ver todas" vuelve a la lista completa?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:05 | Como asesor no aparecen "Cola de cierre" ni el recuadro de cierre en Iván (#8). Como admin aparece "Cola de cierre", con el aviso de la cola, y la lista muestra solo #6 Gabriela, #8 Iván y #11 Luis; "Ver todas" vuelve a la lista completa. La capa 403 la cubre la prueba automática (`ClosingPermissionTests`). **Nota (sin ID, decisión de Pablo):** el orden por antigüedad no se pudo comprobar (las tres se crearon el 2026-12-07 a las 16:42 y salen por id), y el aviso de la cola se ve morado, no azul como decía la guía. **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+
+### V-114 · HU-40 — Confirmar el cierre: precio final y motivo si se corrige
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#6 (Gabriela)**. En el recuadro "Cierre (administrador)", "Precio final confirmado (USD)" viene con `182000`.
+2. Escribe `0` y luego `abc`, y pulsa "Confirmar el cierre" las dos veces.
+3. Cambia el precio a `180000`, deja vacío el motivo y pulsa "Confirmar el cierre".
+4. Escribe el motivo `Descuento acordado por reparaciones` → "Confirmar el cierre" → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Con `0` y `abc` aparece "Indica el precio final (mayor que 0, hasta 2 decimales)." y no se abre el modal?
+- ¿Con 180000 aparece el campo del motivo, y sin motivo sale "El precio cambió: indica el motivo de la corrección."?
+- Con el motivo: ¿el modal explica el cierre, y al confirmar la oportunidad queda en "Cierre"?
+- ¿El recuadro muestra el precio del asesor ($182.000), el precio confirmado ($180.000), el motivo de la corrección y "Cerrada el" con fecha y hora?
+- ¿Al ser el mismo asesor captador, **no** pasa por "Pendiente de comisión"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:29 | En Gabriela (#6), con 0 y con "abc" sale el aviso de precio y no abre el modal; con 180000 pide motivo y sin motivo no deja confirmar; con "Descuento acordado por reparaciones" confirma el cierre: aviso verde, barra en gris, cerrada el 8-dic 22:29, abono conservado, recuadro con precio del asesor 182.000, confirmado 180.000, motivo, co-intermediación "no" y botón "Reabrir cierre"; historial "Pendiente de cierre → Cierre", cierre directo. El asesor la ve cerrada. **Observación:** después del cierre, "Precio final acordado" sigue mostrando 182.000 (el del asesor) y no el confirmado (180.000): **DT-177**. **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+ 
+### V-115 · HU-40 — Efecto del cierre: inmueble Vendido y las demás oportunidades cerradas con motivo
+
+**Pasos:** después de V-114:
+1. Como **asesor**, abre `/dashboard` ("Mis propiedades") y busca el inmueble **#44**. El admin no lo ve en su lista. *(Paso corregido el 2026-12-08, observación de Pablo en V-115.)*
+2. Abre I-06A de **#7 (Hugo)**.
+
+**Resultado esperado:**
+- ¿El inmueble #44 aparece "Vendido"?
+- ¿Hugo quedó "Perdida", con el motivo "Cerrada automáticamente: el inmueble se vendió por otra oportunidad…", sin aviso de congelada y sin botones de avance?
+- ¿El historial de Gabriela muestra el paso a Cierre con el precio?
+- (Si Hugo tenía visitas programadas, quedan Canceladas.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:45 | El inmueble #44 aparece Vendido (visto desde el panel del asesor). Hugo (#7, congelada) quedó Perdida con el motivo automático y sin botones de avance. El historial de Gabriela muestra el cierre con el precio y el motivo. Visitas: Hugo solo tenía una visita Realizada y ninguna Programada, así que la cancelación no aplica con estos datos. **Observación:** el paso 1 de la guía ("lista de propiedades del admin") no correspondía, porque el admin no ve el inmueble en su lista; paso corregido el 2026-12-08. **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+
+### V-116 · HU-41 — Co-intermediación: pasa a Pendiente de comisión
+
+**Pasos:** como **admin** abre I-06A de **#8 (Iván)** y confirma el cierre con `140000`, sin cambiarlo → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Antes de confirmar, el recuadro muestra "Captador del inmueble: asesor.captador.demo…", "Asesor de la oportunidad: asesor.demo…" y "Co-intermediación: Sí (requiere acuerdo de comisión)"?
+- ¿El modal avisa que pasará a "Pendiente de comisión"?
+- ¿Tras confirmar, la oportunidad queda en "Pendiente de comisión" con el formulario "Acuerdo de comisión por co-intermediación"?
+- ¿El inmueble #45 sigue **Reservado**, no Vendido?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-08, 22:52 | En Iván (#8), el recuadro muestra captador asesor.captador.demo, asesor asesor.demo y "Co-intermediación: sí". Confirmé 140.000 y el modal avisó del paso a Pendiente de comisión; quedó en ese estado, con el formulario del acuerdo; historial "Pendiente de cierre → Pendiente de comisión". El inmueble #45 sigue Reservado (letrero "Reservada", ficha sin botones de contacto ni visita). El texto de Perdida bloqueada sale sin código de HU. **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+### V-117 · HU-41 — Registrar el acuerdo de comisión (inmutable) y cerrar
+
+**Pasos:**
+1. En **#8 (Iván)**, en "Comisión total (% del precio confirmado)" prueba `0`, `101` y `abc`. En "Parte del captador (% de la comisión)" prueba `150`.
+2. Luego escribe comisión `3`, parte del captador `50` y la nota `Acuerdo verbal del 7-dic`.
+3. Revisa la vista previa → "Registrar el acuerdo y cerrar" → confirma en el modal.
+
+**Resultado esperado:**
+- ¿Con los valores inválidos salen los errores "Mayor que 0 y como máximo 100, hasta 2 decimales." y "Entre 0 y 100, hasta 2 decimales.", sin abrir el modal?
+- ¿Con 3 % y 50 % la vista previa muestra comisión $4.200,00, captador $2.100,00 y asesor $2.100,00?
+- ¿Al confirmar, la oportunidad queda en "Cierre" y el inmueble #45 "Vendido"?
+- ¿El recuadro "Acuerdo de comisión" muestra los montos, la nota, quién lo registró y "El acuerdo no se puede editar ni borrar.", sin botones de edición?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~14:30 a 14:40 (horas aproximadas, según las notas de Pablo) | Con el admin, en Iván (#8, Pendiente de comisión): en "Comisión total" probé 0, 101 y abc, y en "Parte del captador" 150; salen "Mayor que 0 y como máximo 100, hasta 2 decimales." y "Entre 0 y 100, hasta 2 decimales." y no se abre el modal. Con comisión 3, captador 50 y nota "Acuerdo verbal del 7-dic", la vista previa muestra comisión $4.200,00, captador $2.100,00 y asesor $2.100,00. Confirmé en el modal: la oportunidad quedó en Cierre (cerrada el 11-dic-2026 a las 14:35). El recuadro "Acuerdo de comisión" de I-06A muestra 3 % de $140.000 = $4.200, captador (asesor.captador.demo) 50 % = $2.100, asesor (asesor.demo) 50 % = $2.100, la nota, "registrado por admin.demo el 11-dic-2026 14:35" y "No se edita ni se borra", sin botones de edición. Como asesor.captador.demo, en "Mis propiedades", el inmueble #45 (Departamento co-intermediación de Iván, precio publicado $142.000) aparece Vendido, con asesor a cargo asesor.captador.demo ($142.000 publicado y $140.000 de precio final es correcto: N-05). **Observación:** la vista previa del acuerdo es pequeña; debería verse más grande y parecida a como la verán los asesores (**DT-178**). ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+
+### V-118 · HU-40 — Devolver al asesor con motivo
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#11 (Luis)** → "Devolver al asesor".
+2. En el modal deja el motivo vacío y pulsa "Devolver".
+3. Escribe `Falta la escritura firmada` → "Devolver".
+4. Mira la consola del backend.
+5. Entra como **asesor** y abre #11.
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo." y no se guarda?
+- ¿Con motivo la oportunidad vuelve a "Evaluación documental", el historial dice "Devuelta al asesor por el administrador. Motivo: Falta la escritura firmada" y el inmueble #47 sigue Reservado con el mismo abono?
+- ¿En la consola del backend aparece el correo "Urbanex: el administrador te devolvió una oportunidad" para asesor.demo?
+- ¿El asesor puede volver a avanzar a "Pendiente de cierre" e indicar un nuevo precio?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:00 a 16:10 (horas aproximadas, según las notas de Pablo) | Con el admin, en Luis (#11), "Devolver al asesor": sin motivo sale "Indica el motivo." y no se guarda. Con "Falta la escritura firmada" la oportunidad vuelve a Evaluación documental y el historial dice "Devuelta al asesor por el administrador. Motivo: Falta la escritura firmada" (Pendiente de cierre → Evaluación documental). En la consola del backend aparece el correo para asesor.demo@urbanex.test ("el administrador revisó la oportunidad y te la devolvió… volvió a Evaluación documental"), con #11, el inmueble "Demo L8 local para devolver", el motivo y "Completa lo que falta y vuelve a pasar a Pendiente de cierre con el precio final acordado". Las tildes se ven mal en la consola de Git Bash (codificación de la terminal, no es una falla). Como asesor, el inmueble #47 sigue Reservado con el mismo abono. Como asesor volví a avanzar #11 a Pendiente de cierre con un precio nuevo (15.000, solo de prueba): el historial lo registra el 11-dic a las 16:09 y la barra de etapas se actualiza. ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+### V-119 · HU-42 — Revertir una reserva caída: Perdida, inmueble Disponible y se descongelan las demás
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#9 (Julia)** → "Revertir la reserva".
+2. Prueba sin motivo; luego escribe `El cliente desistió de la compra` → "Revertir reserva".
+3. Abre I-06A de **#10 (Karen)**. Luego, como **asesor**, busca el inmueble #46 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo."?
+- ¿Con motivo Julia queda "Perdida" con "Reserva revertida. Motivo: El cliente desistió de la compra"?
+- ¿El recuadro del abono ya no aparece? El abono no se borra: queda guardado como no vigente, y eso lo cubre la prueba automática `RevertReservationApiTests`.
+- ¿El inmueble #46 aparece "Disponible"?
+- ¿Karen ya **no** muestra el aviso de congelada y puede retomar su negociación?
+- (El aviso a la Lista de interesados no se envía todavía: queda listo para HU-14.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:10 a 16:16 (horas aproximadas, según las notas de Pablo) | Con el admin, en Julia (#9, Reservada), "Revertir reserva": sale el modal con la advertencia. Sin motivo sale "Indica el motivo.". Con "El cliente desistió de la compra" queda Perdida; el aviso dice "Oportunidad perdida definitiva. Motivo: Reserva revertida. Motivo: El cliente desistió de la compra"; el recuadro del abono ya no aparece; historial Negociación → Reservada → Perdida. Como asesor, el inmueble #46 ("Casa reserva para revertir") aparece Disponible. Karen (#10) ya no está congelada: está En negociación y permite registrar el abono y reservar. Aparece el texto de que el aviso a la Lista de interesados todavía no se envía (queda listo para HU-14). **Observaciones:** (1) la oportunidad de Julia se ve con datos incompletos (por ejemplo, sin precio). El precio final vacío es **correcto según DS-53** (solo se pide al pasar a Pendiente de cierre; `setup_closing_demo.py:69` la crea Reservada sin precio) y **no es un error de los datos de demo**; lo que falta es un precio de referencia en I-06A (**DT-180**). (2) El aviso repite "Motivo" dos veces (**DT-179**). ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+
+### V-120 · HU-43 — Reabrir un cierre con motivo: vuelve a Reservada sin duplicar el abono
+
+**Pasos:**
+1. Como **admin** abre I-06A de **#12 (Marta, Cierre)**. Comprueba que **no** aparece "Revertir la reserva".
+2. Pulsa "Reabrir el cierre". Prueba sin motivo; luego escribe `El banco negó el crédito` → "Reabrir".
+3. Mira la consola del backend. Luego, como **asesor**, busca el inmueble #48 en `/dashboard` ("Mis propiedades"). *(Corregido el 2026-12-08, como en V-115.)*
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo."?
+- ¿Con motivo Marta vuelve a "Reservada", el historial conserva el paso a Cierre anterior y añade la reapertura con el motivo? ¿El recuadro del abono muestra el mismo abono del cierre, sin uno nuevo?
+- ¿El inmueble #48 pasa de "Vendido" a "Reservado"?
+- ¿En la consola aparece el correo "Urbanex: se reabrió el cierre de una oportunidad" para asesor.demo y ningún aviso a interesados?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:17 a 16:22 (horas aproximadas, según las notas de Pablo) | Con el admin, en Marta (#12, Cierre, cerrada el 7-dic 16:42, precio final $255.000, abono $5.000 por transferencia del 7-dic, referencia Demo L8): no aparece "Revertir reserva". "Reabrir cierre": sin motivo sale "Indica el motivo."; con "El banco negó el crédito" sale "Cierre reabierto": la oportunidad vuelve a Reservada y el inmueble a Reservado; el recuadro del abono muestra el mismo abono, sin uno nuevo; el historial conserva Pendiente de cierre → Cierre y añade Cierre → Reservada "Cierre reabierto por el administrador. Motivo: El banco negó el crédito". En la consola, el correo "reabrió el cierre de una oportunidad" solo para asesor.demo (oportunidad #12, inmueble "Demo L8 casa cerrada para reabrir", motivo); ningún aviso a interesados. Como asesor, el inmueble #48 pasó de Vendido a Reservado. ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+### V-121 · HU-42 y HU-43 — Tras reabrir, la reversión definitiva libera el inmueble
+
+**Pasos:** después de V-120, en **#12 (Marta, Reservada)** pulsa "Revertir la reserva", escribe `La operación se cayó definitivamente` → "Revertir reserva".
+
+**Resultado esperado:**
+- ¿Marta queda "Perdida" con el motivo y el inmueble #48 "Disponible"?
+- ¿Ya no hay botones de cierre ("No hay acciones de cierre para este estado.")?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:22 a 16:25 (horas aproximadas, según las notas de Pablo) | Con el admin, en Marta (#12, Reservada tras V-120), "Revertir reserva" con "La operación se cayó definitivamente": queda Perdida, con "Oportunidad perdida definitiva. Motivo: Reserva revertida. Motivo: La operación se cayó definitivamente"; ya no hay acciones de cierre, ni registrar interacción ni visitas, solo el historial; la barra de etapas pasa a gris; historial Cierre → Reservada → Perdida (16:23, admin.demo). Como asesor (tras recargar), el inmueble #48 aparece Disponible. **Observación:** la misma redacción con "Motivo" repetido que en V-119 (**DT-179**). ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observación) |
+
+### V-122 · Punta a punta — De la captación al cierre, luego reapertura y reversión
+
+**Pasos** (con un inmueble nuevo, como en las rondas anteriores):
+1. **Captación:** como **asesor** registra un inmueble de venta con sus documentos.
+2. **Publicación:** completa el avalúo y publícalo.
+3. **Visita:** sin sesión, solicita una visita desde su ficha pública con un contacto ficticio. Como asesor, confírmala y márcala como realizada.
+4. **Negociación:** desde I-06A avanza a "En negociación".
+5. **Reserva:** registra el abono (queda Reservada y el inmueble Reservado).
+6. **Evaluación documental:** sube un documento de la transacción y avanza.
+7. **Pendiente de cierre:** indica el precio final.
+8. **Cierre:** como **admin**, en "Cola de cierre", confirma el cierre (queda Cierre y el inmueble Vendido).
+9. **Reapertura:** reabre con motivo (Reservada e inmueble Reservado).
+10. **Reversión:** revierte con motivo (Perdida e inmueble Disponible).
+
+**Resultado esperado:**
+- ¿Cada paso deja el estado indicado, la barra de etapas avanza sin saltos y el historial registra cada cambio con su motivo?
+- ¿Tras la reversión el inmueble vuelve a verse Disponible en el catálogo público?
+- Anota el id del inmueble y de la oportunidad.
+- Para la entrega (Nivel 2), aquí va el video o GIF corto del flujo (DS-35).
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (worktree `Urbanex-lote8`, SQLite) | 2026-12-11, ~16:30 a 18:10 (horas aproximadas, según las notas de Pablo) | **Inmueble #49** "Casa Demo Punta a Punta" (La Carolina, departamento de 20 m², venta, precio publicado $12.000). **Oportunidad #13**, contacto ficticio "Chuchito" (contacto #13), canal catálogo web. Ids leídos de la base del worktree, en modo solo lectura, el 2026-12-11. (1) **Captación** (asesor): registré el inmueble de venta con sus documentos. (2) **Publicación:** inicié el avalúo; el motor propuso más de 12 comparables en La Carolina y elegí 5. Resultado: valor sugerido ≈ $33.900, confianza Alta, dispersión 15,56 % (tal como lo vi en pantalla), origen motor paramétrico, θ v1. Calibré con el mismo valor y una justificación, guardé el borrador, aprobé el avalúo y publiqué. (3) **Visita:** en incógnito, la ficha pública muestra los datos y la imagen. Al principio salía "el asesor no tiene horarios libres en los próximos 14 días"; agregué una franja semanal (viernes de 9 a 18, visitas de 90 min). Pedí una visita para el viernes 18-dic a las 9:00 con el contacto ficticio "Chuchito"; en la consola llegaron los dos correos (al contacto y "nueva cita" a asesor.demo). El sistema solo permite registrar el resultado después de la hora de inicio (regla correcta), así que cambié la franja del viernes a 9-20 con visitas de 30 min, reprogramé la visita a hoy a las 18:00 y a esa hora la registré como Realizada ("Visitó el departamento, le interesó y quiere negociar el precio"). (4) **Negociación:** avancé a En negociación desde I-06A. (5) **Reserva:** abono de $6.000, fecha de hoy, depósito, referencia "JIO Carolina": quedó Reservada y el inmueble Reservado (también en la ficha pública). (6) **Evaluación documental:** avancé y subí un documento de la transacción. (7) **Pendiente de cierre:** puse por error $145.000 como precio final (publicado $12.000, avalúo $33.900) y el sistema no avisó. (8) **Cierre** (admin, cola de cierre): corregí el precio final con el motivo "El asesor se equivocó con el precio final confirmado" y confirmé: Cierre (11-dic, ~18:00) e inmueble Vendido (vista del asesor). (9) **Reapertura** (admin), motivo "No está contemplado el valor del motor de avalúos": volvió a Reservada y el inmueble a Reservado (ficha pública, asesor y admin). (10) **Reversión** (admin), motivo "El cliente perdió los fondos" (dato de prueba; texto completo en la base): Perdida e inmueble Disponible en el catálogo público, en la vista del asesor y en la del admin. **Resultado:** cada paso dejó el estado indicado, la barra avanzó sin saltos y el historial registró cada cambio con su motivo. **Observaciones:** "Mis propiedades" sin búsqueda ni filtro (**DT-181**); el valor calibrado no acepta separador de miles (**DT-182**, rama del motor); Disponibilidad difícil de entender (**DT-183**); etiquetas y mensajes de "Registrar visita coordinada" (**DT-184**); formato del celular en la solicitud pública (**DT-185**); I-06A no muestra la visita que falta para En negociación (**DT-186**); sin alerta de coherencia del precio final (**DT-187**); paso a Pendiente de cierre sin documentos (evidencia en **DT-164**). **Video o GIF para el Nivel 2: pendiente.** ~~Capturas: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`~~ **(2026-12-13, nota añadida)** Sin captura guardada (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** (con observaciones) |
+
+### Validación del motor de avalúos — C-02 y DT-80 (V-123 a V-130, DS-55; rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80`)
+
+> **Estado (2026-12-08): las 8 Pendiente.** Redactadas por Claude Code; las llena solo Pablo (quién, fecha, hora, qué vio y ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo). Una por criterio (DS-35). Pensadas para mostrárselas al tutor el 2026-12-09. **C-02 es una propuesta de Pablo** que el tutor debe confirmar.
+>
+> **Preparación** (ya hecha en el worktree `C:\Users\Pablo\Desktop\Urbanex-motor`; `backend/.env` con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER`, que vale `console`; nunca Supabase ni Resend): `migrate`, `setup_demo_data`, `setup_catalog_demo` y `setup_comparables_demo` (este último crea los sujetos de 0, 1 y 2 comparables). Para arrancar: `pipenv run python manage.py runserver` en `backend\` y `npm run dev` en `frontend\`. Entra como asesor `asesor.demo@urbanex.test` (contraseña: la de `DEMO_PASSWORD` de tu `.env`). El avalúo se abre desde "Mis propiedades" (`/dashboard/properties/<id>/appraisal`).
+>
+> **Datos** (ids de la base del worktree al 2026-12-08; valores calculados por Claude Code con el motor, sin escribir en la base):
+>
+> | Propiedad | Candidatos | Para | Resultado esperado del motor |
+> |---|---|---|---|
+> | #45 Terreno en Pifo | 0 | V-123 | Sin cálculo: registro manual |
+> | #43 Casa en Conocoto | 1 | V-124, V-128 | ≈ $169.600, confianza Media, rango $135.700 – $203.600 (±20 %) |
+> | #44 Departamento en Calderón | 2 | V-125, V-127 | ≈ $94.300, confianza Media, CV 1,77 %, rango $75.400 – $113.200 (±20 %) |
+> | #2 Departamento en La Carolina | 12 (5 preseleccionados) | V-126, V-127 | ≈ $136.600 (exacto $136.615,70), confianza Alta, CV 10,79 %, rango $123.000 – $150.300 (±10 %); igual que en `develop` |
+> | #1 Casa en Cumbayá | 9 | V-130 | Registro manual aunque haya comparables |
+>
+> **Orden sugerido para el tutor (unos 10 minutos):** V-126 → V-124 → V-125 → V-127 → V-128 → V-123 → V-130 → V-129. Cada propiedad admite un solo borrador: si quieres repetir, aprueba el borrador o usa otra propiedad.
+>
+> **(2026-12-11) Base de demo recreada (Claude Code, a pedido de Pablo).** La base del worktree ya no estaba como al 2026-12-08: tras la demo del 2026-12-09 quedaban un avalúo **aprobado** en #2 La Carolina (`AV-20261209-5CDB85`, 23:09) y un **borrador** en #43 Conocoto, que impedía crear otro en V-124 (DT-74). Se copió `backend\db.sqlite3` a `backend\db.backup-2026-12-11.sqlite3` (respaldo local, fuera del repo; misma huella SHA-256 que el original) y se creó una base nueva con `migrate`, `setup_demo_data`, `setup_catalog_demo` y `setup_comparables_demo`, en ese orden. **Ningún id cambió:** las 45 propiedades coinciden en id, título, estado, tipo y precio, y θ v1 es igual; solo faltan los 2 avalúos del 2026-12-09 (26 en lugar de 28). Recalculado en memoria, sin escribir: #45 con 0 candidatos; #43 ≈ $169.600 (Media, $135.700 – $203.600); #44 ≈ $94.300 (Media, CV 1,77 %); #2 $136.615,70 (Alta, CV 10,79 %, 12 candidatos y 5 preseleccionados); #1 con 9 candidatos. La tabla de arriba sigue valiendo.
+>
+> **(2026-12-11) Dos V nuevas, V-131 y V-132 (DS-56: publicar sin avalúo aprobado), al final de la ronda.** Hazlas **después de V-128**, que **aprueba un avalúo irreversible** (y después de V-130 y V-129): publicar vuelve Disponible a la propiedad, que pasa a ser comparable para otras. Con la base recreada, "Mis propiedades" muestra la etiqueta "Sin avalúo aprobado" en #2, #4, #43, #44 y #45, y no en #1 ni #3 (las 24 del catálogo demo tienen avalúo aprobado).
+>
+> **(2026-12-13) Ronda: 10 de 10, completa.** V-123 a V-132 **Aprobado** por Pablo (`asesor.demo`, 2026-12-13; transcrito por Claude Code); V-131 con observación. Horas según las notas de Pablo (~18:05 a ~20:00); la base registra horas más tardías en V-126, V-128 y V-130 a V-132, anotadas en cada fila. Evidencia: V-123 a V-129 con el texto dictado por Pablo (~~sin captura guardada, Nivel 1~~ con captura: ver la nota de las 22:25); V-130 y V-131 con su captura; V-132 sin captura (Nivel 1). En la carpeta de evidencias de Pablo también hay `V-123.png` a `V-129.png` (guardadas entre las 20:20 y las 20:27), que esas filas no citan: **POR CONFIRMAR** con Pablo si se agregan. Estado de la base después de la ronda (consulta de solo lectura, horas de Ecuador): avalúo **aprobado** en #45 Pifo (18:08), #43 Conocoto (19:39), #1 Cumbayá (registro manual de V-130, 20:29, además del del seeder) y #46 Local en Calderón (registro manual, 20:54, $1.750.000); borradores abiertos en #44 Calderón (18:24) y #2 La Carolina (19:29). #1 y #46 están **Disponible**; el resto de la demo, en captación. La etiqueta "Sin avalúo aprobado" sale hoy solo en #2, #4 y #44. HU-04, HU-06, HU-08 y el cambio de HU-53 (DS-56) siguen en **Pruebas** hasta la auditoría §11 y el merge (Pablo, 2026-12-13). **(2026-12-13, 22:25, nota añadida)** V-131 **repetida** por Pablo con #47 ("[DEMO-DS56] Local Calderón 2 - sin avalúo"), sin ningún avalúo: **Aprobado**, con 4 capturas; la fila con observación (#46) queda como historial. Por pedido de Pablo, las filas de V-123 a V-129 ya citan sus capturas (`V-123.png` a `V-129.png`): queda resuelto el POR CONFIRMAR de arriba. #47 queda **Disponible** con la etiqueta "Sin avalúo aprobado". **(2026-12-13, nota añadida tras la auditoría §11)** Las capturas `V-123.png` a `V-129.png` se tomaron entre las 20:20 y las 20:27, **después** de cada validación: muestran las pantallas a esa hora (por ejemplo, `V-124.png` ya incluye la aprobación de V-128), y cada fila dice en una línea qué muestra la suya. V-132 fue hacia las **21:00–21:05**, no a las ~19:55–20:00 (ver su fila).
+
+### V-123 · HU-04 — Sin comparables: solo el registro manual
+
+**Pasos:** abre el avalúo de **#45 (Pifo)** → "Iniciar avalúo". Luego "Registrar avalúo manual" → confirma.
+
+**Resultado esperado:** ¿I-11 muestra "No hay propiedades comparables del mismo tipo en la zona. Registra el avalúo manual.", la tabla dice que no hay comparables y "Calcular y crear borrador" está deshabilitado? ¿El registro manual crea el borrador y I-12 muestra "No disponible (registro manual)", confianza Baja y el motivo sin códigos?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:05–18:10 | En #45 Pifo, antes de iniciar, el aviso amarillo de que la propiedad no tiene avalúo. I-11: "No hay propiedades comparables del mismo tipo en la zona. Registra el avalúo manual.", tabla sin comparables y "Calcular y crear borrador" deshabilitado. "Registrar avalúo manual" creó el borrador; I-12: valor sugerido "No disponible (registro manual)", confianza Baja, origen registro manual, motivo sin códigos, precio actual de publicación $60.000. Fuera de la guía: calibró $61.000 ("No se encuentra en otras propiedades") y lo aprobó (~18:08; base: `AV-20261213-FD163B`): "Diferencia con el motor: no aplica, sin valor de motor"; aparece en el historial. Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-123.png` (archivo guardado a las 20:20). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #45 Pifo (`AV-20261213-FD163B`): valor sugerido "No disponible (registro manual)", confianza Bajo, origen Registro manual; el avalúo aprobado de $61.000 con "No aplica (sin valor del motor)" (6:08 p. m.) y el historial. | **Aprobado** |
+
+### V-124 · HU-04 y HU-06 — Con 1 comparable el motor calcula con confianza media
+
+**Pasos:** abre el avalúo de **#43 (Conocoto)** → "Iniciar avalúo". Revisa el aviso y el contador; deja marcado el único comparable → "Calcular y crear borrador" → lee el diálogo → "Calcular".
+
+**Resultado esperado:** ¿I-11 muestra el aviso "Solo hay 1 comparable(s) del mismo tipo en la zona…" y "1 seleccionado(s) · elige de 1 a 5"? ¿El diálogo dice que calculará "un valor orientativo… con confianza media y un margen más amplio"? ¿I-12 muestra ≈ $169.600, el rango "$135.700 – $203.600 (±20 %)", la confianza **Media**, el aviso "Confianza media: el valor se calculó con solo 1 comparable(s)…" y **no** muestra dispersión (CV)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:15 | En #43 Conocoto: I-11 con el aviso de un solo comparable ("con 1 o 2 comparables el motor calcula un valor orientativo con confianza media y un margen más amplio… si no te convence, registra el avalúo manual") y "1 seleccionado(s) · elige de 1 a 5"; el diálogo, lo esperado. I-12: ≈ $169.600 (exacto $169.640), rango $135.700 – $203.600 (±20 %), confianza Media, aviso "Confianza media: el valor se calculó con solo 1 comparable…", sin CV. Comparable "Casa Av. Conocoto", 210 m². Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-124.png` (archivo guardado a las 20:21). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #43 Conocoto: ≈ $169.600 (exacto $169.640), confianza Medio, rango $135.700 – $203.600 (±20 %), el aviso de 1 comparable y la tabla con ese comparable; debajo, el avalúo que se aprobó después en V-128 ($170.000, 7:39 p. m., diferencia $360, 0,21 %). | **Aprobado** |
+
+### V-125 · HU-06 — Con 2 comparables, siempre confianza media aunque los precios se parezcan
+
+**Pasos:** abre el avalúo de **#44 (Calderón)** → "Iniciar avalúo" → deja los 2 marcados → calcula.
+
+**Resultado esperado:** ¿I-12 muestra ≈ $94.300, confianza **Media** aunque la dispersión sea solo 1,77 %, el aviso de pocos comparables y el rango "$75.400 – $113.200 (±20 %)"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:25 | En #44 Calderón: I-11 con el aviso de 2 comparables (amarillo, letras café) y los dos (Departamento vendido Calderón 1 y 2) marcados. I-12: ≈ $94.300 (exacto $94.309), confianza Media con CV 1,77 %, aviso de pocos comparables, rango $75.400 – $113.200 (±20 %), explicación de columnas debajo de la tabla. El CV se muestra con 2 comparables (la guía no lo prohíbe). Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-125.png` (archivo guardado a las 20:21). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #44 Calderón: ≈ $94.300 (exacto $94.309,20), confianza Medio, CV 1,77 %, rango $75.400 – $113.200 (±20 %), el aviso de 2 comparables, la tabla con los 2 y la leyenda de columnas; la calibración, vacía. | **Aprobado** |
+
+### V-126 · HU-04 y HU-06 — Con 3 a 5 todo sigue igual y no se puede elegir 1-2
+
+**Pasos:** abre el avalúo de **#2 (La Carolina)** → "Iniciar avalúo". Desmarca comparables hasta dejar 2 y mira el botón; vuelve a marcar los 5 sugeridos → calcula.
+
+**Resultado esperado:** ¿Con 2 marcados el contador dice "elige de 3 a 5" y "Calcular y crear borrador" está deshabilitado, sin aviso de pocos comparables? ¿Con los 5, I-12 muestra ≈ $136.600 (exacto $136.615,70), confianza **Alta**, CV 10,79 %, el rango "$123.000 – $150.300 (±10 %)" y ningún aviso de confianza?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:35 (nota de Pablo; la base registra el borrador a las 19:29) | En #2 La Carolina: con 2 marcados, el contador dice "elige de 3 a 5" y "Calcular y crear borrador" queda deshabilitado, sin aviso de pocos comparables. Con los 5 sugeridos: ≈ $136.600 (exacto $136.615,70), confianza Alta, CV 10,79 %, rango $123.000 – $150.300 (±10 %), sin aviso de confianza; tabla con los 5 comparables. Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-126.png` (archivo guardado a las 20:21). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #2 La Carolina (`AV-20261214-677B8A`): ≈ $136.600 (exacto $136.615,70), confianza Alto, CV 10,79 %, rango $123.000 – $150.300 (±10 %), sin aviso de confianza; tabla con 5 comparables, uno en gris "(atípico, descartado)". No muestra I-11 ni el contador "elige de 3 a 5". | **Aprobado** |
+
+### V-127 · DT-80 — Comparables legibles en I-12, con ayuda por columna
+
+**Pasos:** en el I-12 de **#2** (V-126) y de **#44** (V-125), revisa la tabla de comparables y el texto que va debajo.
+
+**Resultado esperado:** ¿Cada fila muestra el **título** del comparable y debajo la ubicación, el estado y la distancia ("a 0,xx km"), en vez de "#40 · vendido"? ¿Si hay un atípico aparece en gris con "(atípico, descartado)"? ¿Debajo de la tabla hay una explicación breve de USD/m², Factor, USD/m² ajustado y Peso?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:40 | En el I-12 de #2 y de #44, cada fila muestra el título y debajo ubicación, estado y distancia ("Calderón, Quito · vendido · a 0,7 km"; en #2 "Sector Demo… Quito · disponible · a 0,0 km") en vez de "#40 · vendido". Debajo de la tabla, la explicación de USD/m², Factor, USD/m² ajustado y Peso. No hubo atípicos en esos cálculos: la fila gris no se pudo ver. Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-127.png` (archivo guardado a las 20:25). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #44: cada comparable con su título y debajo "Calderón, Quito · Vendido · a 0.17 km" (y 0.19 km), y la leyenda de USD/m², Factor, USD/m² ajustado y Peso. Observación: la captura de V-126 sí muestra una fila gris de atípico en #2 (La Carolina 5), que en la ronda no se vio. | **Aprobado** |
+
+### V-128 · HU-08 — Aviso suave si el valor calibrado queda fuera del rango
+
+**Pasos:** en el borrador de **#43** (V-124), escribe `250000` en "Valor calibrado". Luego `170000`. Con `170000` y una justificación, "Guardar borrador" y "Aprobar avalúo".
+
+**Resultado esperado:** ¿Con 250000 aparece el aviso ámbar "El valor calibrado está fuera del rango orientativo del motor ($135.700 – $203.600). Puedes aprobarlo igual…" sin bloquear los botones? ¿Con 170000 el aviso desaparece? ¿Se aprueba normalmente y "Diferencia con el motor" muestra la diferencia con el valor sugerido?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~18:50 (nota de Pablo; la base registra la aprobación a las 19:39) | En el borrador de #43, con un valor fuera del rango, el aviso ámbar "El valor calibrado está fuera del rango orientativo del motor ($135.700 – $203.600). Puedes aprobarlo igual…" sin bloquear los botones (primero escribió 25.000 por error, también fuera del rango, y el aviso salió igual). Con $170.000 el aviso desaparece. Guardó con justificación y aprobó: "Diferencia con el motor: $360 (0,21 %)" frente al sugerido exacto $169.640, y el aviso de que un avalúo aprobado no se modifica (para cambiarlo, una reevaluación). **Irreversible:** #43 queda con avalúo aprobado (`AV-20261213-7F7249`). Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-128.png` (archivo guardado a las 20:27). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: I-12 de #43 con el rango del motor ($135.700 – $203.600, ±20 %); **no** muestra el aviso ámbar ni la calibración: la aprobación con diferencia de $360 (0,21 %) se ve en `V-124.png`. | **Aprobado** |
+
+### V-129 · DT-176 — Textos sin códigos en I-11 e I-12
+
+**Pasos:** durante V-123 a V-128, lee los avisos, los mensajes de bloqueo, el texto bajo el título de la tabla de I-11 ("Zona provisional: hasta 1,5 km de distancia…") y el pie de I-12.
+
+**Resultado esperado:** ¿Ningún texto de I-11 ni de I-12 muestra códigos como "HU-07", "DS-21 §7", "C-02" o "RF-11"? (Los avalúos creados antes de este cambio pueden conservar el motivo antiguo: es historial inmutable).
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:00 | Leyó avisos, bloqueos, el texto bajo la tabla de I-11 y el pie de I-12 durante V-123 a V-128: ningún código como HU-07, DS-21 §7, C-02 o RF-11. Evidencia: ~~sin captura guardada (Nivel 1)~~; validación de Pablo registrada con fecha y hora. **(2026-12-13, nota añadida)** Captura de Pablo: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-129.png` (archivo guardado a las 20:27). **(2026-12-13, nota añadida tras la auditoría §11)** Se tomó después de la validación, como todas las de V-123 a V-129 (entre las 20:20 y las 20:27). Muestra: la misma pantalla de #43 con el texto "Solo referencia. No es el valor sugerido…" seleccionado; en lo visible (avisos, leyenda y pie de la tabla) no hay códigos como HU-07, DS-21, C-02 o RF-11. | **Aprobado** |
+
+### V-130 · HU-08 — El registro manual siempre está disponible
+
+**Pasos:** abre el avalúo de **#1 (Cumbayá, con 9 candidatos)** → "Iniciar avalúo" → "Registrar avalúo manual" → confirma.
+
+**Resultado esperado:** ¿El botón está activo aunque haya comparables, el diálogo dice "Se creará un borrador sin valor sugerido y con confianza baja" y I-12 muestra un registro manual sin tabla de comparables?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:30 (nota de Pablo; la base registra el borrador a las 19:53) | En #1 Cumbayá (9 candidatos), sin seleccionar comparables, "Registrar avalúo manual" está activo aunque hay comparables; el diálogo dice "Se creará un borrador sin valor sugerido y con confianza baja"; I-12 muestra el registro manual sin tabla de comparables. Según la nota de Pablo, el borrador no se aprobó, para no afectar V-132. **Observación (Claude Code, consulta de solo lectura y captura, 2026-12-13):** la base y la captura muestran que el registro manual `AV-20261214-B6E3A6` de #1 **sí quedó aprobado**, a las 20:29, con valor calibrado $120.000 y justificación "Criterio Bajo Prueba-130" (la captura lo muestra en "Avalúo aprobado" y en "Historial de avalúos aprobados", junto al del seeder). Es inmutable y queda en el historial de #1. No cambia lo que comprueba V-130 (botón activo, diálogo e I-12 sin tabla) ni el resultado de V-132 (#1 tiene avalúo aprobado de todos modos); el precio publicado de #1 sigue en $285.000 (DS-56, N-05). Evidencia: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-130.png` (archivo guardado a las 20:31: I-12 de #1 con el registro manual). | **Aprobado** |
+
+### V-131 · HU-53 (DS-56) — Sin avalúo aprobado: aparece la alerta y se publica igual
+
+**Pasos:** después de V-128. En "Mis propiedades" → "Nueva propiedad": título `[DEMO-DS56] Local en Calderón - sin avalúo`, tipo **Local comercial**, precio `180000`, área `80`, ubicación `Calderón, Quito` con el pin en Calderón (un local lejos de La Mariscal no cambia los comparables de la ronda). En **Multimedia** agrega 1 foto; en **Expediente**, un PDF como **contrato de corretaje** con vencimiento futuro. Guarda. Mira la fila en la tabla, vuelve a abrir **Expediente** y después pulsa **"Publicar"** y confirma.
+
+**Resultado esperado:** ¿La fila nueva muestra la etiqueta ámbar **"Sin avalúo aprobado"** junto a "En captación"? ¿En Expediente la fila dice "Avalúo aprobado (referencia, no obligatorio)" con "Sin avalúo aprobado: se puede publicar igual", y el aviso de abajo dice que está lista para publicar y que "se publicará sin avalúo aprobado"? ¿El diálogo "¿Publicar esta propiedad?" muestra el aviso ámbar **"Esta propiedad se publicará sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado."** con el botón "Publicar" activo? Tras confirmar, ¿el aviso verde dice que se publicó y agrega "Se publicó sin avalúo aprobado…", el estado pasa a **Disponible** y el precio sigue en **$180.000**?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~19:40–20:00 (nota de Pablo; la base registra la creación de #46 a las 20:35 y su última modificación a las 20:56) | Creó "[DEMO-DS56] Local en Calderón - sin avalúo" (**#46**): Local comercial, $180.000, 80 m², Calderón con el pin, 1 foto y contrato de corretaje (PDF) con vencimiento futuro. La fila mostró la etiqueta ámbar "Sin avalúo aprobado" junto a "En captación". En Expediente: "Avalúo aprobado (referencia, no obligatorio)", "Sin avalúo aprobado: se puede publicar igual" y el aviso de que está lista para publicar. El diálogo "¿Publicar esta propiedad?" mostró el aviso ámbar "Esta propiedad se publicará sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado." con "Publicar" activo. Tras confirmar, el aviso verde dijo que se publicó y que está disponible en el catálogo. Aparte, una propiedad sin foto ni expediente mostró el modal "No se puede publicar todavía" con lo que faltaba. Estado **Disponible** y precio **$180.000**: verificado en la base (consulta de solo lectura, 2026-12-13). Frase extra "Se publicó sin avalúo aprobado…" del aviso verde: no anotada por Pablo. **Observación de Pablo:** sus notas no dicen si el aviso verde agregaba esa frase ni si el precio siguió en $180.000. **Observación (Claude Code, consulta de solo lectura y captura, 2026-12-13):** #46 tiene un registro manual `AV-20261214-6EB5CE` **aprobado** a las 20:54, con valor calibrado **$1.750.000** (justificación "Justificacion final de la prueba 131"), antes de su última modificación (20:56, probablemente la publicación; la base no guarda la hora de publicar). La captura (21:00) muestra el aviso verde "…se publicó y ya está disponible en el catálogo." **sin** la frase "Se publicó sin avalúo aprobado…", coherente con que al publicar ya hubiera un avalúo aprobado. La base no permite saber si el diálogo con el aviso ámbar se vio antes o después de aprobar ese avalúo. El precio publicado no cambió con el avalúo, como pide DS-56. Evidencia: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-131.png` (archivo guardado a las 21:00: "Mis propiedades" con el aviso verde de #46; la fila de #46 no entra en la captura). | **Aprobado** con observación |
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, 22:20–22:25 (horas de las capturas; la base registra la creación de #47 a las 22:20:20 y su última modificación a las 22:25:01) | **Repetición** de V-131 con una propiedad nueva sin ningún avalúo: "[DEMO-DS56] Local Calderón 2 - sin avalúo" (**#47**), Local comercial, $180.000, 1 foto y contrato de corretaje vigente. Según Pablo, salió todo como dice el resultado esperado. Lo muestran las capturas (revisadas por Claude Code): la fila en "En captación" con la etiqueta ámbar "Sin avalúo aprobado" (1); en Expediente, foto y corretaje en verde, "Avalúo aprobado (referencia, no obligatorio)" con "Sin avalúo aprobado: se puede publicar igual" y el aviso "Según el servidor está lista para publicar… Se publicará sin avalúo aprobado; el avalúo es solo una referencia" (2); el diálogo "¿Publicar esta propiedad?" con el aviso ámbar "Esta propiedad se publicará sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado." y "Publicar" activo (3); tras confirmar, el aviso verde "…se publicó y ya está disponible en el catálogo." con la línea "Se publicó sin avalúo aprobado. El avalúo es una referencia comercial y no fija el precio publicado.", y la fila en **Disponible**, a $180.000 y con la etiqueta (4). Base (consulta de solo lectura, Claude Code): #47 **Disponible**, $180.000, 1 foto y **0 avalúos**. Esta repetición deja resuelta la observación de la fila anterior, que queda como historial. Evidencia: `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\motor\V-131-1.png` a `V-131-4.png` (archivos guardados entre las 22:20 y las 22:25). | **Aprobado** (repetición) |
+
+### V-132 · HU-53 (DS-56) — Con avalúo aprobado no hay alerta; los demás requisitos siguen igual
+
+**Pasos:** después de V-131. En "Mis propiedades", mira **#1 Cumbayá** (tiene el avalúo aprobado del seeder) y pulsa **"Publicar"** → confirma. Después pulsa **"Publicar"** en **#4 Tumbaco** (sin foto ni corretaje).
+
+**Resultado esperado:** ¿#1 **no** tiene la etiqueta "Sin avalúo aprobado"? ¿El diálogo de #1 no muestra el aviso ámbar y, tras confirmar, el aviso verde no menciona el avalúo y el estado pasa a **Disponible**, igual que antes? En #4, ¿el modal "No se puede publicar todavía" lista **solo** la fotografía y el contrato de corretaje (sin el avalúo ni "Ir al avalúo") y Tumbaco sigue **En captación**?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~~~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05)~~ **~21:00–21:05** (corregida el 2026-12-13 tras la auditoría §11: la captura de V-131, de las 21:00, todavía muestra #1 en captación, y la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+
+### Ronda 12 — Lote 9: HU-37 (validar un documento), HU-39 (alertas documentales), DT-164 y DT-172 (rama `feat/URB-41-43-HU-37-39-documentos-lote9`)
+
+> **Estado (2026-12-16): las 6 Aprobado.** Ronda hecha por Pablo el 2026-12-15, de 23:26 a 23:55 (hora de Ecuador), y dictada a Claude Code el 2026-12-16. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote9\` (10 archivos, revisados por Claude Code el 2026-12-16); lo que no tiene captura dice "observado por Pablo, sin captura". PR de Nivel 1 (decisión de Pablo, 2026-12-16): sin video y PostgreSQL No ejecutado (DT-68).
+>
+> **Estado anterior (2026-12-14): las 6 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\`, fuera del repo. Hay una por criterio (DS-35). Reglas: DS-57. **Arriendo: No verificado** hasta el PR #30. Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Preparación** (ya hecha por Claude Code el 2026-12-14 en el worktree `C:\Users\Pablo\Desktop\Urbanex-lote9`):
+> - `backend/.env` copiado de la carpeta principal, con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
+> - La base del worktree tiene todas las migraciones y los datos de las rondas anteriores, más `setup_documents_demo --agent-id 2 --admin-id 1`.
+> - Para arrancar, cierra antes los servidores de los otros worktrees (puertos 8000 y 3000). En PowerShell:
+>   - backend: `cd C:\Users\Pablo\Desktop\Urbanex-lote9\backend`, luego `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'` y `pipenv run python manage.py runserver`;
+>   - frontend: `cd C:\Users\Pablo\Desktop\Urbanex-lote9\frontend` y `npm run dev`; abre `http://localhost:3000`.
+> - El correo del rechazo se ve en la consola del backend.
+> - Los días que faltan para vencer se cuentan desde hoy: si haces la ronda después del 2026-12-14, "vence en 20 días" baja un día por cada día que pase.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), captador del inmueble #45.
+>
+> **Datos** (contactos ficticios; ids de la base del worktree al 2026-12-14). Las 5 están en Evaluación documental, con abono e inmueble Reservado:
+>
+> | Oportunidad | Contacto | Inmueble | Documentos | Para |
+> |---|---|---|---|---|
+> | #13 | Demo Documentos Ana | #49 Casa documentos en regla | Los 5 aprobados; el corretaje vence en 20 días | V-134, V-135, V-137 |
+> | #14 | Demo Documentos Bruno | #50 Casa falta la cédula catastral | Falta la cédula catastral | V-135, V-137 |
+> | #15 | Demo Documentos Carla | #51 Departamento predial rechazado | Predial rechazado (con motivo) | V-135, V-137 |
+> | #16 | Demo Documentos Diego | #52 Casa gravámenes vencido | Gravámenes vencido el 13/12/2026 | V-135, V-137 |
+> | #17 | Demo Documentos Elena | #53 Departamento escritura pendiente | Escritura pendiente de aprobación | V-133, V-137 |
+> | #6, #8, #9, #11 | Gabriela, Iván, Julia y Luis (Ronda 11) | #44 a #47 | Creadas antes del lote 9: sin documentos de la transacción y con el corretaje pendiente | V-136, V-137 |
+>
+> **Orden sugerido:** V-137 → V-138 → V-133 → V-134 → V-135 → V-136. Las alertas van primero porque las demás pruebas cambian los datos.
+
+### V-133 · HU-37 — Solo el administrador aprueba o rechaza (dos capas)
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#17 (Elena)** y mira la sección "Documentos para el cierre".
+2. Cierra sesión. Como **admin** abre **#17** y pulsa **"Aprobar"** en "Escritura con razón de inscripción".
+3. La segunda capa (el servidor responde 403 si un asesor llama a la API) la cubre la prueba automática `test_the_agent_who_sees_the_document_gets_403` de `DocumentValidationApiTests`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El asesor ve los 5 documentos con su estado (la escritura en ámbar, "Pendiente de aprobación") y la nota de que la escritura debe incluir la razón de inscripción, pero **no** ve "Aprobar" ni "Rechazar"?
+- ¿El admin ve "Aprobar" y "Rechazar" en los documentos cargados?
+- Al aprobar, ¿la escritura pasa a "Aprobado y vigente" con "Decidido por … el …", y arriba sale "Los 5 documentos están aprobados y vigentes."?
+- ¿Ningún texto visible lleva códigos como HU-37 o RF-10?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, aprobación a las 23:28; capturas 23:30 | #17 (Elena). **Asesor:** los 5 documentos, la escritura "Pendiente de aprobación" y ningún botón (observado por Pablo, sin captura del estado previo). **Admin:** ve "Aprobar" y "Rechazar"; al aprobar la escritura queda "Aprobado y vigente" con "Decidido por admin.demo el 15 dic 2026, 11:28 p. m.", arriba "Los 5 documentos están aprobados y vigentes." y sigue igual al recargar (`evidencias\lote9\V-133A.png`, admin, con "Rechazar" en cada documento). Después, el asesor ve los 5 aprobados y ningún botón (`evidencias\lote9\V-133B.png`). Sin códigos HU ni RF visibles. Ejemplo de un documento pendiente con "Aprobar" y "Rechazar" para el admin: el corretaje de #6 en `evidencias\lote9\V-136.png` (otra oportunidad; no es el estado previo de #17). El 403 lo cubre `test_the_agent_who_sees_the_document_gets_403` (Estándares §4); no se probó a mano | Aprobado |
+
+### V-134 · HU-37 — Rechazar exige motivo; el asesor lo ve y recibe un correo
+
+**Pasos:**
+1. Como **admin** abre **#13 (Ana)**. En "Comprobante del predial" pulsa **"Rechazar"**, deja el motivo vacío y pulsa "Rechazar" en el diálogo.
+2. Escribe `Es del año pasado` y pulsa "Rechazar".
+3. Mira la consola del backend.
+4. Cierra sesión y abre **#13** como **asesor**.
+5. Vuelve como **admin** y pulsa **"Aprobar"** en el predial (cambiar la decisión).
+
+**Resultado esperado:**
+- ¿Sin motivo sale "Indica el motivo del rechazo." y el documento no cambia?
+- Con el motivo, ¿el predial queda en rojo, "Rechazado", con "Motivo del rechazo: Es del año pasado", y arriba el aviso "Faltan documentos aprobados y vigentes para el cierre: Comprobante del predial (el administrador lo rechazó)."?
+- ¿En la consola aparece el correo "Urbanex: el administrador rechazó un documento" para `asesor.demo@urbanex.test`, con la oportunidad #13 y el motivo?
+- ¿El asesor ve el motivo y no ve botones?
+- Al aprobar otra vez, ¿vuelve a "Aprobado y vigente" y **no** llega otro correo?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, rechazo a las 23:33 (hora del correo en la consola) y nueva aprobación a las 23:35; capturas 23:36 | #13 (Ana), comprobante del predial. Sin motivo no deja rechazar (observado por Pablo, sin captura). Motivo usado, distinto al de la guía (texto literal de la captura): "NO esta correcta la fecha del comprobande". Queda "Rechazado", con el aviso arriba y el motivo (observado por Pablo, sin captura). En la consola del backend llega el correo para `asesor.demo@urbanex.test`, "Urbanex: el administrador rechazó un documento", con la oportunidad #13 y el motivo (`evidencias\lote9\V-134A.png`; los acentos salen como `=C3=B3` porque la consola muestra el mensaje en quoted-printable sin decodificar: no es un defecto, sin DT, decisión de Pablo, 2026-12-16). El asesor ve el motivo y no ve botones (observado por Pablo, sin captura). El admin vuelve a aprobar: "Aprobado y vigente", "Decidido por admin.demo el 15 dic 2026, 11:35 p. m." (`evidencias\lote9\V-134B.png`), sin correo nuevo (observado por Pablo) | Aprobado |
+
+### V-135 · HU-37 y DT-164 — Un documento faltante, rechazado, vencido o pendiente impide pasar a Pendiente de cierre; con los 5 en regla se avanza y se cierra
+
+**Pasos:**
+1. Como **asesor** abre **#14 (Bruno)**, **#15 (Carla)** y **#16 (Diego)**. En cada una mira el paso "Avanzar a Pendiente de cierre" y pulsa "Ver documentos para el cierre".
+2. Abre **#13 (Ana)**, escribe el precio final `150000` y avanza a Pendiente de cierre.
+3. Como **admin** abre **#13** y confirma el cierre con el mismo precio.
+4. La respuesta 400 de la API cuando se intenta avanzar igual la cubre `AdvanceWithDocumentsApiTests`; el flujo completo por la API, `ClosingDocumentsEndToEndTests` (Estándares §4).
+
+**Resultado esperado:**
+- En #14, #15 y #16, ¿el botón "Avanzar a Pendiente de cierre" está desactivado y el aviso dice qué falta (la cédula catastral no se ha cargado; el predial lo rechazó el administrador; el certificado de gravámenes venció el 13/12/2026)?
+- ¿"Ver documentos para el cierre" lleva a la sección, con el documento marcado en su color y dónde subirlo?
+- En #13, ¿sale "Los documentos para el cierre están aprobados y vigentes.", el corretaje en ámbar "Vence en 20 días" y deja avanzar?
+- ¿El admin confirma el cierre y la oportunidad queda en "Cierre", con el inmueble #49 Vendido?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15, cierre confirmado a las 23:43; capturas 23:45 | #14 (Bruno): falta la cédula catastral. #15 (Carla): predial rechazado. #16 (Diego): gravámenes vencido el 13/12/2026. En las tres no se puede avanzar y "Ver documentos para el cierre" lleva a la sección (observado por Pablo, sin captura; confirmado por Pablo el 2026-12-16). #13 (Ana): el corretaje decía "Vence en 19 días" (la guía dice 20 porque se redactó el 14-dic; se ve en `evidencias\lote9\V-134B.png`); el asesor avanzó con el precio final 150.000 y el admin confirmó el cierre: "Oportunidad cerrada el 15 dic 2026, 11:43 p. m.", precio final $150.000,00 (`evidencias\lote9\V-135A.png`), y el inmueble "[DEMO-L9] Casa documentos en regla" queda Vendido en el panel del agente (`evidencias\lote9\V-135B.png`). Observación: el texto del cierre dice "Vendido o Arrendado" (DT-193) | Aprobado |
+
+### V-136 · DT-172 — El cierre se detiene si faltan documentos; "Devolver al asesor" sigue disponible
+
+**Pasos:**
+1. Como **admin** abre **#6 (Gabriela)**, que está en Pendiente de cierre desde la Ronda 11, sin documentos de la transacción.
+2. Mira el recuadro "Cierre (administrador)" y pulsa "Ver documentos para el cierre".
+3. No la devuelvas: basta con ver el botón. La respuesta 400 al confirmar el cierre o registrar la comisión la cubre `ClosingDocumentsBlockTests` (Estándares §4).
+
+**Resultado esperado:**
+- ¿El recuadro muestra el aviso ámbar "Faltan documentos aprobados y vigentes para el cierre: …" con los 5 documentos, y **no** muestra "Confirmar el cierre"?
+- ¿"Devolver al asesor" sigue disponible?
+- ¿El enlace lleva a la sección con los 4 documentos de la transacción en "Falta" y el corretaje "Pendiente de aprobación"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; captura 23:49 | #6 (Gabriela), como admin: aviso ámbar con los 5 documentos, 4 "Falta" (sin cargar) y el corretaje "Pendiente de aprobación"; el enlace "Ver documentos para el cierre" lleva a la sección (`evidencias\lote9\V-136.png`, URL con `#closing-docs-title`). No aparece "Confirmar cierre"; sí "Devolver al asesor" y "Revertir reserva" (observado por Pablo, sin captura). La respuesta 400 la cubre `ClosingDocumentsBlockTests` (Estándares §4) | Aprobado |
+
+### V-137 · HU-39 — Alertas del asesor: faltantes, pendientes, rechazados, vencidos y por vencer
+
+**Pasos:**
+1. Como **asesor** abre `/dashboard/opportunities` y pulsa **"Alertas de documentos"**.
+2. Pulsa cada filtro y luego "Todas".
+3. Pulsa el enlace "Oportunidad #16 · Demo Documentos Diego".
+4. En I-06A de #16, pulsa "Ver alertas de documentos".
+
+**Resultado esperado** (cifras del 2026-12-14, antes de V-133 a V-136):
+- ¿El texto dice "Tus oportunidades en curso y los inmuebles que captaste." y "Todas" muestra **25**?
+- ¿Los filtros muestran: Vencidos 1 (gravámenes de Diego, "venció el 13/12/2026"), Rechazados 1 (predial de Carla), Faltan 17 (la cédula de Bruno y 4 documentos por cada oportunidad de la Ronda 11: #6, #8, #9 y #11), Pendientes de aprobación 5 (la escritura de Elena y el corretaje de #6, #8, #9 y #11) y Por vencer 1 (el corretaje de Ana, "vence en 20 días")?
+- ¿Las vencidas salen primero y las por vencer al final, cada una con su etiqueta de color y su vigencia?
+- ¿El enlace abre I-06A de #16, y "Ver alertas de documentos" vuelve a la página?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; captura 23:54 | Como asesor: "Tus oportunidades en curso y los inmuebles que captaste.", **Todas 23**, Vencidos 1, Rechazados 1, Faltan 17, Pendientes de aprobación 4 y Por vencer 0 (`evidencias\lote9\V-137.png`). **Nota:** la guía dice 25 porque son las cifras de antes de V-133 a V-136: al aprobar la escritura de Elena baja un pendiente (5 → 4), y al cerrar #13 sale el corretaje de Ana por vencer (1 → 0), porque #13 ya está en Cierre y su inmueble #49 Vendido. Explicación de Pablo, comprobada por Claude Code el 2026-12-16 con `document_alerts()` sobre la base del worktree (solo lectura): 23 = 1 + 1 + 17 + 4; los pendientes son los corretajes de #6, #8, #9 y #11. Orden (vencidas primero), filtros, enlace a #16 y vuelta a la página: bien (observado por Pablo) | Aprobado, con nota |
+
+### V-138 · HU-39 — Cada rol ve sus alertas
+
+**Pasos:**
+1. Como **captador** (`asesor.captador.demo`) abre `/dashboard/opportunities` y pulsa "Alertas de documentos".
+2. Como **admin** abre la misma página.
+3. Que sin sesión no se ven y que el corretaje de un inmueble en venta avisa al captador lo cubren `DocumentAlertsApiTests` y `test_brokerage_of_properties_on_the_market` (Estándares §4); los datos de la demo no tienen ese caso.
+
+**Resultado esperado:**
+- ¿El captador ve "No hay documentos con problemas ni por vencer." (no lleva oportunidades y el corretaje de #45 no vence en 30 días)?
+- ¿El admin ve "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 25 alertas y, en cada una, "Asesor: asesor.demo"?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-15; capturas 23:55 | Captador (`asesor.captador.demo`): "No hay documentos con problemas ni por vencer." y todos los filtros en 0 (`evidencias\lote9\V-138_a (1).png`). Admin: "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 23 (la guía dice 25: ver la nota de V-137) y, en cada una, "Asesor: asesor.demo" (`evidencias\lote9\V-138_B.png`) | Aprobado |
+
 ## Estado actual (2026-11-02)
 
 - **Ronda 3 validada** (V-20 a V-25, Pablo, 2026-10-29 y 2026-10-30): las 6 aprobadas.
@@ -2232,3 +3231,45 @@ Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo
 | V-50.2 (3 recientes en `/`) | Sebas | 2026-12-15, 03:10 | Debajo del pliegue en `/` se muestra una fila con 3 propiedades recientes reales de la API (y respaldo de 3 bloques informativos cuando aplica). | Aprobado · `evidence/URB-16/V-50-2-recientes-inicio.png` |
 | V-50.3 (Buscador multi-campo) | Sebas | 2026-12-15, 03:15 | El buscador en `/properties` filtra correctamente por palabras en título, descripción, ubicación y por identificador (`<id>` o `#<id>`), manteniendo compatibilidad con filtros y limpieza. | Aprobado · `evidence/URB-16/V-50-3-buscador-multicampo.png` |
 | V-50.4 (Enlace `wa.me`) | Sebas | 2026-12-15, 03:20 | En `/properties/[id]`, el botón de WhatsApp abre `wa.me` con mensaje prellenado que incluye título, código y el enlace directo a `/properties/<id>`. | Aprobado · `evidence/URB-16/V-50-4-whatsapp-enlace.png` |
+
+### V-47 · HU-11 — Ficha de detalle de propiedad pública y catálogo compatible
+
+**Aprobado por Sebas el 2026-11-22 a las 13:48.** ID en rango asignado a Sebas (V-33..59). Sebas completó la tabla personalmente con fecha, hora, observación y evidencia local; el agente no aprueba esta validación.
+
+| Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
+|---|---|---|---|---|---|
+| Sebas | 2026-11-22 | 13:40 | Ficha pública con fondo slate-100, tarjetas de características principales en blanco con bordes definidos, galería y mapa cargados correctamente sin desbordamientos. | evidence/HU-11/01-ficha-desktop.png | Aprobado |
+| Sebas | 2026-11-22 | 13:42 | En vista móvil (375 px) la barra contextual inferior aparece al hacer scroll sin tapar contenido ni causar overflow lateral. | evidence/HU-11/02-barra-inferior-mobile.png | Aprobado |
+| Sebas | 2026-11-22 | 13:44 | Portada con buscador inicial HomeSearch funcional con selección opcional de comprar/alquilar; botón duplicado de portal asesores retirado de portada. | evidence/HU-11/03-portada-buscador.png | Aprobado |
+| Sebas | 2026-11-22 | 13:46 | Catálogo con grupos de filtros aplicados resaltados en azul, chips eliminables operativos sobre resultados y tarjetas compactas en proporción 16:10. | evidence/HU-11/04-catalogo-filtros-activos.png | Aprobado |
+| Sebas | 2026-11-22 | 13:48 | Formulario de contacto con checkbox de novedades retirado, mensaje de error de formato de celular tras blur/envío inválido y estado claro de WhatsApp. | evidence/HU-11/05-formulario-validacion-celular.png | Aprobado |
+
+
+### V-48 · HU-11 — Cierre de alcance, formularios públicos y navegación del panel
+
+Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por Sebas con comprobación en navegador y capturas locales en evidence/HU-11/.
+
+**Puntos a comprobar:**
+- **a)** Propiedad en arriendo: la pantalla de avalúo muestra el aviso `"El avalúo automático es solo para propiedades en venta; registra el valor de forma manual."` y no calcula.
+- **b)** Propiedad en venta: el avalúo automático sigue funcionando.
+- **c)** Ficha pública: `"Referencial"` junto al precio.
+- **d)** Casilla de visitas como en `develop` (`"Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp."`). Marcada y sin correo: muestra el error. Desmarcada: la solicitud sale sin correo.
+- **e)** Casilla de novedades restaurada (`"Quiero recibir novedades de propiedades en mi correo."`) y desmarcada por defecto. Marcada y sin correo: muestra el error.
+- **f)** Sin telemetría: en la pestaña Red del navegador no hay llamadas de telemetría al navegar la ficha.
+- **g)** Agenda, disponibilidad y oportunidades con `PageLayout` / `PageHeader` alineados y navegación directa desde `SiteNav` (`Panel del agente`), sin enlace redundante `"← Volver al panel"` (decisión UX/UI en `PLANTILLA_VISTA.md` y `DS-42`).
+
+| Punto | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
+|---|---|---|---|---|---|---|
+| a | Sebas | 2026-12-14 | 21:15 | En avalúo de propiedad en arriendo se mostró el aviso "El avalúo automático es solo para propiedades en venta; registra el valor de forma manual." sin calcular valor automático. | evidence/HU-11/v48-a-avaluo-arriendo.png | Aprobado |
+| b | Sebas | 2026-12-14 | 21:21 | En avalúo de propiedad en venta con comparables el motor automático calculó el valor sugerido con normalidad. | evidence/HU-11/v48-b-avaluo-venta.png | Aprobado |
+| c | Sebas | 2026-12-14 | 21:27 | En la ficha pública se mostró la palabra "referencial" junto al precio en USD. | evidence/HU-11/v48-c-precio-referencial.png | Aprobado |
+| d | Sebas | 2026-12-14 | 21:33 | En VisitRequestForm apareció la casilla exacta de develop; marcada sin correo mostró el error esperado y desmarcada envió la solicitud sin correo. | evidence/HU-11/v48-d-visita-casilla.png | Aprobado |
+| e | Sebas | 2026-12-14 | 21:39 | En InterestForm apareció desmarcada por defecto la casilla "Quiero recibir novedades de propiedades en mi correo." y marcada sin correo mostró el error esperado. | evidence/HU-11/v48-e-interes-novedades.png | Aprobado |
+| f | Sebas | 2026-12-14 | 21:44 | En la pestaña Red del navegador al abrir la ficha y cargar el mapa no se registró ninguna llamada a /api/telemetry/. | evidence/HU-11/v48-f-sin-telemetria.png | Aprobado |
+| g | Sebas | 2026-12-14 | 21:50 | Agenda, Disponibilidad y Oportunidades mantuvieron PageLayout y PageHeader alineados, navegando directo por SiteNav (Panel del agente) sin enlace redundante "← Volver al panel". | evidence/HU-11/v48-g-navegacion-panel.png | Aprobado |
+
+### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp` · Bloque 2 (buscador multi-campo, Inicio `/` y enlace WhatsApp)
+- **Hecho:** en `backend/apps/users/views.py` (`PropertyListCreateView.get_queryset`), `location` ahora busca por palabras sobre `location`, `title`, `description` y por `id` (`#id` o número), con prueba nueva en `backend/apps/users/tests.py`. En `frontend/components/SiteNav.tsx`, el enlace `"Urbanex"` apunta a `/`. En `frontend/components/HomeSearch.tsx`, franja horizontal compacta sin `(opcional)` y con `Limpiar búsqueda` condicional. En `frontend/app/page.tsx`, escala editorial y 1 fila de 3 propiedades recientes reales (con respaldo de 3 bloques informativos si la API falla o está vacía). En `frontend/lib/opportunityPipeline.ts` y `frontend/components/WhatsAppContactButton.tsx`, `buildWhatsAppLink` incluye el enlace directo a `/properties/<id>`, con prueba actualizada en `opportunityPipeline.test.mjs`.
+- **Evidencia:** backend SQLite `Ran 465 tests in 204.168s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `46/46`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`14/14` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** commits por capa, push a `origin/feat/URB-16-buscador-inicio-whatsapp`, validación visual en navegador de Inicio (`/`) y buscador, y auditoría §11 en chat nuevo antes del PR hacia `develop`.
+- **Siguiente paso:** revisar visualmente `/` y `/properties`, hacer commits por capa + push, y definir si seguimos con Bloque 3 (atributos/tags por tipo de inmueble).

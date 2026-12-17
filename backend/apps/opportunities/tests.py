@@ -1,12 +1,17 @@
+import shutil
+import tempfile
 from datetime import datetime, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 from unittest import mock
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files.storage import FileSystemStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.conf import settings
@@ -19,16 +24,25 @@ from apps.documents.models import Document
 from apps.users.models import Property, PropertyImage
 from apps.visits.models import Visit
 from .models import (
-    Contact, OriginChannel, Opportunity, OpportunityInteraction, OpportunityStatusHistory,
-    ReservationDeposit,
+    CommissionAgreement, Contact, OriginChannel, Opportunity, OpportunityInteraction,
+    OpportunityStatusHistory, ReservationDeposit,
 )
 from .services import (
+    CLOSING_DOCUMENTS,
+    CLOSING_QUEUE_STATUSES,
     RESERVATION_HOLDING_STATUSES,
     WEB_FORM_EMPTY_NOTE,
     WEB_FORM_NOTE_PREFIX,
     WEB_FORM_OPENING_REASON,
+    accepts_transaction_documents,
+    advance_blocker,
+    closing_documents_status,
+    document_alerts,
+    is_frozen,
     local_today,
+    operation_of,
     register_reservation,
+    review_document,
 )
 from .validators import normalize_phone
 from .views import INTEREST_OK_MESSAGE, WebInterestBurstThrottle
@@ -871,7 +885,8 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
                          status.HTTP_200_OK)
 
         # Lote 7 (DS-53): sin el atajo del lote 4. A Reservada solo con el abono (HU-35); luego
-        # Evaluacion documental y Pendiente de cierre con el precio, sin comprobacion documental.
+        # Evaluacion documental y Pendiente de cierre con el precio. Lote 9 (DT-164): con los
+        # 5 documentos de la venta aprobados (se cargan antes de ese paso).
         response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
                                 agreed_final_price='142500.00')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -884,6 +899,7 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         self.assertEqual(response.data['next_status'], Opportunity.Status.EVALUACION_DOCUMENTAL)
         self.assertEqual(self.advance(Opportunity.Status.EVALUACION_DOCUMENTAL).status_code,
                          status.HTTP_200_OK)
+        add_closing_documents(self.opp, uploaded_by=self.agent, validated_by=self.admin)
 
         response = self.advance(Opportunity.Status.PENDIENTE_CIERRE)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -957,6 +973,7 @@ class StatusAdvanceApiTests(I06AMixin, TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('agreed_final_price', response.data)
         self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL)  # Lote 7 (DS-53)
+        add_closing_documents(self.opp, uploaded_by=self.agent, validated_by=self.admin)  # H6
         for price in ('0', '-10', 'abc'):
             with self.subTest(price=price):
                 response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
@@ -1494,7 +1511,9 @@ class ReservationApiTests(ReservationTestMixin, TestCase):
         self.assertEqual((data['next_status'], data['can_register_reservation'],
                           data['accepts_transaction_documents'], data['can_mark_lost']),
                          (Opportunity.Status.EVALUACION_DOCUMENTAL, False, True, False))
-        self.assertIn('HU-42', data['mark_lost_blocked_reason'])
+        self.assertIn('requiere la reversión de la reserva por el administrador',
+                      data['mark_lost_blocked_reason'])
+        self.assertNotIn('HU-', data['mark_lost_blocked_reason'])  # DT-168 (DS-54)
         self.assertEqual(data['reservation']['method_display'], 'Transferencia')
 
 
@@ -1610,7 +1629,7 @@ class ReservationLossRuleTests(ReservationTestMixin, TestCase):
                     response = self.client.post(lose_url(self.opp.pk), {'loss_reason': 'PRECIO'},
                                                 format='json')
                     self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-                    self.assertIn('requiere la reversión de la reserva por el admin (HU-42)',
+                    self.assertIn('requiere la reversión de la reserva por el administrador',
                                   str(response.data['status']))
                 self.opp.refresh_from_db()
                 self.assertEqual(self.opp.status, current)
@@ -1771,3 +1790,1438 @@ class SetupReservationDemoCommandTests(TestCase):
         with self.assertRaises(CommandError):
             self.run_command()  # Dos asesores activos: hay que elegir
         self.assertFalse(Opportunity.objects.exists())
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 8 (DS-54): cierre, acuerdo de comision, devolucion, reversion y reapertura (RF-07, A-03)
+# ---------------------------------------------------------------------------------------------
+
+def action_url(opportunity_id, name):
+    return f'{OPPORTUNITIES_URL}{opportunity_id}/{name}/'
+
+
+def add_closing_documents(opportunity, *, uploaded_by, validated_by, skip=(), statuses=None,
+                          expirations=None, reasons=None):
+    '''
+    Lote 9 (DS-57, H6): los 5 documentos de la venta, aprobados y vigentes salvo lo que se pida.
+    Los 4 de la transaccion van en la oportunidad y el corretaje en el inmueble (Q2 a, Q2b a);
+    si el inmueble ya tiene un corretaje vigente, se conserva. Sin archivo real: create() con
+    una ruta, como las demas pruebas del expediente. Devuelve {tipo: documento}.
+    '''
+    today = local_today()
+    statuses, expirations, reasons = statuses or {}, expirations or {}, reasons or {}
+    created = {}
+    for doc_type, scope, _label in CLOSING_DOCUMENTS:
+        if doc_type in skip:
+            continue
+        owner = ({'opportunity': opportunity} if scope == 'opportunity'
+                 else {'property': opportunity.property})
+        existing = Document.objects.current().filter(doc_type=doc_type, **owner).first()
+        if existing is not None:
+            created[doc_type] = existing
+            continue
+        validation = statuses.get(doc_type, Document.ValidationStatus.APROBADO)
+        decided = validation != Document.ValidationStatus.PENDIENTE
+        created[doc_type] = Document.objects.create(
+            **owner, doc_type=doc_type, file=f'expedientes/{doc_type.lower()}.pdf',
+            original_filename=f'{doc_type.lower()}.pdf', file_size_bytes=1024,
+            mime_type='application/pdf', issue_date=today - timedelta(days=400),
+            expiration_date=expirations.get(doc_type, today + timedelta(days=365)),
+            uploaded_by=uploaded_by, validation_status=validation,
+            rejection_reason=(reasons.get(doc_type, 'Documento ilegible.')
+                              if validation == Document.ValidationStatus.RECHAZADO else ''),
+            validated_by=validated_by if decided else None,
+            validated_at=timezone.now() if decided else None,
+        )
+    return created
+
+
+ADMIN_ACTIONS = (
+    ('close', {'confirmed_price': '150000.00'}),
+    ('commission', {'commission_percent': '3', 'listing_agent_percent': '50'}),
+    ('return', {'reason': 'Falta la escritura.'}),
+    ('revert-reservation', {'reason': 'El cliente desistió.'}),
+    ('reopen', {'reason': 'Se cayó la firma.'}),
+)
+
+
+class ClosingTestMixin(I06AMixin):
+    '''
+    Oportunidad en Pendiente de cierre con abono vigente e inmueble Reservado. El correo usa el
+    backend locmem que el runner de pruebas de Django pone siempre.
+    '''
+
+    def setUp(self):
+        super().setUp()
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        self.property.refresh_from_db()
+        self.deposit = ReservationDeposit.objects.create(
+            opportunity=self.opp, amount=Decimal('5000.00'), paid_on=local_today(),
+            method='TRANSFERENCIA', registered_by=self.agent,
+        )
+        Opportunity.objects.filter(pk=self.opp.pk).update(
+            status=Opportunity.Status.PENDIENTE_CIERRE, agreed_final_price=Decimal('150000.00'),
+            reservation_amount=Decimal('5000.00'),
+        )
+        self.opp.refresh_from_db()
+        # Lote 9 (DS-57, H6): con los 5 documentos aprobados, para no cambiar lo que se prueba.
+        self.closing_docs = add_closing_documents(self.opp, uploaded_by=self.agent,
+                                                  validated_by=self.admin)
+
+    def post_action(self, name, payload=None, user=None, opportunity=None, execute=True):
+        self.client.force_authenticate(user or self.admin)
+        opportunity = opportunity or self.opp
+        with self.captureOnCommitCallbacks(execute=execute):
+            return self.client.post(action_url(opportunity.pk, name), payload or {},
+                                    format='json')
+
+    def close(self, price='150000.00', **extra):
+        return self.post_action('close', {'confirmed_price': price, **extra})
+
+    def set_listing_agent(self, agent):
+        Property.objects.filter(pk=self.property.pk).update(agent=agent)
+        self.property.refresh_from_db()
+
+    def other_opportunity(self, phone='+593987650001',
+                          opp_status=Opportunity.Status.CONTACTO_INICIAL, agent=None):
+        return Opportunity.objects.create(
+            contact=Contact.objects.create(full_name='Otro Interesado', phone=phone,
+                                           origin_channel=OriginChannel.MANUAL),
+            property=self.property, assigned_agent=agent or self.agent,
+            origin_channel=OriginChannel.MANUAL, status=opp_status,
+        )
+
+    def reload(self):
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+
+    def last_history(self, opportunity=None):
+        return (opportunity or self.opp).status_history.order_by('-created_at', '-id').first()
+
+
+class ConfirmClosingApiTests(ClosingTestMixin, TestCase):
+    '''Confirmar el cierre (DS-54 puntos 2 y 3).'''
+
+    def test_direct_closing_when_the_listing_agent_is_the_opportunity_agent(self):
+        response = self.close()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.CIERRE)
+        self.assertIsNotNone(self.opp.closed_at)
+        self.assertEqual(self.opp.admin_confirmed_price, Decimal('150000.00'))
+        self.assertEqual(self.property.status, 'vendido')
+        history = self.last_history()
+        self.assertEqual((history.previous_status, history.new_status, history.changed_by),
+                         (Opportunity.Status.PENDIENTE_CIERRE, Opportunity.Status.CIERRE,
+                          self.admin))
+        self.assertIn('cierre directo', history.reason)
+        self.assertNotIn('HU-', history.reason)
+        # El abono no se toca: sigue vigente (DS-54).
+        self.deposit.refresh_from_db()
+        self.assertTrue(self.deposit.is_current)
+        self.assertEqual(response.data['status'], Opportunity.Status.CIERRE)
+        self.assertEqual(CommissionAgreement.objects.count(), 0)
+
+    def test_co_brokerage_goes_to_pending_commission(self):
+        self.set_listing_agent(self.other_agent)
+        response = self.close()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_COMISION)
+        self.assertIsNone(self.opp.closed_at)
+        self.assertEqual(self.property.status, 'reservador')
+        self.assertIn('Co-intermediación', self.last_history().reason)
+        self.assertTrue(response.data['closing']['is_co_brokerage'])
+        self.assertTrue(response.data['closing']['can_register_commission'])
+
+    def test_inactive_listing_agent_still_counts_as_co_brokerage(self):
+        User.objects.filter(pk=self.other_agent.pk).update(is_active=False)
+        self.set_listing_agent(self.other_agent)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_COMISION)
+        self.assertIn('cuenta inactiva', self.last_history().reason)
+
+    def test_without_listing_agent_closes_directly_with_a_note(self):
+        self.set_listing_agent(None)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.CIERRE)
+        self.assertIn('no tiene asesor captador', self.last_history().reason)
+
+    def test_a_different_price_requires_the_correction_reason(self):
+        response = self.close('148000.00')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('correction_reason', response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+        self.assertIsNone(self.opp.admin_confirmed_price)
+
+        response = self.close('148000.00', correction_reason='Descuento por pintura.')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.admin_confirmed_price, Decimal('148000.00'))
+        self.assertEqual(self.opp.price_adjustment_reason, 'Descuento por pintura.')
+        reason = self.last_history().reason
+        self.assertIn('$148,000.00', reason)
+        self.assertIn('$150,000.00', reason)
+        self.assertIn('Descuento por pintura.', reason)
+
+    def test_same_price_needs_no_reason_and_stores_none(self):
+        self.assertEqual(self.close(correction_reason='Sin cambios').status_code, 200)
+        self.reload()
+        self.assertEqual(self.opp.price_adjustment_reason, '')
+
+    def test_invalid_price_or_long_reason_is_400(self):
+        self.assertEqual(self.close('0').status_code, status.HTTP_400_BAD_REQUEST)
+        response = self.close('1.00', correction_reason='x' * 1001)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+
+    def test_only_from_pending_closing(self):
+        for current in (Opportunity.Status.RESERVADA, Opportunity.Status.EVALUACION_DOCUMENTAL,
+                        Opportunity.Status.PENDIENTE_COMISION, Opportunity.Status.CIERRE,
+                        Opportunity.Status.PERDIDA):
+            with self.subTest(current=current):
+                self.set_status(current)
+                response = self.close()
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('status', response.data)
+                self.opp.refresh_from_db()
+                self.assertEqual(self.opp.status, current)
+        self.set_status(Opportunity.Status.PENDIENTE_COMISION)
+        self.assertIn('acuerdo de comisión', str(self.close().data['status']))
+
+    def test_property_not_reserved_is_409_and_nothing_changes(self):
+        Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
+        response = self.close()
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data['code'], 'property_not_reserved')
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+        self.assertIsNone(self.opp.admin_confirmed_price)
+
+    def test_other_opportunities_are_lost_with_the_automatic_reason(self):
+        frozen = self.other_opportunity()
+        waiting = self.other_opportunity(phone='+593987650002',
+                                         opp_status=Opportunity.Status.LISTA_INTERESADOS)
+        already_lost = self.other_opportunity(phone='+593987650003',
+                                              opp_status=Opportunity.Status.PERDIDA)
+        visit = self.add_visit(opportunity=frozen)
+        Visit.objects.filter(pk=visit.pk).update(agent=self.other_agent)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+
+        expected = 'Cerrada automáticamente: el inmueble se vendió por otra oportunidad.'
+        for other in (frozen, waiting):
+            other.refresh_from_db()
+            self.assertEqual(other.status, Opportunity.Status.PERDIDA)
+            self.assertEqual(other.loss_or_reversion_reason, expected)
+            history = self.last_history(other)
+            self.assertEqual((history.reason, history.changed_by), (expected, self.admin))
+        already_lost.refresh_from_db()
+        self.assertFalse(already_lost.status_history.exists())
+        visit.refresh_from_db()
+        self.assertEqual((visit.status, visit.outcome_notes), (Visit.Status.CANCELADA, expected))
+        # DT-163: solo el asesor de la visita (distinto); al cliente no se le avisa (DS-52).
+        self.assertEqual([m.to for m in mail.outbox], [[self.other_agent.email]])
+
+    def test_rental_operation_sets_the_property_to_arrendado(self):
+        other = self.other_opportunity()
+        with mock.patch('apps.opportunities.services.operation_of', return_value='arriendo'):
+            self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.property.status, 'arrendado')
+        other.refresh_from_db()
+        self.assertIn('se arrendó por otra oportunidad', other.loss_or_reversion_reason)
+
+    def test_the_closing_is_atomic(self):
+        self.other_opportunity()
+        with mock.patch('apps.opportunities.services.cancel_scheduled_visits',
+                        side_effect=RuntimeError('fallo')):
+            with self.assertRaises(RuntimeError):
+                self.close()
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+        self.assertIsNone(self.opp.admin_confirmed_price)
+        self.assertIsNone(self.opp.closed_at)
+        self.assertEqual(self.property.status, 'reservador')
+        self.assertFalse(self.opp.status_history.exists())
+
+
+class OperationOfTests(SimpleTestCase):
+    '''DS-54 punto 1: respaldo 'venta' mientras users/0010 (PR #30) no este en develop.'''
+
+    def test_reads_operation_type_when_present(self):
+        self.assertEqual(operation_of(SimpleNamespace(operation_type='arriendo')), 'arriendo')
+        self.assertEqual(operation_of(SimpleNamespace(operation_type='venta')), 'venta')
+
+    def test_falls_back_to_venta(self):
+        self.assertEqual(operation_of(SimpleNamespace()), 'venta')
+        self.assertEqual(operation_of(SimpleNamespace(operation_type='otro')), 'venta')
+
+
+class ClosingPermissionTests(ClosingTestMixin, TestCase):
+    '''Solo el admin (DS-54 punto 9): 403 al asesor sobre la suya, 404 sobre la ajena.'''
+
+    def test_assigned_agent_gets_403_on_every_action_and_nothing_changes(self):
+        for name, payload in ADMIN_ACTIONS:
+            with self.subTest(action=name):
+                response = self.post_action(name, payload, user=self.agent)
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                # Tambien sin datos: el rol se comprueba antes que la entrada.
+                response = self.post_action(name, {}, user=self.agent)
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+        self.assertFalse(self.opp.status_history.exists())
+
+    def test_another_agent_gets_404(self):
+        for name, payload in ADMIN_ACTIONS:
+            with self.subTest(action=name):
+                response = self.post_action(name, payload, user=self.other_agent)
+                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_closing_queue_is_admin_only(self):
+        self.client.force_authenticate(self.agent)
+        response = self.client.get(OPPORTUNITIES_URL, {'queue': 'closing'})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.get(OPPORTUNITIES_URL, {'queue': 'otra'}).status_code,
+                         status.HTTP_400_BAD_REQUEST)
+
+    def test_closing_queue_lists_pending_closing_and_commission_oldest_first(self):
+        commission = self.other_opportunity(opp_status=Opportunity.Status.PENDIENTE_COMISION)
+        self.other_opportunity(phone='+593987650002', opp_status=Opportunity.Status.RESERVADA)
+        Opportunity.objects.filter(pk=commission.pk).update(
+            last_activity_at=timezone.now() - timedelta(days=3))
+        self.client.force_authenticate(self.admin)
+        response = self.client.get(OPPORTUNITIES_URL, {'queue': 'closing'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual([row['id'] for row in response.data['results']],
+                         [commission.pk, self.opp.pk])
+        self.assertTrue(all(row['status'] in CLOSING_QUEUE_STATUSES
+                            for row in response.data['results']))
+
+    def test_closing_block_is_sent_only_to_the_admin(self):
+        self.client.force_authenticate(self.agent)
+        self.assertIsNone(self.client.get(detail_url(self.opp.pk)).data['closing'])
+        self.client.force_authenticate(self.admin)
+        closing = self.client.get(detail_url(self.opp.pk)).data['closing']
+        self.assertEqual(
+            (closing['can_confirm_closing'], closing['can_register_commission'],
+             closing['can_return_to_agent'], closing['can_revert_reservation'],
+             closing['can_reopen'], closing['operation'], closing['listing_agent']['id']),
+            (True, False, True, True, False, 'venta', self.agent.pk),
+        )
+
+    def test_blocked_reason_when_the_property_is_not_reserved(self):
+        Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
+        self.client.force_authenticate(self.admin)
+        closing = self.client.get(detail_url(self.opp.pk)).data['closing']
+        self.assertFalse(closing['can_confirm_closing'])
+        self.assertIn('No disponible', closing['blocked_reason'])
+
+
+class CommissionApiTests(ClosingTestMixin, TestCase):
+    '''Acuerdo de comision (DS-54 punto 5): obligatorio para pasar a Cierre.'''
+
+    def setUp(self):
+        super().setUp()
+        self.set_listing_agent(self.other_agent)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reload()
+
+    def register(self, **overrides):
+        payload = {'commission_percent': '3', 'listing_agent_percent': '50', 'notes': 'Firmado'}
+        payload.update(overrides)
+        return self.post_action('commission', payload)
+
+    def test_registers_the_agreement_and_closes(self):
+        response = self.register()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.CIERRE)
+        self.assertEqual(self.property.status, 'vendido')
+        agreement = CommissionAgreement.objects.get()
+        self.assertEqual(
+            (agreement.listing_agent, agreement.opportunity_agent, agreement.registered_by,
+             agreement.base_price, agreement.commission_amount, agreement.listing_agent_amount,
+             agreement.opportunity_agent_amount, agreement.notes),
+            (self.other_agent, self.agent, self.admin, Decimal('150000.00'),
+             Decimal('4500.00'), Decimal('2250.00'), Decimal('2250.00'), 'Firmado'),
+        )
+        history = self.last_history()
+        self.assertEqual(history.new_status, Opportunity.Status.CIERRE)
+        self.assertIn('$4,500.00', history.reason)
+        self.assertEqual(response.data['closing']['commission_agreement']['id'], agreement.pk)
+
+    def test_amounts_are_rounded_and_add_up(self):
+        Opportunity.objects.filter(pk=self.opp.pk).update(
+            admin_confirmed_price=Decimal('123457.89'))
+        self.assertEqual(self.register(commission_percent='3.5',
+                                       listing_agent_percent='33.33').status_code, 200)
+        agreement = CommissionAgreement.objects.get()
+        self.assertEqual(agreement.commission_amount, Decimal('4321.03'))
+        self.assertEqual(agreement.listing_agent_amount, Decimal('1440.20'))
+        self.assertEqual(agreement.listing_agent_amount + agreement.opportunity_agent_amount,
+                         agreement.commission_amount)
+
+    def test_invalid_terms_are_400_and_nothing_changes(self):
+        for overrides in ({'commission_percent': '0'}, {'commission_percent': '100.01'},
+                          {'listing_agent_percent': '-1'}, {'listing_agent_percent': '101'},
+                          {'notes': 'x' * 1001}, {'commission_percent': ''}):
+            with self.subTest(**overrides):
+                self.assertEqual(self.register(**overrides).status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_COMISION)
+        self.assertFalse(CommissionAgreement.objects.exists())
+
+    def test_only_from_pending_commission(self):
+        self.set_status(Opportunity.Status.PENDIENTE_CIERRE)
+        self.assertEqual(self.register().status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(CommissionAgreement.objects.exists())
+
+    def test_property_not_reserved_is_409(self):
+        Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
+        response = self.register()
+        self.assertEqual((response.status_code, response.data['code']),
+                         (status.HTTP_409_CONFLICT, 'property_not_reserved'))
+        self.assertFalse(CommissionAgreement.objects.exists())
+
+    def test_the_agreement_is_immutable(self):
+        self.register()
+        agreement = CommissionAgreement.objects.get()
+        agreement.notes = 'Cambiado'
+        with self.assertRaises(ValidationError):
+            agreement.save()
+        with self.assertRaises(ValidationError):
+            CommissionAgreement.objects.update(notes='Cambiado')
+        with self.assertRaises(ValidationError):
+            agreement.delete()
+        with self.assertRaises(ValidationError):
+            CommissionAgreement.objects.all().delete()
+
+    def test_closing_again_after_reopening_registers_a_new_agreement(self):
+        self.register()
+        self.assertEqual(self.post_action('reopen', {'reason': 'Se cayó la firma.'}).status_code,
+                         200)
+        Opportunity.objects.filter(pk=self.opp.pk).update(
+            status=Opportunity.Status.PENDIENTE_CIERRE, agreed_final_price=Decimal('140000.00'))
+        self.assertEqual(self.close('140000.00').status_code, 200)
+        self.assertEqual(self.register(commission_percent='4').status_code, 200)
+        self.assertEqual(CommissionAgreement.objects.count(), 2)
+        self.client.force_authenticate(self.admin)
+        latest = self.client.get(detail_url(self.opp.pk)).data['closing']['commission_agreement']
+        self.assertEqual((latest['commission_percent'], latest['commission_amount']),
+                         ('4.00', '5600.00'))
+
+
+class ReturnToAgentApiTests(ClosingTestMixin, TestCase):
+    '''Devolver al asesor (DS-54 punto 4).'''
+
+    def test_from_pending_closing_back_to_document_review(self):
+        response = self.post_action('return', {'reason': 'Falta la escritura.'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertEqual(self.property.status, 'reservador')
+        self.deposit.refresh_from_db()
+        self.assertTrue(self.deposit.is_current)
+        history = self.last_history()
+        self.assertEqual(history.reason,
+                         'Devuelta al asesor por el administrador. Motivo: Falta la escritura.')
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.agent.email])
+        self.assertIn('Falta la escritura.', mail.outbox[0].body)
+        self.assertNotIn('HU-', mail.outbox[0].body)
+
+    def test_from_pending_commission_clears_the_confirmed_price(self):
+        self.set_listing_agent(self.other_agent)
+        self.close()
+        response = self.post_action('return', {'reason': 'Revisar el precio.'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertIsNone(self.opp.admin_confirmed_price)
+
+    def test_reason_is_required_and_limited(self):
+        for reason in ('', '   ', 'x' * 1001):
+            with self.subTest(length=len(reason)):
+                response = self.post_action('return', {'reason': reason})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('reason', response.data)
+        self.assertEqual(self.post_action('return', {}).status_code, 400)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+
+    def test_only_from_the_closing_queue(self):
+        for current in (Opportunity.Status.EVALUACION_DOCUMENTAL, Opportunity.Status.RESERVADA,
+                        Opportunity.Status.CIERRE):
+            with self.subTest(current=current):
+                self.set_status(current)
+                response = self.post_action('return', {'reason': 'Motivo'})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_email_is_sent_only_after_the_commit(self):
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            self.client.force_authenticate(self.admin)
+            self.client.post(action_url(self.opp.pk, 'return'), {'reason': 'Motivo'},
+                             format='json')
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(len(callbacks), 1)
+
+    def test_email_failure_does_not_undo_the_return(self):
+        with mock.patch('apps.opportunities.services.send_mail', side_effect=RuntimeError('SMTP')):
+            response = self.post_action('return', {'reason': 'Motivo'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+
+
+class RevertReservationApiTests(ClosingTestMixin, TestCase):
+    '''Revertir una reserva caida (DS-54 punto 6).'''
+
+    def revert(self, reason='El cliente desistió.', **kwargs):
+        return self.post_action('revert-reservation', {'reason': reason}, **kwargs)
+
+    def test_revert_from_every_holding_status(self):
+        for current in RESERVATION_HOLDING_STATUSES:
+            with self.subTest(current=current):
+                Property.objects.filter(pk=self.property.pk).update(status='reservador')
+                ReservationDeposit.objects.filter(pk=self.deposit.pk).update(is_current=True)
+                self.set_status(current)
+                response = self.revert()
+                self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+                self.reload()
+                self.assertEqual(self.opp.status, Opportunity.Status.PERDIDA)
+                self.assertEqual(self.property.status, 'disponible')
+                self.deposit.refresh_from_db()
+                self.assertFalse(self.deposit.is_current)  # Sin borrarlo
+                self.assertIn('El cliente desistió.', self.opp.loss_or_reversion_reason)
+                self.assertEqual(
+                    self.last_history().reason,
+                    'Reserva revertida por el administrador. Motivo: El cliente desistió.')
+
+    def test_frozen_opportunities_are_unfrozen(self):
+        frozen = self.other_opportunity(opp_status=Opportunity.Status.EN_NEGOCIACION)
+        self.assertTrue(is_frozen(frozen))
+        self.assertEqual(self.revert().status_code, status.HTTP_200_OK)
+        frozen.refresh_from_db()
+        self.assertEqual(frozen.status, Opportunity.Status.EN_NEGOCIACION)
+        self.assertFalse(is_frozen(frozen))
+        # Y otra oportunidad ya puede reservar el inmueble (DS-53, adenda).
+        self.client.force_authenticate(self.agent)
+        self.assertEqual(self.client.post(reservation_url(frozen.pk), reservation_payload(),
+                                          format='json').status_code, status.HTTP_201_CREATED)
+
+    def test_scheduled_visits_of_the_reverted_opportunity_are_cancelled(self):
+        visit = self.add_visit()
+        self.assertEqual(self.revert().status_code, status.HTTP_200_OK)
+        visit.refresh_from_db()
+        self.assertEqual(visit.status, Visit.Status.CANCELADA)
+
+    def test_from_closed_is_400_reopen_first(self):
+        self.set_status(Opportunity.Status.CIERRE)
+        Property.objects.filter(pk=self.property.pk).update(status='vendido')
+        response = self.revert()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('reabre el cierre', str(response.data['status']))
+
+    def test_from_before_the_reservation_is_400(self):
+        for current in (Opportunity.Status.EN_NEGOCIACION, Opportunity.Status.PERDIDA):
+            with self.subTest(current=current):
+                self.set_status(current)
+                self.assertEqual(self.revert().status_code, status.HTTP_400_BAD_REQUEST)
+        self.property.refresh_from_db()
+        self.assertEqual(self.property.status, 'reservador')
+
+    def test_reason_is_required(self):
+        self.assertEqual(self.revert('').status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.revert('x' * 1001).status_code, status.HTTP_400_BAD_REQUEST)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_CIERRE)
+
+    def test_property_not_reserved_is_409(self):
+        Property.objects.filter(pk=self.property.pk).update(status='no_disponible')
+        response = self.revert()
+        self.assertEqual((response.status_code, response.data['code']),
+                         (status.HTTP_409_CONFLICT, 'property_not_reserved'))
+        self.deposit.refresh_from_db()
+        self.assertTrue(self.deposit.is_current)
+
+    def test_interest_list_hook_runs_only_after_the_commit(self):
+        with mock.patch('apps.opportunities.services.notify_interest_list') as hook:
+            self.revert(execute=False)
+            hook.assert_not_called()
+        with mock.patch('apps.opportunities.services.notify_interest_list') as hook:
+            ReservationDeposit.objects.filter(pk=self.deposit.pk).update(is_current=True)
+            Property.objects.filter(pk=self.property.pk).update(status='reservador')
+            self.set_status(Opportunity.Status.RESERVADA)
+            self.revert()
+            hook.assert_called_once_with(self.property.pk)
+
+
+class ReopenClosingApiTests(ClosingTestMixin, TestCase):
+    '''Reabrir un cierre (Regla D-01, DS-54 punto 7).'''
+
+    def setUp(self):
+        super().setUp()
+        self.auto_lost = self.other_opportunity()
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        mail.outbox = []
+        self.reload()
+
+    def reopen(self, reason='Se cayó la firma.', **kwargs):
+        return self.post_action('reopen', {'reason': reason}, **kwargs)
+
+    def test_reopen_back_to_reserved_keeping_history_and_deposit(self):
+        response = self.reopen()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.RESERVADA)
+        self.assertEqual(self.property.status, 'reservador')
+        self.assertIsNone(self.opp.closed_at)
+        self.assertIsNone(self.opp.admin_confirmed_price)
+        self.assertEqual(list(self.opp.status_history.order_by('created_at', 'id')
+                              .values_list('new_status', flat=True)),
+                         [Opportunity.Status.CIERRE, Opportunity.Status.RESERVADA])
+        self.assertEqual(self.last_history().reason,
+                         'Cierre reabierto por el administrador. Motivo: Se cayó la firma.')
+        # Sin duplicar el abono.
+        self.assertEqual(list(ReservationDeposit.objects.filter(opportunity=self.opp)
+                              .values_list('pk', 'is_current')), [(self.deposit.pk, True)])
+        self.assertEqual(response.data['reservation']['id'], self.deposit.pk)
+        self.assertEqual([m.to for m in mail.outbox], [[self.agent.email]])
+
+    def test_auto_closed_opportunities_stay_lost(self):
+        self.assertEqual(self.reopen().status_code, status.HTTP_200_OK)
+        self.auto_lost.refresh_from_db()
+        self.assertEqual(self.auto_lost.status, Opportunity.Status.PERDIDA)
+
+    def test_no_interest_list_notice_on_reopen(self):
+        with mock.patch('apps.opportunities.services.notify_interest_list') as hook:
+            self.reopen()
+        hook.assert_not_called()
+
+    def test_only_from_closed(self):
+        for current in (Opportunity.Status.RESERVADA, Opportunity.Status.PERDIDA,
+                        Opportunity.Status.PENDIENTE_CIERRE):
+            with self.subTest(current=current):
+                self.set_status(current)
+                self.assertEqual(self.reopen().status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_property_not_closed_is_409(self):
+        Property.objects.filter(pk=self.property.pk).update(status='disponible')
+        response = self.reopen()
+        self.assertEqual((response.status_code, response.data['code']),
+                         (status.HTTP_409_CONFLICT, 'property_not_closed'))
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.CIERRE)
+
+    def test_reason_is_required(self):
+        self.assertEqual(self.reopen('').status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_reopen_then_revert_releases_the_property(self):
+        '''D-01 en dos pasos: reabrir y, si la operacion cae, revertir la reserva.'''
+        self.assertEqual(self.reopen().status_code, status.HTTP_200_OK)
+        response = self.post_action('revert-reservation', {'reason': 'No hubo acuerdo.'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.PERDIDA, 'disponible'))
+        self.deposit.refresh_from_db()
+        self.assertFalse(self.deposit.is_current)
+
+
+class TransactionDocumentsInPendingCommissionTests(OpportunityTestMixin, TestCase):
+    '''DS-54 punto 11: los documentos de la transaccion tambien en Pendiente de comision.'''
+
+    def test_pending_commission_accepts_transaction_documents(self):
+        self.assertTrue(accepts_transaction_documents(
+            self.opportunity(status=Opportunity.Status.PENDIENTE_COMISION)))
+
+
+class SetupClosingDemoCommandTests(SetupReservationDemoCommandTests):
+    '''Lote 8 (DS-54 punto 12): datos del cierre, solo SQLite local e idempotente.'''
+
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_user(username='demo-admin', email='demo-ad@example.test',
+                                              role='admin')
+
+    def run_command(self, **kwargs):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        output = StringIO()
+        call_command('setup_closing_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    def test_creates_the_closing_scenarios_and_is_idempotent(self):
+        users_before = list(User.objects.order_by('pk').values())
+        output = self.run_command(agent_id=self.agent.pk, other_agent_id=self.other.pk)
+        self.assertIn('Oportunidades creadas: 7', output)
+        statuses = dict(Opportunity.objects.values_list('contact__full_name', 'status'))
+        self.assertEqual(statuses, {
+            'Demo Cierre Gabriela': Opportunity.Status.PENDIENTE_CIERRE,
+            'Demo Congelada Hugo': Opportunity.Status.EN_NEGOCIACION,
+            'Demo Comisión Iván': Opportunity.Status.PENDIENTE_CIERRE,
+            'Demo Reversión Julia': Opportunity.Status.RESERVADA,
+            'Demo Congelada Karen': Opportunity.Status.EN_NEGOCIACION,
+            'Demo Devolución Luis': Opportunity.Status.PENDIENTE_CIERRE,
+            'Demo Reapertura Marta': Opportunity.Status.CIERRE,
+        })
+        cobroker = Property.objects.get(title='[DEMO-L8] Departamento co-intermediación')
+        self.assertEqual(cobroker.agent, self.other)
+        self.assertEqual(Property.objects.get(title='[DEMO-L8] Casa cerrada para reabrir').status,
+                         'vendido')
+        self.assertEqual(ReservationDeposit.objects.filter(is_current=True).count(), 5)
+        # Lote 9 (DS-57): las 4 que pasaron por Pendiente de cierre tienen los 5 documentos.
+        closing = Opportunity.objects.filter(status__in=(Opportunity.Status.PENDIENTE_CIERRE,
+                                                         Opportunity.Status.CIERRE))
+        self.assertEqual(closing.count(), 4)
+        for opportunity in closing:
+            self.assertTrue(closing_documents_status(opportunity)['ready'], opportunity)
+        documents_before = Document.objects.count()
+
+        self.assertIn('Oportunidades creadas: 0',
+                      self.run_command(agent_id=self.agent.pk, other_agent_id=self.other.pk))
+        self.assertEqual(Document.objects.count(), documents_before)
+        self.assertEqual(Opportunity.objects.count(), 7)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_without_the_second_agent_it_needs_demo_password(self):
+        from django.core.management.base import CommandError
+
+        self.other.delete()
+        with mock.patch.dict('os.environ', {'DEMO_PASSWORD': ''}):
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        self.assertFalse(Opportunity.objects.exists())
+
+    # Las heredadas del lote 7 no aplican a este comando.
+    test_creates_the_round_10_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_the_notice_scenario_is_skipped = None
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk, other_agent_id=self.other.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_closing_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk, other_agent_id=self.other.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 9 (DS-57): HU-37, bloqueo documental del cierre (DT-164 y DT-172) y HU-39
+# ---------------------------------------------------------------------------------------------
+
+CODE_PATTERN = r'\b(HU|RF|DT|DS|URB)-\d+'
+APROBADO = Document.ValidationStatus.APROBADO
+PENDIENTE = Document.ValidationStatus.PENDIENTE
+RECHAZADO = Document.ValidationStatus.RECHAZADO
+
+
+class DocumentsTestMixin(ReservationTestMixin):
+    '''Oportunidad en Evaluacion documental, con abono e inmueble Reservado.'''
+
+    def setUp(self):
+        super().setUp()
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        self.property.refresh_from_db()
+        self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL)
+
+    def documents(self, opportunity=None, **kwargs):
+        return add_closing_documents(opportunity or self.opp, uploaded_by=self.agent,
+                                     validated_by=self.admin, **kwargs)
+
+    def status_info(self, opportunity=None, today=None):
+        opportunity = Opportunity.objects.get(pk=(opportunity or self.opp).pk)
+        return closing_documents_status(opportunity, today=today)
+
+
+class ClosingDocumentsStatusTests(DocumentsTestMixin, TestCase):
+    '''DT-164 y DT-172 (DS-57): que falta y que vence de los 5 documentos de una venta.'''
+
+    def test_ready_with_the_five_documents_approved_and_current(self):
+        self.documents()
+        info = self.status_info()
+        self.assertEqual((info['applies'], info['ready'], info['blocked_reason']),
+                         (True, True, ''))
+        self.assertEqual([item['doc_type'] for item in info['items']],
+                         ['ESCRITURA', 'GRAVAMENES', 'CEDULA_CATASTRAL', 'PREDIAL', 'CORRETAJE'])
+        self.assertEqual({item['state'] for item in info['items']}, {'ok'})
+        self.assertEqual(info['items'][-1]['scope'], 'property')  # Q2 (a)
+
+    def test_each_problem_is_named_in_words_without_codes(self):
+        today = local_today()
+        self.documents(skip=('GRAVAMENES', 'CORRETAJE'),
+                       statuses={'CEDULA_CATASTRAL': RECHAZADO, 'PREDIAL': PENDIENTE},
+                       expirations={'ESCRITURA': today - timedelta(days=1)})
+        info = self.status_info()
+        self.assertFalse(info['ready'])
+        states = {item['doc_type']: item['state'] for item in info['items']}
+        self.assertEqual(states, {'ESCRITURA': 'expired', 'GRAVAMENES': 'missing',
+                                  'CEDULA_CATASTRAL': 'rejected', 'PREDIAL': 'pending',
+                                  'CORRETAJE': 'missing'})
+        message = info['blocked_reason']
+        self.assertTrue(message.startswith('Faltan documentos aprobados y vigentes para el cierre'))
+        for text in (f'Escritura con razón de inscripción (venció el '
+                     f'{today - timedelta(days=1):%d/%m/%Y})',
+                     'Certificado de gravámenes (no se ha cargado en los documentos de la '
+                     'transacción)',
+                     'Cédula catastral (el administrador lo rechazó)',
+                     'Comprobante del predial (falta la aprobación del administrador)',
+                     'Contrato de corretaje (no se ha cargado en el expediente del inmueble)'):
+            self.assertIn(text, message)
+        self.assertNotRegex(message, CODE_PATTERN)
+
+    def test_the_last_day_of_validity_still_counts(self):
+        today = local_today()
+        self.documents(expirations={'PREDIAL': today})
+        info = self.status_info(today=today)
+        self.assertTrue(info['ready'])
+        predial = info['items'][3]
+        self.assertEqual((predial['days_to_expiration'], predial['expiring_soon']), (0, True))
+        self.assertFalse(self.status_info(today=today + timedelta(days=1))['ready'])
+
+    def test_the_block_uses_the_ecuador_night_not_utc(self):
+        # Auditoria §11 del PR #34, hallazgo 3c (DT-01, DS-57 Q4 b): sin pasar today, con la hora
+        # fijada. De 19:00 a 23:59 de Ecuador ya es el dia siguiente en UTC; el ultimo dia de
+        # vigencia (13-12) todavia vale y el 14-12 ya esta vencido.
+        utc = ZoneInfo('UTC')
+        self.documents(expirations={'PREDIAL': datetime(2026, 12, 13).date()})
+        last_day = (datetime(2026, 12, 14, 0, 0, tzinfo=utc),    # 19:00 del 13-12 en Ecuador
+                    datetime(2026, 12, 14, 4, 59, tzinfo=utc))   # 23:59 del 13-12 en Ecuador
+        next_day = (datetime(2026, 12, 14, 5, 0, tzinfo=utc),    # 00:00 del 14-12 en Ecuador
+                    datetime(2026, 12, 15, 0, 0, tzinfo=utc))    # 19:00 del 14-12 en Ecuador
+        for now in last_day + next_day:
+            with self.subTest(now=now.isoformat()):
+                with mock.patch('django.utils.timezone.now', return_value=now):
+                    info = self.status_info()
+                    blocker = advance_blocker(Opportunity.objects.get(pk=self.opp.pk))
+                predial = info['items'][3]
+                if now in last_day:
+                    self.assertEqual((info['ready'], predial['state'], blocker), (True, 'ok', ''))
+                else:
+                    self.assertEqual((info['ready'], predial['state']), (False, 'expired'))
+                    self.assertIn('Comprobante del predial (venció el 13/12/2026)', blocker)
+
+    def test_rejected_weighs_more_than_expired(self):
+        self.documents(statuses={'PREDIAL': RECHAZADO},
+                       expirations={'PREDIAL': local_today() - timedelta(days=3)})
+        self.assertEqual(self.status_info()['items'][3]['state'], 'rejected')
+
+    def test_a_property_copy_of_a_transaction_document_does_not_count(self):
+        # Q2b (a): la escritura del expediente del inmueble no reemplaza la de la transaccion.
+        self.documents(skip=('ESCRITURA',))
+        Document.objects.create(
+            property=self.property, doc_type='ESCRITURA', file='expedientes/e.pdf',
+            original_filename='e.pdf', file_size_bytes=10, mime_type='application/pdf',
+            issue_date=local_today(), expiration_date=local_today() + timedelta(days=90),
+            uploaded_by=self.agent, validation_status=APROBADO, validated_by=self.admin,
+            validated_at=timezone.now(),
+        )
+        self.assertEqual(self.status_info()['items'][0]['state'], 'missing')
+
+    def test_only_the_current_version_counts(self):
+        docs = self.documents()
+        Document.objects.filter(pk=docs['GRAVAMENES'].pk).update(is_current_version=False)
+        Document.objects.create(
+            opportunity=self.opp, doc_type='GRAVAMENES', version=2, file='expedientes/g2.pdf',
+            original_filename='g2.pdf', file_size_bytes=10, mime_type='application/pdf',
+            issue_date=local_today(), expiration_date=local_today() + timedelta(days=90),
+            uploaded_by=self.agent,
+        )
+        self.assertEqual(self.status_info()['items'][1]['state'], 'pending')
+
+    def test_rental_is_not_blocked(self):
+        # Q5 (a): la empresa no dio lista para arriendo; queda No verificado.
+        with mock.patch('apps.opportunities.services.operation_of', return_value='arriendo'):
+            info = self.status_info()
+        self.assertEqual((info['applies'], info['ready'], info['items']), (False, True, []))
+
+
+class AdvanceWithDocumentsApiTests(DocumentsTestMixin, TestCase):
+    '''DT-164: Evaluacion documental -> Pendiente de cierre, mismo motivo en la API y en I-06A.'''
+
+    def test_blocked_with_the_same_message_as_the_detail(self):
+        self.documents(statuses={'PREDIAL': PENDIENTE})
+        detail = self.client.get(detail_url(self.opp.pk)).data
+        response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
+                                agreed_final_price='140000.00')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(str(response.data['documents'][0]), detail['advance_blocked_reason'])
+        self.assertIn('Comprobante del predial', detail['advance_blocked_reason'])
+        self.opp.refresh_from_db()
+        self.assertEqual(self.opp.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertIsNone(self.opp.agreed_final_price)
+
+    def test_each_kind_of_problem_blocks(self):
+        today = local_today()
+        cases = {
+            'missing': {'skip': ('CEDULA_CATASTRAL',)},
+            'rejected': {'statuses': {'CEDULA_CATASTRAL': RECHAZADO}},
+            'pending': {'statuses': {'CEDULA_CATASTRAL': PENDIENTE}},
+            'expired': {'expirations': {'CEDULA_CATASTRAL': today - timedelta(days=1)}},
+        }
+        for index, (name, kwargs) in enumerate(cases.items()):
+            with self.subTest(case=name):
+                opp = self.other_opportunity(phone=f'+5939876500{index:02d}')
+                self.set_status(Opportunity.Status.EVALUACION_DOCUMENTAL, opportunity=opp)
+                self.documents(opportunity=opp, **kwargs)
+                response = self.client.post(status_url(opp.pk), {
+                    'status': Opportunity.Status.PENDIENTE_CIERRE,
+                    'agreed_final_price': '140000.00'}, format='json')
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn('Cédula catastral', str(response.data['documents']))
+
+    def test_passes_with_the_five_documents(self):
+        self.documents()
+        self.assertEqual(self.client.get(detail_url(self.opp.pk)).data['advance_blocked_reason'],
+                         '')
+        response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
+                                agreed_final_price='140000.00')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_rental_advances_without_documents(self):
+        with mock.patch('apps.opportunities.services.operation_of', return_value='arriendo'):
+            response = self.advance(Opportunity.Status.PENDIENTE_CIERRE,
+                                    agreed_final_price='900.00')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+
+class ClosingDocumentsBlockTests(ClosingTestMixin, TestCase):
+    '''DT-172: el cierre y la comision responden 400 si los documentos ya no cumplen.'''
+
+    def reject(self, doc_type='GRAVAMENES'):
+        self.closing_docs[doc_type].validate_document(admin=self.admin, approved=False,
+                                                      reason='Certificado de otro inmueble.')
+
+    def test_close_is_400_when_a_document_was_rejected_later(self):
+        self.reject()
+        response = self.close()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Certificado de gravámenes (el administrador lo rechazó)',
+                      str(response.data['documents']))
+        self.reload()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.PENDIENTE_CIERRE, 'reservador'))
+        self.assertIsNone(self.opp.admin_confirmed_price)
+
+    def test_commission_is_400_when_documents_no_longer_comply(self):
+        self.set_listing_agent(self.other_agent)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reject('CORRETAJE')
+        response = self.post_action('commission', {'commission_percent': '3',
+                                                   'listing_agent_percent': '50'})
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Contrato de corretaje', str(response.data['documents']))
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.PENDIENTE_COMISION)
+        self.assertFalse(CommissionAgreement.objects.exists())
+
+    def test_property_state_is_checked_before_the_documents(self):
+        self.reject()
+        Property.objects.filter(pk=self.property.pk).update(status='disponible')
+        self.assertEqual(self.close().status_code, status.HTTP_409_CONFLICT)
+
+    def test_admin_panel_shows_the_reason_and_keeps_return_available(self):
+        self.reject()
+        self.client.force_authenticate(self.admin)
+        closing = self.client.get(detail_url(self.opp.pk)).data['closing']
+        self.assertFalse(closing['can_confirm_closing'])
+        self.assertTrue(closing['can_return_to_agent'])
+        self.assertIn('Certificado de gravámenes', closing['documents_blocked_reason'])
+        # Q6 (a): el admin puede devolverla al asesor aunque falten documentos.
+        response = self.post_action('return', {'reason': 'Falta el certificado correcto.'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+    def test_closes_again_after_the_document_is_approved(self):
+        self.reject()
+        self.assertEqual(self.close().status_code, status.HTTP_400_BAD_REQUEST)
+        self.closing_docs['GRAVAMENES'].validate_document(admin=self.admin, approved=True)
+        self.assertEqual(self.close().status_code, status.HTTP_200_OK)
+        self.reload()
+        self.assertEqual(self.opp.status, Opportunity.Status.CIERRE)
+
+
+class ReviewDocumentServiceTests(DocumentsTestMixin, TestCase):
+    '''HU-37 (DS-57): el servicio que usa POST /api/documents/<id>/validate/.'''
+
+    def setUp(self):
+        super().setUp()
+        self.docs = self.documents(statuses={doc: PENDIENTE for doc, _s, _l in CLOSING_DOCUMENTS})
+
+    def review(self, doc_type='ESCRITURA', user=None, approved=True, reason=''):
+        with self.captureOnCommitCallbacks(execute=True):
+            return review_document(document_id=self.docs[doc_type].pk, user=user or self.admin,
+                                   approved=approved, reason=reason)
+
+    def test_approve_and_reject_with_reason(self):
+        self.assertEqual(self.review().validation_status, APROBADO)
+        document = self.review('PREDIAL', approved=False, reason='  Falta el sello.  ')
+        self.assertEqual((document.validation_status, document.rejection_reason,
+                          document.validated_by), (RECHAZADO, 'Falta el sello.', self.admin))
+
+    def test_reason_is_required_and_limited(self):
+        for reason in ('', '   ', 'x' * 1001):
+            with self.subTest(length=len(reason)):
+                with self.assertRaises(ValidationError):
+                    self.review(approved=False, reason=reason)
+        self.assertEqual(self.review(approved=False, reason='x' * 1000).validation_status,
+                         RECHAZADO)
+
+    def test_only_the_admin(self):
+        with self.assertRaises(PermissionDenied):
+            self.review(user=self.agent)
+        self.docs['ESCRITURA'].refresh_from_db()
+        self.assertEqual(self.docs['ESCRITURA'].validation_status, PENDIENTE)
+
+    def test_a_replaced_version_is_not_reviewed(self):
+        Document.objects.filter(pk=self.docs['ESCRITURA'].pk).update(is_current_version=False)
+        with self.assertRaises(ValidationError) as error:
+            self.review()
+        self.assertIn('versión vigente', str(error.exception))
+
+    def test_the_admin_can_change_the_decision(self):
+        # Q10 (a): solo queda la ultima decision; al aprobar se borra el motivo.
+        self.review(approved=False, reason='Ilegible.')
+        document = self.review(approved=True)
+        self.assertEqual((document.validation_status, document.rejection_reason),
+                         (APROBADO, ''))
+
+    def test_rejection_emails_the_opportunity_agent(self):
+        mail.outbox = []
+        self.review('GRAVAMENES', approved=False, reason='Es de otro inmueble.')
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.agent.email])
+        self.assertIn('Certificado de gravámenes', message.body)
+        self.assertIn('Es de otro inmueble.', message.body)
+        self.assertIn(f'Oportunidad #{self.opp.pk}', message.body)
+        self.assertNotRegex(message.subject + message.body, CODE_PATTERN)
+
+    def test_rejecting_a_property_document_emails_the_listing_agent(self):
+        Property.objects.filter(pk=self.property.pk).update(agent=self.other_agent)
+        mail.outbox = []
+        self.review('CORRETAJE', approved=False, reason='Sin firma del dueño.')
+        self.assertEqual([m.to for m in mail.outbox], [[self.other_agent.email]])
+        self.assertIn('expediente del inmueble', mail.outbox[0].body)
+
+    def test_approval_sends_no_email(self):
+        mail.outbox = []
+        self.review()
+        self.assertEqual(mail.outbox, [])
+
+    def test_a_failed_email_keeps_the_rejection_and_is_logged(self):
+        # Auditoria §11 del PR #34, hallazgo 2 (Q7 a): el correo sale despues del commit; si
+        # falla, el rechazo se conserva y el error queda en el log.
+        with mock.patch('apps.opportunities.services.send_mail',
+                        side_effect=RuntimeError('SMTP caído')) as send, \
+                self.assertLogs('apps.opportunities.services', level='ERROR') as logs:
+            document = self.review('GRAVAMENES', approved=False, reason='Es de otro inmueble.')
+        send.assert_called_once()
+        self.assertEqual(document.validation_status, RECHAZADO)
+        stored = Document.objects.get(pk=self.docs['GRAVAMENES'].pk)
+        self.assertEqual((stored.validation_status, stored.rejection_reason, stored.validated_by),
+                         (RECHAZADO, 'Es de otro inmueble.', self.admin))
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f'No se pudo avisar del rechazo del documento {stored.pk}',
+                      logs.output[0])
+
+
+class DocumentAlertsServiceTests(DocumentsTestMixin, TestCase):
+    '''HU-39 (DS-57): alertas calculadas al consultar, sin duplicados.'''
+
+    def kinds(self, user=None, today=None):
+        result = document_alerts(user or self.agent, today=today)
+        return [(alert['kind'], alert['doc_type'],
+                 alert['opportunity']['id'] if alert['opportunity'] else None)
+                for alert in result['alerts']]
+
+    def test_problems_and_the_30_day_window(self):
+        today = local_today()
+        self.documents(skip=('GRAVAMENES',), statuses={'PREDIAL': PENDIENTE},
+                       expirations={'ESCRITURA': today + timedelta(days=30),
+                                    'CEDULA_CATASTRAL': today + timedelta(days=31),
+                                    'CORRETAJE': today - timedelta(days=2)})
+        self.assertEqual(self.kinds(today=today), [
+            ('expired', 'CORRETAJE', self.opp.pk),
+            ('missing', 'GRAVAMENES', self.opp.pk),
+            ('pending', 'PREDIAL', self.opp.pk),
+            ('expiring', 'ESCRITURA', self.opp.pk),  # El dia 30 cuenta (H39-Q5)
+        ])
+        result = document_alerts(self.agent, today=today)
+        self.assertEqual((result['count'], result['alert_days']), (4, 30))
+        for alert in result['alerts']:
+            self.assertNotRegex(alert['message'], CODE_PATTERN)
+        self.assertEqual(result['alerts'][3]['message'],
+                         'Escritura con razón de inscripción: vence en 30 días.')
+
+    def test_pending_and_expiring_says_both(self):
+        today = local_today()
+        self.documents(statuses={'PREDIAL': PENDIENTE},
+                       expirations={'PREDIAL': today + timedelta(days=1)})
+        alert = document_alerts(self.agent, today=today)['alerts'][0]
+        self.assertEqual(alert['message'], 'Comprobante del predial: falta la aprobación del '
+                                           'administrador; además vence mañana.')
+
+    def test_no_alerts_before_the_reservation(self):
+        self.set_status(Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(self.kinds(), [])
+
+    def test_closed_and_lost_opportunities_have_no_alerts(self):
+        # Auditoria §11 del PR #34, hallazgo 3a (H39-Q2 a): solo las oportunidades en curso.
+        self.documents(skip=('PREDIAL',))
+        self.assertEqual(self.kinds(), [('missing', 'PREDIAL', self.opp.pk)])
+        for closed in (Opportunity.Status.CIERRE, Opportunity.Status.PERDIDA):
+            with self.subTest(status=closed):
+                self.set_status(closed)
+                self.assertEqual(self.kinds(), [])
+                self.assertEqual(self.kinds(user=self.admin), [])
+
+    def test_visibility_by_role(self):
+        self.documents(skip=('PREDIAL',))
+        self.assertEqual(self.kinds(user=self.other_agent), [])
+        self.assertEqual(self.kinds(user=self.admin), [('missing', 'PREDIAL', self.opp.pk)])
+
+    def test_brokerage_of_properties_on_the_market(self):
+        today = local_today()
+        listed = Property.objects.create(
+            agent=self.agent, title='Casa en captación', description='-',
+            property_type='casa', price=90000, area_m2=80, location='Conocoto')
+        sold = Property.objects.create(
+            agent=self.agent, title='Casa vendida', description='-', property_type='casa',
+            price=90000, area_m2=80, location='Conocoto', status='vendido')
+        far = Property.objects.create(
+            agent=self.agent, title='Casa lejana', description='-', property_type='casa',
+            price=90000, area_m2=80, location='Conocoto', status='disponible')
+        common = {'doc_type': 'CORRETAJE', 'file': 'expedientes/c.pdf',
+                  'original_filename': 'c.pdf', 'file_size_bytes': 10,
+                  'mime_type': 'application/pdf', 'issue_date': today - timedelta(days=300),
+                  'uploaded_by': self.agent}
+        Document.objects.create(property=listed, expiration_date=today + timedelta(days=5),
+                                **common)
+        Document.objects.create(property=sold, expiration_date=today - timedelta(days=5),
+                                **common)
+        Document.objects.create(property=far, expiration_date=today + timedelta(days=60),
+                                **common)
+        self.documents()  # La oportunidad, todo en orden
+        result = document_alerts(self.agent, today=today)
+        self.assertEqual([(a['kind'], a['property']['id'], a['opportunity'])
+                          for a in result['alerts']], [('expiring', listed.pk, None)])
+        self.assertEqual(result['alerts'][0]['message'], 'Contrato de corretaje: vence en 5 días.')
+        self.assertEqual(self.kinds(user=self.other_agent), [])
+
+    def test_the_brokerage_of_an_opportunity_is_not_repeated(self):
+        self.documents(expirations={'CORRETAJE': local_today() + timedelta(days=3)})
+        self.assertEqual(self.kinds(), [('expiring', 'CORRETAJE', self.opp.pk)])
+
+    def test_rental_opportunities_have_no_closing_alerts(self):
+        with mock.patch('apps.opportunities.services.operation_of', return_value='arriendo'):
+            self.assertEqual(self.kinds(), [])
+
+
+def validate_url(document_id):
+    return f'/api/documents/{document_id}/validate/'
+
+
+DOCUMENT_ALERTS_URL = '/api/opportunities/document-alerts/'
+
+
+class DocumentValidationApiTests(DocumentsTestMixin, TestCase):
+    '''HU-37 (RF-10, DS-57): POST /api/documents/<id>/validate/, solo el admin.'''
+
+    def setUp(self):
+        super().setUp()
+        self.docs = self.documents(statuses={doc: PENDIENTE for doc, _s, _l in CLOSING_DOCUMENTS})
+
+    def validate(self, doc_type='ESCRITURA', user=None, **data):
+        self.client.force_authenticate(user or self.admin)
+        payload = {'decision': APROBADO, **data}
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(validate_url(self.docs[doc_type].pk), payload, format='json')
+
+    def detail(self, user):
+        self.client.force_authenticate(user)
+        return self.client.get(detail_url(self.opp.pk)).data
+
+    def test_admin_approves_the_five_and_the_detail_is_ready(self):
+        self.assertFalse(self.detail(self.admin)['closing_documents']['ready'])
+        for doc_type, scope, _label in CLOSING_DOCUMENTS:
+            with self.subTest(doc_type=doc_type, scope=scope):
+                response = self.validate(doc_type)
+                self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+                self.assertEqual((response.data['validation_status'],
+                                  response.data['validated_by'], response.data['rejection_reason']),
+                                 (APROBADO, self.admin.pk, ''))
+        detail = self.detail(self.admin)
+        self.assertTrue(detail['closing_documents']['ready'])
+        self.assertEqual(detail['advance_blocked_reason'], '')
+        self.assertTrue(detail['can_validate_documents'])
+
+    def test_rejection_needs_a_reason_and_the_agent_sees_it(self):
+        response = self.validate('PREDIAL', decision=RECHAZADO, reason='  ')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(str(response.data['reason'][0]), 'Indica el motivo del rechazo.')
+        self.assertEqual(len(mail.outbox), 0)
+
+        response = self.validate('PREDIAL', decision=RECHAZADO, reason='Es del año pasado.')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(response.data['rejection_reason'], 'Es del año pasado.')
+        self.assertEqual([message.to for message in mail.outbox], [[self.agent.email]])
+
+        detail = self.detail(self.agent)
+        self.assertFalse(detail['can_validate_documents'])
+        predial = next(doc for doc in detail['documents'] if doc['doc_type'] == 'PREDIAL')
+        self.assertEqual((predial['validation_status'], predial['rejection_reason'],
+                          predial['validated_by']['id']),
+                         (RECHAZADO, 'Es del año pasado.', self.admin.pk))
+        item = next(item for item in detail['closing_documents']['items']
+                    if item['doc_type'] == 'PREDIAL')
+        self.assertEqual((item['state'], item['rejection_reason']), ('rejected', 'Es del año pasado.'))
+        self.assertNotRegex(detail['closing_documents']['blocked_reason'], CODE_PATTERN)
+
+    def test_the_agent_who_sees_the_document_gets_403(self):
+        # Asignado (documento de la transaccion) y captador (corretaje del inmueble).
+        for doc_type in ('ESCRITURA', 'CORRETAJE'):
+            with self.subTest(doc_type=doc_type):
+                response = self.validate(doc_type, user=self.agent)
+                self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                self.docs[doc_type].refresh_from_db()
+                self.assertEqual(self.docs[doc_type].validation_status, PENDIENTE)
+
+    def test_an_agent_who_does_not_see_it_gets_404(self):
+        for doc_type in ('ESCRITURA', 'CORRETAJE'):
+            with self.subTest(doc_type=doc_type):
+                response = self.validate(doc_type, user=self.other_agent)
+                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.client.force_authenticate(self.admin)
+        missing = self.client.post(validate_url('00000000-0000-0000-0000-000000000000'),
+                                   {'decision': APROBADO}, format='json')
+        self.assertEqual(missing.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_without_a_session_there_is_no_access(self):
+        # Auditoria §11 del PR #34, hallazgo 3b: sin sesion no se aprueba ni se rechaza.
+        self.client.force_authenticate(None)
+        for payload in ({'decision': APROBADO},
+                        {'decision': RECHAZADO, 'reason': 'Ilegible.'}):
+            with self.subTest(decision=payload['decision']):
+                with self.captureOnCommitCallbacks(execute=True):
+                    response = self.client.post(validate_url(self.docs['ESCRITURA'].pk),
+                                                payload, format='json')
+                self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED,
+                                                     status.HTTP_403_FORBIDDEN))
+        stored = Document.objects.get(pk=self.docs['ESCRITURA'].pk)
+        self.assertEqual((stored.validation_status, stored.rejection_reason, stored.validated_by,
+                          stored.validated_at), (PENDIENTE, '', None, None))
+        self.assertEqual(mail.outbox, [])
+
+    def test_invalid_decision_and_replaced_version_are_400(self):
+        response = self.validate(decision='PENDIENTE')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(str(response.data['decision'][0]), 'Elige aprobar o rechazar.')
+
+        old = self.docs['ESCRITURA']
+        Document.objects.filter(pk=old.pk).update(is_current_version=False)
+        response = self.validate()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('ya fue reemplazada', str(response.data['document']))
+
+    def test_the_admin_can_change_the_decision(self):
+        self.validate('GRAVAMENES', decision=RECHAZADO, reason='Ilegible.')
+        response = self.validate('GRAVAMENES')
+        self.assertEqual((response.data['validation_status'], response.data['rejection_reason']),
+                         (APROBADO, ''))
+
+    def test_document_summary_has_the_expiration_data(self):
+        detail = self.detail(self.agent)
+        escritura = next(doc for doc in detail['documents'] if doc['doc_type'] == 'ESCRITURA')
+        expected = self.docs['ESCRITURA'].expiration_date
+        self.assertEqual((escritura['expiration_date'], escritura['is_expired'],
+                          escritura['is_expiring_soon'], escritura['days_to_expiration'],
+                          escritura['validated_by'], escritura['validated_at']),
+                         (expected.isoformat(), False, False,
+                          (expected - local_today()).days, None, None))
+
+
+class DocumentAlertsApiTests(DocumentsTestMixin, TestCase):
+    '''HU-39 (RF-10, DS-57): GET /api/opportunities/document-alerts/.'''
+
+    def setUp(self):
+        super().setUp()
+        self.documents(skip=('PREDIAL',))
+
+    def alerts(self, user):
+        self.client.force_authenticate(user)
+        return self.client.get(DOCUMENT_ALERTS_URL)
+
+    def test_the_agent_sees_his_alerts_and_another_agent_none(self):
+        response = self.alerts(self.agent)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        alert = response.data['alerts'][0]
+        self.assertEqual((alert['kind'], alert['doc_type'], alert['opportunity']['id']),
+                         ('missing', 'PREDIAL', self.opp.pk))
+        self.assertNotRegex(alert['message'] + alert['kind_display'], CODE_PATTERN)
+        self.assertEqual(self.alerts(self.other_agent).data['count'], 0)
+
+    def test_the_admin_sees_all(self):
+        response = self.alerts(self.admin)
+        self.assertEqual((response.status_code, response.data['count']), (status.HTTP_200_OK, 1))
+
+    def test_needs_a_session(self):
+        self.client.force_authenticate(None)
+        response = self.client.get(DOCUMENT_ALERTS_URL)
+        self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED,
+                                             status.HTTP_403_FORBIDDEN))
+
+
+class SetupDocumentsDemoCommandTests(SetupClosingDemoCommandTests):
+    '''Lote 9 (DS-57, Q11 a): los 5 casos de documentos, solo SQLite local e idempotente.'''
+
+    def run_command(self, **kwargs):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        output = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('setup_documents_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    # Las heredadas del lote 8 no aplican a este comando.
+    test_creates_the_closing_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_it_needs_demo_password = None
+
+    def test_creates_the_five_cases_and_is_idempotent(self):
+        users_before = list(User.objects.order_by('pk').values())
+        output = self.run_command(agent_id=self.agent.pk)
+        self.assertIn('Oportunidades creadas: 5', output)
+        states = {}
+        for opportunity in Opportunity.objects.select_related('contact'):
+            self.assertEqual(opportunity.status, Opportunity.Status.EVALUACION_DOCUMENTAL)
+            self.assertEqual(opportunity.property.status, 'reservador')
+            info = closing_documents_status(opportunity)
+            states[opportunity.contact.full_name] = sorted(
+                (item['doc_type'], item['state']) for item in info['items']
+                if item['state'] != 'ok')
+        self.assertEqual(states, {
+            'Demo Documentos Ana': [],
+            'Demo Documentos Bruno': [('CEDULA_CATASTRAL', 'missing')],
+            'Demo Documentos Carla': [('PREDIAL', 'rejected')],
+            'Demo Documentos Diego': [('GRAVAMENES', 'expired')],
+            'Demo Documentos Elena': [('ESCRITURA', 'pending')],
+        })
+        # Caso A: listo para el cierre, con el corretaje "por vencer" en las alertas.
+        alerts = document_alerts(self.agent)['alerts']
+        self.assertIn(('expiring', 'CORRETAJE', 'Demo Documentos Ana'),
+                      [(a['kind'], a['doc_type'], a['opportunity']['contact_name'])
+                       for a in alerts if a['opportunity']])
+        self.assertEqual([message.to for message in mail.outbox], [[self.agent.email]])
+        documents_before = Document.objects.count()
+
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk))
+        self.assertEqual(Opportunity.objects.count(), 5)
+        self.assertEqual(Document.objects.count(), documents_before)
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_documents_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
+
+
+class ClosingDocumentsEndToEndTests(ReservationTestMixin, TestCase):
+    '''
+    Lote 9 (DS-57): una sola prueba corta de principio a fin por la API. Reserva, Evaluacion
+    documental, bloqueo por documentos, el admin aprueba los 5, Pendiente de cierre y cierre.
+    Los archivos van a una carpeta temporal, nunca a private_media.
+    '''
+
+    def setUp(self):
+        super().setUp()
+        tmp_dir = tempfile.mkdtemp()
+        patcher = mock.patch.object(Document._meta.get_field('file'), 'storage',
+                                    FileSystemStorage(location=tmp_dir))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(shutil.rmtree, tmp_dir, ignore_errors=True)
+
+    def upload(self, doc_type, scope):
+        today = local_today()
+        owner = ({'opportunity': self.opp.pk} if scope == 'opportunity'
+                 else {'property': self.property.pk})
+        self.client.force_authenticate(self.agent)
+        return self.client.post('/api/documents/', {
+            **owner, 'doc_type': doc_type,
+            'file': SimpleUploadedFile(f'{doc_type.lower()}.pdf', b'%PDF' + b'0' * 1024,
+                                       content_type='application/pdf'),
+            'issue_date': today.isoformat(),
+            'expiration_date': (today + timedelta(days=365)).isoformat(),
+        }, format='multipart')
+
+    def advance_to_pending_closing(self):
+        self.client.force_authenticate(self.agent)
+        return self.advance(Opportunity.Status.PENDIENTE_CIERRE, agreed_final_price='150000.00')
+
+    def test_reservation_to_closing_with_the_five_documents(self):
+        # 1. El asesor reserva y pasa la oportunidad a Evaluacion documental.
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+        response = self.advance(Opportunity.Status.EVALUACION_DOCUMENTAL)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+        # 2. Sube los 5 documentos; quedan pendientes y no puede avanzar.
+        uploaded = {}
+        for doc_type, scope, _label in CLOSING_DOCUMENTS:
+            response = self.upload(doc_type, scope)
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+            uploaded[doc_type] = response.data['id']
+        response = self.advance_to_pending_closing()
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('documents', response.data)
+
+        # 3. El asesor no puede aprobar; el admin aprueba los 5.
+        self.client.force_authenticate(self.agent)
+        response = self.client.post(validate_url(uploaded['ESCRITURA']),
+                                    {'decision': APROBADO}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(self.admin)
+        for doc_type, document_id in uploaded.items():
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.client.post(validate_url(document_id), {'decision': APROBADO},
+                                            format='json')
+            self.assertEqual(response.status_code, status.HTTP_200_OK, (doc_type, response.data))
+        self.assertEqual(len(mail.outbox), 0)
+
+        # 4. Ahora avanza a Pendiente de cierre y el admin confirma el cierre.
+        response = self.advance_to_pending_closing()
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.client.force_authenticate(self.admin)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(action_url(self.opp.pk, 'close'),
+                                        {'confirmed_price': '150000.00'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.opp.refresh_from_db()
+        self.property.refresh_from_db()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.CIERRE, 'vendido'))

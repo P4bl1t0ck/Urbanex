@@ -12,6 +12,7 @@ import { ApiError } from "@/lib/api";
 import { registerInterest } from "@/lib/opportunities";
 import { MAX_INTEREST_MESSAGE } from "@/lib/opportunityPipeline";
 import type { WebInterestPayload } from "@/types/opportunity";
+import { contactPhoneError, contactFields, type ContactDraft } from "@/lib/propertyDetail";
 
 type FieldErrors = Partial<Record<keyof WebInterestPayload | "general", string>>;
 
@@ -46,21 +47,29 @@ function errorsFrom(err: unknown): FieldErrors {
   return errors;
 }
 
-export default function InterestForm({ propertyId }: { propertyId: number }) {
-  const [form, setForm] = useState<WebInterestPayload>(EMPTY);
+export default function InterestForm({ propertyId, initialContact, onContactChange, onBusyChange }: {
+  propertyId: number;
+  initialContact?: ContactDraft;
+  onContactChange?: (value: ContactDraft) => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
+  const [form, setForm] = useState<WebInterestPayload>(() => ({ ...EMPTY, ...contactFields(initialContact || {}) }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState("");
 
   function update<K extends keyof WebInterestPayload>(key: K, value: WebInterestPayload[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
+    const next = { ...form, [key]: value };
+    setForm(next);
+    if (["full_name", "phone", "email"].includes(key)) onContactChange?.(contactFields(next));
   }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const missing: FieldErrors = {};
     if (!form.full_name.trim()) missing.full_name = "Indica tu nombre.";
-    if (!form.phone.trim()) missing.phone = "Indica tu celular.";
+    const phoneError = contactPhoneError(form.phone);
+    if (phoneError) missing.phone = phoneError;
     if (form.email_opt_in && !form.email.trim()) {
       missing.email = "Para recibir novedades por correo, indica tu correo.";
     }
@@ -69,14 +78,16 @@ export default function InterestForm({ propertyId }: { propertyId: number }) {
     if (Object.keys(missing).length > 0) return;
 
     setSending(true);
+    onBusyChange?.(true);
     try {
       const result = await registerInterest(propertyId, form);
       setDone(result.detail);
-      setForm(EMPTY);
+      setForm({ ...EMPTY, ...contactFields(form) });
     } catch (err) {
       setErrors(errorsFrom(err));
     } finally {
       setSending(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -139,10 +150,12 @@ export default function InterestForm({ propertyId }: { propertyId: number }) {
             placeholder="09XXXXXXXX"
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
+            onBlur={() => setErrors((previous) => ({ ...previous, phone: contactPhoneError(form.phone) }))}
             aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "interest-phone-error" : undefined}
             className={fieldClass}
           />
-          {errors.phone && <span className="mt-1 block text-xs text-red-700">{errors.phone}</span>}
+          {errors.phone && <span id="interest-phone-error" role="alert" className="mt-1 block text-xs text-red-700">{errors.phone}</span>}
         </label>
         <label className="block text-sm font-medium text-slate-800 sm:col-span-2">
           Correo (opcional)

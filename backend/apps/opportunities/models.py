@@ -384,3 +384,107 @@ class ReservationDeposit(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError('El abono de reserva no se puede eliminar.')
+
+
+class CommissionAgreementQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise ValidationError('El acuerdo de comisión no se puede modificar.')
+
+    def delete(self):
+        raise ValidationError('El acuerdo de comisión no se puede eliminar.')
+
+
+MAX_COMMISSION_NOTES_LENGTH = 1000
+
+
+class CommissionAgreement(models.Model):
+    '''
+    Acuerdo de comision por co-intermediacion (RF-07, HU-41; DS-54 punto 5). Inmutable: sin
+    edicion ni borrado, como el abono. Lo crea solo register_commission(), que en la misma
+    transaccion cierra la oportunidad. Si un cierre se reabre y se vuelve a cerrar, se registra
+    otro acuerdo y vale el ultimo. Los terminos definitivos se preguntan a la empresa (C-12).
+
+    El captador y el asesor se copian al registrar (Property.agent puede cambiar despues); la
+    base es el precio confirmado por el admin. Montos en USD: commission_amount = base x
+    porcentaje total; el captador recibe su porcentaje de esa comision y el asesor el resto.
+    '''
+
+    opportunity = models.ForeignKey(
+        Opportunity,
+        on_delete=models.PROTECT,
+        related_name='commission_agreements',
+    )
+    listing_agent = models.ForeignKey(  # Asesor captador del inmueble
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='listing_commission_agreements',
+    )
+    opportunity_agent = models.ForeignKey(  # Asesor de la oportunidad
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='opportunity_commission_agreements',
+    )
+    base_price = models.DecimalField(max_digits=12, decimal_places=2)
+    commission_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    listing_agent_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    commission_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    listing_agent_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    opportunity_agent_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    notes = models.TextField(blank=True, default='')
+    registered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='registered_commission_agreements',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = CommissionAgreementQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'acuerdo de comisión'
+        verbose_name_plural = 'acuerdos de comisión'
+        ordering = ['created_at', 'id']
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(base_price__gt=0),
+                name='commission_base_positive',
+            ),
+            models.CheckConstraint(
+                condition=Q(commission_percent__gt=0, commission_percent__lte=100),
+                name='commission_percent_range',
+            ),
+            models.CheckConstraint(
+                condition=Q(listing_agent_percent__gte=0, listing_agent_percent__lte=100),
+                name='commission_listing_percent_range',
+            ),
+        ]
+
+    def __str__(self):
+        return f'Acuerdo de comisión #{self.pk} de la oportunidad #{self.opportunity_id}'
+
+    def clean(self):
+        errors = {}
+        if self.base_price is None or self.base_price <= 0:
+            errors['base_price'] = 'El precio confirmado debe ser mayor que 0.'
+        if self.commission_percent is None or not 0 < self.commission_percent <= 100:
+            errors['commission_percent'] = (
+                'El porcentaje de comisión debe ser mayor que 0 y como máximo 100.'
+            )
+        if self.listing_agent_percent is None or not 0 <= self.listing_agent_percent <= 100:
+            errors['listing_agent_percent'] = (
+                'El porcentaje del captador debe estar entre 0 y 100.'
+            )
+        if len(self.notes or '') > MAX_COMMISSION_NOTES_LENGTH:
+            errors['notes'] = (
+                f'Las notas no pueden superar {MAX_COMMISSION_NOTES_LENGTH} caracteres.'
+            )
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValidationError('El acuerdo de comisión no se puede modificar.')
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError('El acuerdo de comisión no se puede eliminar.')

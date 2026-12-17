@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import (
+    CommissionAgreement,
     Contact,
     Opportunity,
     OpportunityInteraction,
@@ -9,6 +10,7 @@ from .models import (
 )
 from .services import (
     LOSS_REASONS,
+    MAX_ADMIN_REASON_LENGTH,
     MAX_LOSS_NOTES_LENGTH,
     MAX_RESERVATION_REFERENCE_LENGTH,
     accepts_interactions,
@@ -16,10 +18,14 @@ from .services import (
     advance_blocker,
     assignable_agents,
     can_register_reservation,
+    closing_actions,
+    closing_documents_status,
     eligible_properties,
+    is_admin,
     is_frozen,
     lost_blocker,
     next_status,
+    operation_of,
 )
 
 
@@ -158,7 +164,10 @@ def document_summary(document):
     HU-33 (DS-52): un documento, solo datos. Sin archivo, sin nombre original y sin enlace: la
     descarga sigue en el expediente o en la seccion de documentos de la transaccion (RF-10).
     HU-36 (DS-53): scope dice si es del expediente de la propiedad o de la transaccion.
+    HU-37 (DS-57, H5): tambien la vigencia (dia de Ecuador), el motivo del rechazo y quien y
+    cuando lo decidio, para que el asesor sepa que reemplazar.
     '''
+    datetime_field = serializers.DateTimeField()
     return {
         'id': str(document.pk),
         'scope': 'opportunity' if document.opportunity_id else 'property',
@@ -168,8 +177,17 @@ def document_summary(document):
         'is_current_version': document.is_current_version,
         'validation_status': document.validation_status,
         'validation_status_display': document.get_validation_status_display(),
+        'rejection_reason': document.rejection_reason,
+        'issue_date': document.issue_date.isoformat(),
+        'expiration_date': document.expiration_date.isoformat(),
+        'is_expired': document.is_expired,
+        'is_expiring_soon': document.is_expiring_soon,
+        'days_to_expiration': document.days_to_expiration,
+        'validated_by': user_summary(document.validated_by),
+        'validated_at': (datetime_field.to_representation(document.validated_at)
+                         if document.validated_at else None),
         'uploaded_by': user_summary(document.uploaded_by),
-        'created_at': serializers.DateTimeField().to_representation(document.created_at),
+        'created_at': datetime_field.to_representation(document.created_at),
     }
 
 
@@ -180,6 +198,11 @@ class OpportunityDetailSerializer(OpportunitySerializer):
     HU-33 (DS-52): tambien los documentos de la propiedad (todas las versiones, en orden de
     carga). HU-36 (DS-53, cierra DT-31): mas los de la transaccion (Document.opportunity).
     HU-35 (DS-53): el abono vigente, si la oportunidad esta congelada y que acciones admite.
+    Lote 8 (DS-54): `closing` (captador, precio confirmado, acuerdo de comision vigente y
+    acciones del admin) solo se envia al admin, con context={'request': request}; al asesor le
+    llega null. El historial del cierre lo ven los dos.
+    Lote 9 (DS-57): `closing_documents` (los 5 documentos de la venta y que falta, para los dos
+    roles) y `can_validate_documents` (solo el admin ve los botones de aprobar y rechazar).
     '''
     next_status = serializers.SerializerMethodField()
     next_status_display = serializers.SerializerMethodField()
@@ -196,6 +219,9 @@ class OpportunityDetailSerializer(OpportunitySerializer):
     reservation = serializers.SerializerMethodField()
     can_register_reservation = serializers.SerializerMethodField()
     accepts_transaction_documents = serializers.SerializerMethodField()
+    closing = serializers.SerializerMethodField()
+    closing_documents = serializers.SerializerMethodField()
+    can_validate_documents = serializers.SerializerMethodField()
 
     class Meta(OpportunitySerializer.Meta):
         fields = OpportunitySerializer.Meta.fields + [
@@ -203,9 +229,38 @@ class OpportunityDetailSerializer(OpportunitySerializer):
             'accepts_interactions', 'status_history', 'interactions', 'visits', 'documents',
             'can_mark_lost', 'mark_lost_blocked_reason', 'loss_or_reversion_reason',
             'is_frozen', 'property_status', 'reservation', 'can_register_reservation',
-            'accepts_transaction_documents',
+            'accepts_transaction_documents', 'closed_at', 'closing', 'closing_documents',
+            'can_validate_documents',
         ]
         read_only_fields = fields
+
+    def get_closing_documents(self, obj):
+        return closing_documents_status(obj)
+
+    def get_can_validate_documents(self, obj):
+        request = self.context.get('request')
+        return request is not None and is_admin(request.user)
+
+    def get_closing(self, obj):
+        request = self.context.get('request')
+        if request is None or not is_admin(request.user):
+            return None
+        listing_agent = obj.property.agent
+        agreement = obj.commission_agreements.order_by('-created_at', '-id').first()
+        return {
+            'operation': operation_of(obj.property),
+            'listing_agent': ({'id': listing_agent.pk, 'name': user_display_name(listing_agent),
+                               'is_active': listing_agent.is_active}
+                              if listing_agent else None),
+            'is_co_brokerage': (listing_agent is not None
+                                and listing_agent.pk != obj.assigned_agent_id),
+            'admin_confirmed_price': (str(obj.admin_confirmed_price)
+                                      if obj.admin_confirmed_price is not None else None),
+            'price_adjustment_reason': obj.price_adjustment_reason,
+            'commission_agreement': (CommissionAgreementSerializer(agreement).data
+                                     if agreement else None),
+            **closing_actions(obj),
+        }
 
     def get_documents(self, obj):
         documents = sorted(list(obj.property.documents.all()) + list(obj.documents.all()),
@@ -317,3 +372,49 @@ class AgentOptionSerializer(serializers.Serializer):
 
     def get_name(self, obj):
         return user_display_name(obj)
+
+
+class CommissionAgreementSerializer(serializers.ModelSerializer):
+    '''Acuerdo de comision en I-06A (HU-41). Solo lectura: el acuerdo es inmutable.'''
+    listing_agent = serializers.SerializerMethodField()
+    opportunity_agent = serializers.SerializerMethodField()
+    registered_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CommissionAgreement
+        fields = ['id', 'listing_agent', 'opportunity_agent', 'base_price', 'commission_percent',
+                  'listing_agent_percent', 'commission_amount', 'listing_agent_amount',
+                  'opportunity_agent_amount', 'notes', 'registered_by', 'created_at']
+        read_only_fields = fields
+
+    def get_listing_agent(self, obj):
+        return user_summary(obj.listing_agent)
+
+    def get_opportunity_agent(self, obj):
+        return user_summary(obj.opportunity_agent)
+
+    def get_registered_by(self, obj):
+        return user_summary(obj.registered_by)
+
+
+class ConfirmClosingSerializer(serializers.Serializer):  # pylint: disable=abstract-method
+    '''Entrada de HU-40 (confirmar cierre). Las reglas las aplica services.confirm_closing().'''
+    confirmed_price = serializers.DecimalField(max_digits=12, decimal_places=2)
+    correction_reason = serializers.CharField(required=False, allow_blank=True, default='',
+                                              max_length=MAX_ADMIN_REASON_LENGTH,
+                                              trim_whitespace=True)
+
+
+class CommissionCreateSerializer(serializers.Serializer):  # pylint: disable=abstract-method
+    '''Entrada de HU-41. Las reglas las aplica services.register_commission().'''
+    commission_percent = serializers.DecimalField(max_digits=5, decimal_places=2)
+    listing_agent_percent = serializers.DecimalField(max_digits=5, decimal_places=2)
+    notes = serializers.CharField(required=False, allow_blank=True, default='',
+                                  max_length=MAX_ADMIN_REASON_LENGTH, trim_whitespace=True)
+
+
+class AdminReasonSerializer(serializers.Serializer):  # pylint: disable=abstract-method
+    '''Motivo obligatorio de la devolucion, la reversion y la reapertura (DS-54).'''
+    reason = serializers.CharField(max_length=MAX_ADMIN_REASON_LENGTH, trim_whitespace=True,
+                                   error_messages={'blank': 'Indica el motivo.',
+                                                   'required': 'Indica el motivo.'})

@@ -3,7 +3,12 @@
 
 import { ApiError, apiFetch, authFetch } from "@/lib/api";
 import type {
+  AdminReasonPayload,
   AgentOption,
+  CommissionPayload,
+  ConfirmClosingPayload,
+  DocumentAlertsResponse,
+  DocumentReviewPayload,
   EligibleProperty,
   Interaction,
   InteractionCreatePayload,
@@ -106,6 +111,39 @@ export function registerReservation(id: number, payload: ReservationPayload) {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Lote 8 (DS-54): acciones del administrador. Devuelven el detalle actualizado. 403 al asesor,
+// 404 si es ajena, 400 por campo o transición y 409 {code, detail} por el estado del inmueble.
+// La cola de cierre es listOpportunities({ queue: "closing" }).
+// ---------------------------------------------------------------------------------------------
+
+function adminAction<T>(id: number, path: string, payload: T) {
+  return authFetch<OpportunityDetail>(`${BASE}${id}/${path}/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function confirmClosing(id: number, payload: ConfirmClosingPayload) {
+  return adminAction(id, "close", payload);
+}
+
+export function registerCommission(id: number, payload: CommissionPayload) {
+  return adminAction(id, "commission", payload);
+}
+
+export function returnToAgent(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "return", payload);
+}
+
+export function revertReservation(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "revert-reservation", payload);
+}
+
+export function reopenClosing(id: number, payload: AdminReasonPayload) {
+  return adminAction(id, "reopen", payload);
+}
+
 const DOCUMENTS = "/api/documents/";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -178,4 +216,21 @@ export async function downloadDocument(document: TransactionDocument) {
   // Se libera después del click: revocarla en el mismo instante puede cortar la descarga
   // en algunos navegadores (auditoría §11 del PR #29).
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lote 9 (DS-57): aprobar o rechazar (solo el admin; 403 al asesor que lo ve, 404 si no lo ve,
+// 400 sin motivo al rechazar o si la versión ya fue reemplazada) y alertas de documentos.
+// ---------------------------------------------------------------------------------------------
+
+export function reviewDocument(documentId: string, payload: DocumentReviewPayload) {
+  return authFetch<TransactionDocument>(`${DOCUMENTS}${documentId}/validate/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// El asesor ve las de sus oportunidades y sus inmuebles; el admin, todas.
+export function getDocumentAlerts() {
+  return authFetch<DocumentAlertsResponse>(`${BASE}document-alerts/`);
 }
