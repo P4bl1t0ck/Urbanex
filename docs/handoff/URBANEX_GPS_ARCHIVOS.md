@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: agregado `frontend/components/PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); sin cambios de backend ni dependencias |
 | Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#4/#5 pruebas en `backend/apps/users/tests.py`); 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: fila nueva en la sección del lote 9 de §1 con las 4 pruebas de los hallazgos de la auditoría §11 del PR #34 (sin cambios de código); DT-194 sin corregir. Según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/` (DS-57) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: evidencia visual de las pantallas del lote 9 en §1 (V-133 a V-138 Aprobado por Pablo, 2026-12-15); sin archivos de código nuevos; DT-191 a DT-193 en las precauciones de I-06A y A-03 |
@@ -194,6 +195,7 @@ Sebas incorporó personalmente en `Project_Progress.md`, ampliación V-44, su co
 | `frontend/app/(auth)/forgot-password/page.tsx` y `reset-password/page.tsx` | UI (I-02) | Solicita instrucciones y establece una nueva contraseña; elimina el token del fragmento de URL | `npm test`, TypeScript, ESLint y build | Pruebas | Medio | V-44 visual Pendiente; no incluir tokens ni correos reales en capturas |
 | `frontend/app/(auth)/login/page.tsx` | UI (I-01) | Recibe access en JSON y refresh solo en cookie HttpOnly; enlace a recuperación | TypeScript y build; suite backend | Pruebas | Medio | Mantener respuesta de error neutral |
 | `frontend/lib/api.ts`, `auth-session.ts` y `components/SiteNav.tsx` | Cliente HTTP y navegación compartidos | Renueva access con CSRF, repite la petición, elimina sesión local y borra la cookie al cerrar sesión | TypeScript, ESLint y build; V-44 visual Pendiente | Pruebas | **Alto (compartido)** | Probar rutas protegidas y logout desde la interfaz |
+| `frontend/components/PasswordInput.tsx` (DT-125, 2026-12-15) | UI (I-01, I-02 y activación) | Campo de contraseña con botón accesible (`type="button"`, `aria-label`, `aria-pressed`) para alternar visibilidad en `/login`, `/activate` y `/reset-password` | `npm test` (58/58), `tsc`, ESLint y `npm run build` (15/15) OK; `V-49` Aprobada por Sebas (2026-12-15) | Pruebas | Bajo | Sin cambios de backend ni dependencias nuevas; no enviar el formulario al pulsar el botón |
 
 ### HU-27 y HU-34 · Abrir oportunidades y cartera con filtros (EP-5, 2026-10-30) → estado [HU-27](URBANEX_ESTADO_PROCESOS.md#hu-27) · [HU-34](URBANEX_ESTADO_PROCESOS.md#hu-34)
 

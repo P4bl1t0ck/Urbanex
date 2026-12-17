@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: implementado `PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); backend 531 OK, frontend 58/58, `tsc`/`eslint`/`build` en verde; `V-49` Aprobada por Sebas (integrada `origin/fix/URB-02-04-HU-44-46-correos` `12f2b99` el 2026-12-16) |
 | Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): correcciones de auditoría §11 (#1–#5): `html-activacion.png` pasada a **Pendiente** por discrepancia sin nueva captura, filas `2026-12-16` en los 6 documentos, aclaración de activación en consola en Seguridad, y 3 pruebas nuevas (`626 OK` en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado `DT-68`) |
 | Última actualización fix HU-44/HU-46 · integración de `develop` (PR #30) | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): `origin/develop` (`d94fd49`, PR #30) integrado; `serializers.py` y `backend/.env.example` fusionados sin conflicto; conflictos en `tests.py` y documentación resueltos conservando ambas partes; suite backend 623 OK en SQLite, `makemigrations --check --dry-run` sin cambios |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
@@ -111,6 +112,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - **Pruebas:** `connection.vendor` = `sqlite`; `manage.py test apps.users.tests apps.documents.tests apps.appraisals.tests apps.opportunities.tests apps.visits.tests --verbosity 1` → `Ran 623 tests in 262.097s`, `OK`, exit 0; `makemigrations --check --dry-run` → `No changes detected`, exit 0; PostgreSQL No ejecutado (Nivel 1, DT-68).
 - **Falta:** auditoría de solo lectura (`AGENTS.md` §11) si corresponde antes del merge, y el merge del PR #28 en GitHub.
 - **Siguiente paso:** revisar y fusionar el PR #28 hacia `develop`.
+
+### 2026-12-15 · Sebas (con Antigravity) · rama `fix/URB-02-04-DT-125-ver-contrasena` (DT-125)
+- **Hecho:** actualizada `develop` local a `origin/develop` (`ba1edaa`) y creada la rama `fix/URB-02-04-DT-125-ver-contrasena`. Creado `frontend/components/PasswordInput.tsx` con botón accesible (`type="button"`, `aria-label`, `aria-pressed`, `pr-10` para no superponer texto) e integrado en `frontend/app/(auth)/login/page.tsx`, `frontend/app/activate/page.tsx` y `frontend/app/(auth)/reset-password/page.tsx`. Sin cambios de backend ni dependencias. Actualizados `URBANEX_DEUDA_TECNICA.md` (DT-125 Resuelto con `V-49`), `URBANEX_GPS_ARCHIVOS.md`, `URBANEX_ESTANDARES_DOD.md` (§4) y este archivo (`V-49` completada por Sebas). El 2026-12-16 se integró `origin/fix/URB-02-04-HU-44-46-correos` (`dfb128b`, con PR #30 ya integrado) para apilar este PR sobre el PR #28 sin conflictos documentales.
+- **Verificación:** backend SQLite 623/623 OK tras la integración (`makemigrations --check --dry-run` sin cambios); frontend `npm test` 77/77 OK, `npx tsc --noEmit -p .` exit 0, `npx eslint .` exit 0, `npm run build` OK. PostgreSQL: No ejecutado (DT-68, Nivel 1).
+- **Falta:** cambiar la rama base de este PR en GitHub a `fix/URB-02-04-HU-44-46-correos` y fusionar después de PR #28.
+- **Siguiente paso:** push de la integración y cambio de base del PR en GitHub.
 
 ### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de auditoría §11 (PR #30)
 - **Hecho:** resueltos los 5 puntos de la auditoría §11 sobre `050ef22`: (1) `backend/.env.example` actualizado con `MEDIA_PROVIDER=local` y `CLOUDINARY_*`/`SQLITE_DB_PATH` comentados para evitar errores de arranque por variables vacías; (2) restaurada la fila original `D-05` en `docs/handoff/URBANEX_MASTER_CONTEXT.md` §14 manteniendo la resolución como adenda debajo de la tabla; (3) actualizado `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para usar `transaction.on_commit(...)` en almacenamiento local (y registrado **DT-130** en `URBANEX_DEUDA_TECNICA.md` para el borrado previo al `COMMIT` en Cloudinary necesario para revertir BD ante error 503), junto con `test_rollback_after_db_delete_preserves_local_file` en `backend/apps/users/tests.py`; (4) aclaración explícita de claves Jira: **HU-11 = URB-15** (la rama `feat/URB-14-HU-11-ficha-detalle` conserva el prefijo histórico) y **HU-53 = URB-13**; (5) confirmadas localmente las **12 capturas** de **V-47** (`01`–`05`) y **V-48** (`v48-a`–`v48-g`) en `evidence/HU-11/` (no se suben a Git por `.gitignore` y §6).
@@ -2674,6 +2681,20 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~~~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05)~~ **~21:00–21:05** (corregida el 2026-12-13 tras la auditoría §11: la captura de V-131, de las 21:00, todavía muestra #1 en captación, y la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
+
+### V-49 · DT-125 — Botón accesible de mostrar/ocultar contraseña en `/login`, `/activate` y `/reset-password`
+
+**Pasos:**
+1. Abrir `/login`, escribir una contraseña y pulsar el botón del ojito. Verificar que el texto se muestre y vuelva a ocultarse al pulsar de nuevo, y que pulsar Enter o el botón de enviar no se vea afectado por el ojito (`type="button"`).
+2. Abrir `/activate` y `/reset-password`, escribir en **Nueva contraseña** y **Confirma la contraseña**, y comprobar que cada campo alterna su visibilidad de forma independiente, que el texto no queda tapado por el ícono (`pr-10`) y que el lector de pantalla/teclado identifica `Mostrar contraseña` / `Ocultar contraseña`.
+
+**Resultado esperado:** los 5 campos de contraseña (1 en `/login`, 2 en `/activate`, 2 en `/reset-password`) alternan entre oculto y visible sin enviar el formulario ni superponer el texto con el botón.
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Sebas | 2026-12-15, 02:35 (Ecuador) | `/login`: se escribió una contraseña, el botón del ojito alternó entre oculto (`type="password"`, `Mostrar contraseña`) y visible (`type="text"`, `Ocultar contraseña`) sin enviar el formulario y sin tapar el texto con el ícono. Evidencia: `evidence/DT-125/V-49-login.png`. | **Aprobado** |
+| Sebas | 2026-12-15, 02:41 (Ecuador) | `/activate`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente con `aria-pressed` y sin superposición de texto. Evidencia: `evidence/DT-125/V-49-activate.png`. | **Aprobado** |
+| Sebas | 2026-12-15, 02:46 (Ecuador) | `/reset-password`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente, accesibles por teclado y sin enviar el formulario. Evidencia: `evidence/DT-125/V-49-reset-password.png`. | **Aprobado** |
 
 
 ### Ronda 12 — Lote 9: HU-37 (validar un documento), HU-39 (alertas documentales), DT-164 y DT-172 (rama `feat/URB-41-43-HU-37-39-documentos-lote9`)
