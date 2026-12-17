@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageLayout, { PageHeader } from "@/components/PageLayout";
 import PropertyCard from "@/components/PropertyCard";
 import CatalogFilters from "@/components/CatalogFilters";
 import CatalogResultsHeader from "@/components/CatalogResultsHeader";
 import { ApiError, getProperties } from "@/lib/api";
+import { withCatalogOperation } from "@/lib/catalogFilters";
 import type { PropertyCatalogFilters, PropertyCatalogPage } from "@/types/property";
 
 export const metadata: Metadata = {
@@ -11,17 +13,19 @@ export const metadata: Metadata = {
   description: "Explora propiedades disponibles y reservadas. Filtra por tipo, precio, ubicación, habitaciones y superficie.",
 };
 
-const filterKeys = ["property_type", "price_min", "price_max", "bedrooms", "bathrooms", "area_min", "parking_spaces", "location", "page", "sort"] as const;
+const filterKeys = ["property_type", "operation_type", "price_min", "price_max", "bedrooms", "bathrooms", "area_min", "parking_spaces", "location", "page", "sort"] as const;
 export default async function PropertiesPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
-  const filters: PropertyCatalogFilters = {};
+  let filters: PropertyCatalogFilters = {};
   for (const key of filterKeys) {
     const value = query[key];
     const first = Array.isArray(value) ? value[0] : value;
     if (first?.trim() && !(["bedrooms", "bathrooms", "parking_spaces"].includes(key) && Number(first) === 0)) filters[key] = first.trim();
   }
+  const incompatibleTerrainRooms = filters.property_type === "terreno" && Boolean(filters.bedrooms || filters.bathrooms);
+  filters = withCatalogOperation(filters);
   let data: PropertyCatalogPage | null = null;
   let errorMessage = "";
   let fieldErrors: Record<string, string[]> = {};
@@ -42,7 +46,7 @@ export default async function PropertiesPage({ searchParams }: {
     }
   }
   const page = Number(filters.page || "1");
-  const hasFilters = filterKeys.some((key) => key !== "page" && key !== "sort" && filters[key]);
+  const hasFilters = filterKeys.some((key) => !["page", "sort", "operation_type"].includes(key) && filters[key]);
   function pageHref(target: number) {
     const params = new URLSearchParams();
     for (const key of filterKeys) {
@@ -53,14 +57,12 @@ export default async function PropertiesPage({ searchParams }: {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1600px]">
-        <header className="mb-5">
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Encuentra tu próximo hogar</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Catálogo de propiedades</h1>
-          <p className="mt-2 text-slate-600">Explora propiedades disponibles y reservadas. Los precios se muestran en USD y son referenciales.</p>
-        </header>
+    <PageLayout width="catalog">
+      <div>
+        <PageHeader eyebrow="Encuentra tu próximo hogar" title="Catálogo de propiedades"
+          description={filters.operation_type === "arriendo" ? "Propiedades en alquiler. Precios en USD por mes." : filters.operation_type === "venta" ? "Propiedades en venta. Precios en USD." : "Propiedades en venta y alquiler. Precios en USD; alquileres por mes."} />
 
+        {incompatibleTerrainRooms && <p role="status" className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-800">En terrenos no se aplican habitaciones ni baños. Omitimos esos filtros para mostrar resultados.</p>}
         <CatalogFilters key={JSON.stringify([filters, fieldErrors])} filters={filters} fieldErrors={fieldErrors} distribution={data?.price_distribution} />
         <section aria-label="Resultados del catálogo" className="min-w-0">
             <CatalogResultsHeader count={data?.count} filters={filters} errors={fieldErrors.sort} />
@@ -76,7 +78,7 @@ export default async function PropertiesPage({ searchParams }: {
                     {hasFilters ? "No hay propiedades que coincidan con estos filtros. Prueba con otros valores o limpia los filtros." : "No hay propiedades disponibles por ahora."}
                   </p>
                 ) : (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-5">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-5">
                     {data.results.map((property) => <PropertyCard key={property.id} property={property} />)}
                   </div>
                 )}
@@ -91,6 +93,6 @@ export default async function PropertiesPage({ searchParams }: {
             )}
         </section>
       </div>
-    </main>
+    </PageLayout>
   );
 }
