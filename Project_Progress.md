@@ -3291,10 +3291,10 @@ Según Sebas (2026-11-16), el envío real anterior con Resend y texto funcionó;
 
 | Quién | Fecha | Hora (Guayaquil) | Qué vio exactamente | Evidencia local | Resultado |
 |---|---|---|---|---|---|
-| Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de activación con estilo Urbanex. El botón «Activar mi cuenta» abrió la página de activación correctamente. | evidence/HU-46/html-activacion.png | Pendiente |
+| Sebas | 2026-12-16 | 22:03 | Recibí el correo HTML de activación con estilo Urbanex y el botón «Activar mi cuenta» visible; al abrirlo cargó la página de activación correctamente. | evidence/HU-46/html-activacion.png | Aprobado |
 | Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de recuperación con estilo Urbanex. El botón «Restablecer contraseña» abrió el formulario correctamente. | evidence/HU-46/html-recuperacion.png | Aprobado |
 
-**Aclaración de auditoría §11 (2026-12-16):** sin nueva captura en `evidence/HU-46/` que resuelva la discrepancia previa (`html-activacion.png` mostraba el correo anterior sin el botón HTML), la fila de activación pasa a **Pendiente** conforme a `AGENTS.md` §9 y la auditoría del PR #28.
+**Resolución de discrepancia (2026-12-16, 22:03):** Sebas repitió la captura del correo HTML de activación con el botón «Activar mi cuenta» visible en `evidence/HU-46/html-activacion.png`. La discrepancia previa queda resuelta.
 
 **Reporte humano del ajuste (2026-11-16):** Sebas confirmó en la conversación que todo funciona y pidió crear los commits. Se registra su confirmación sin atribuir al agente una aprobación ni completar por inferencia horarios, casos específicos o rutas de evidencia. Las validaciones anteriores se conservan. La preparación de commits no sustituye la auditoría de solo lectura del PR.
 
