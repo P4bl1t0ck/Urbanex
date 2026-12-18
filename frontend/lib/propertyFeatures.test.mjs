@@ -6,6 +6,8 @@ import {
   getQuickPickFeatures,
   groupRemainingFeaturesByCategory,
   normalizeFeatureKey,
+  splitSearchMatches,
+  validateCustomFeatureName,
 } from "./propertyFeatures.ts";
 
 const SAMPLE_CATALOG = [
@@ -61,12 +63,29 @@ test("normalizeFeatureKey unifies case, accents and extra spaces", () => {
   assert.equal(normalizeFeatureKey("---"), "");
 });
 
+test("validateCustomFeatureName rejects short, blank or numeric-only strings", () => {
+  assert.equal(validateCustomFeatureName("ab").valid, false);
+  assert.equal(validateCustomFeatureName("   ").valid, false);
+  assert.equal(validateCustomFeatureName("1234").valid, false);
+  assert.equal(validateCustomFeatureName("12-34!").valid, false);
+  const ok = validateCustomFeatureName("  Sauna   privado ");
+  assert.equal(ok.valid, true);
+  assert.equal(ok.cleanName, "Sauna privado");
+  assert.equal(ok.slug, "sauna-privado");
+});
+
 test("getQuickPickFeatures filters by property_type", () => {
   const depQuick = getQuickPickFeatures(SAMPLE_CATALOG, "departamento");
   assert.deepEqual(depQuick.map((item) => item.slug), ["ascensor"]);
 
   const houseQuick = getQuickPickFeatures(SAMPLE_CATALOG, "casa");
   assert.deepEqual(houseQuick.map((item) => item.slug), ["patio"]);
+});
+
+test("splitSearchMatches separates available and already selected items", () => {
+  const res = splitSearchMatches(SAMPLE_CATALOG, "", new Set([1]));
+  assert.equal(res.available.some((item) => item.id === 1), false);
+  assert.deepEqual(res.selected.map((item) => item.id), [1]);
 });
 
 test("groupRemainingFeaturesByCategory excludes quick picks and groups by category", () => {
