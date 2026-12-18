@@ -121,6 +121,24 @@ export default async function PropertyDetailPage({
                 ))}
               </dl>
               </section>}
+              {(property.features?.length ?? 0) > 0 && (
+                <section aria-labelledby="property-offers" className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <h2 id="property-offers" className="text-sm font-bold text-slate-900">
+                    Qué ofrece el inmueble
+                  </h2>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {property.features!.map((feature) => (
+                      <li
+                        key={feature.id}
+                        className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+                      >
+                        <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" aria-hidden="true" />
+                        {feature.name}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <PropertyActions key={property.id} property={property} />
             </div>
             <div className="order-1 min-w-0">

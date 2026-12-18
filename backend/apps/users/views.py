@@ -27,6 +27,8 @@ from .serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetEmailError,
     PasswordResetRequestSerializer,
+    PropertyFeatureCreateSerializer,
+    PropertyFeatureSerializer,
     PropertySerializer,
     PropertyWithdrawalSerializer,
     PropertyImageSerializer,
@@ -35,7 +37,14 @@ from .serializers import (
     send_password_reset_email,
     send_activation_email,
 )
-from .models import PasswordResetToken, Property, PropertyImage, UserActivationToken
+from .models import (
+    PasswordResetToken,
+    Property,
+    PropertyFeature,
+    PropertyImage,
+    UserActivationToken,
+    normalize_feature_key,
+)
 from apps.appraisals.models import Appraisal
 from apps.documents.models import Document
 
@@ -590,7 +599,7 @@ class PropertyListCreateView(generics.ListCreateAPIView):
         ordering = {"recent": ("-created_at", "-pk"), "price_asc": ("price", "pk"),
                     "price_desc": ("-price", "-pk")}[query.validated_data["sort"]]
         return (queryset.filter(**filters).select_related("agent")
-                .prefetch_related("images").order_by(*ordering))
+                .prefetch_related("images", "features").order_by(*ordering))
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
@@ -620,7 +629,7 @@ class MyPropertiesView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Property.objects.filter(agent=self.request.user)
+        return Property.objects.filter(agent=self.request.user).prefetch_related("images", "features")
         
 class PropertyPublishView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -747,7 +756,58 @@ class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         # DT-07: una ficha fuera del catalogo responde 404 a un anonimo.
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().prefetch_related("images", "features")
         if not self.request.user.is_authenticated:
             queryset = queryset.filter(status__in=PUBLIC_STATUSES)
         return queryset
+
+
+class IsInternalActiveUser(permissions.BasePermission):
+    def has_permission(self, request, view):
+        user = getattr(request, "user", None)
+        return bool(
+            user
+            and user.is_authenticated
+            and user.is_active
+            and user.role in (User.Role.ADMIN, User.Role.ADVISOR)
+        )
+
+
+class PropertyFeatureListCreateView(APIView):
+    permission_classes = [IsInternalActiveUser]
+
+    def get(self, request):
+        property_type = (request.query_params.get("property_type") or "").strip()
+        valid_types = {choice[0] for choice in Property.PROPERTY_TYPES}
+        if property_type and property_type not in valid_types:
+            return Response(
+                {"property_type": "Tipo de inmueble inválido."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        features = list(PropertyFeature.objects.all())
+        if property_type:
+            features = [feature for feature in features if feature.is_applicable_to(property_type)]
+
+        return Response(PropertyFeatureSerializer(features, many=True).data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        serializer = PropertyFeatureCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        clean_name = serializer.validated_data["name"]
+        slug = normalize_feature_key(clean_name)
+
+        existing = PropertyFeature.objects.filter(slug=slug).first()
+        if existing:
+            return Response(PropertyFeatureSerializer(existing).data, status=status.HTTP_200_OK)
+
+        feature = PropertyFeature.objects.create(
+            name=clean_name,
+            slug=slug,
+            category=serializer.validated_data.get("category", "custom"),
+            applicable_types=serializer.validated_data.get("applicable_types", []),
+            is_base=False,
+            is_quick_pick=False,
+            sort_order=500,
+        )
+        return Response(PropertyFeatureSerializer(feature).data, status=status.HTTP_201_CREATED)

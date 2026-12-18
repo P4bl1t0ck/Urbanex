@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · Bloque 3 atributos por tipo | 2026-12-17 · Sebas (con Antigravity) · rama `feat/atributos-propiedad`: mejora transversal de atributos por tipo en formulario interno y ficha P-03 (**DS-43**); **sin cambio de métricas** hasta validación humana **V-51** y merge |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |

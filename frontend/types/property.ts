@@ -21,6 +21,18 @@ export type PropertyImage = {
   uploaded_at: string;
 };
 
+export type PropertyFeature = {
+  id: number;
+  name: string;
+  slug: string;
+  category: string;
+  category_label: string;
+  applicable_types: PropertyType[];
+  is_base: boolean;
+  is_quick_pick: boolean;
+  sort_order: number;
+};
+
 export type Property = {
   id: number;
   agent: number | null;
@@ -39,6 +51,7 @@ export type Property = {
   latitude: string | null; // DecimalField (6 decimales) llega como string
   longitude: string | null;
   images: PropertyImage[];
+  features?: PropertyFeature[];
   unavailability_reason: string | null;
   created_at: string;
   updated_at: string;

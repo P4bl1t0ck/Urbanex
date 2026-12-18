@@ -20,7 +20,14 @@ import resend
 from resend.exceptions import ResendError
 
 from .authentication import token_matches_password_version
-from .models import PasswordResetToken, Property, PropertyImage, UserActivationToken
+from .models import (
+    PasswordResetToken,
+    Property,
+    PropertyFeature,
+    PropertyImage,
+    UserActivationToken,
+    normalize_feature_key,
+)
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -375,11 +382,59 @@ class PropertyWithdrawalSerializer(serializers.Serializer):
     unavailability_reason = serializers.CharField(trim_whitespace=True)
 
 
+class PropertyFeatureSerializer(serializers.ModelSerializer):
+    category_label = serializers.CharField(source="get_category_display", read_only=True)
+
+    class Meta:
+        model = PropertyFeature
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "category",
+            "category_label",
+            "applicable_types",
+            "is_base",
+            "is_quick_pick",
+            "sort_order",
+        ]
+        read_only_fields = ["id", "slug", "is_base", "is_quick_pick", "sort_order"]
+
+
+class PropertyFeatureCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80, trim_whitespace=True)
+    category = serializers.ChoiceField(
+        choices=PropertyFeature.CATEGORY_CHOICES,
+        default="custom",
+        required=False,
+    )
+    applicable_types = serializers.ListField(
+        child=serializers.ChoiceField(choices=Property.PROPERTY_TYPES),
+        required=False,
+        default=list,
+    )
+
+    def validate_name(self, value):
+        clean_name = " ".join(value.strip().split())
+        slug = normalize_feature_key(clean_name)
+        if not clean_name or not slug:
+            raise serializers.ValidationError("Ingresa un nombre válido para el atributo.")
+        return clean_name
+
+
 class PropertySerializer(serializers.ModelSerializer):
     operation_type = serializers.ChoiceField(choices=Property.OPERATION_CHOICES, required=True)
     agent_name = serializers.SerializerMethodField()
     #Agregamos las imagenes vinculadas.
     images = PropertyImageSerializer(many=True, read_only=True)
+    features = PropertyFeatureSerializer(many=True, read_only=True)
+    feature_ids = serializers.PrimaryKeyRelatedField(
+        source="features",
+        queryset=PropertyFeature.objects.all(),
+        many=True,
+        write_only=True,
+        required=False,
+    )
     class Meta:
         model = Property
         #fields = '__all__' # No hace caso a las peticiones y comrpobaciones durante las modificaciones de json files.
@@ -388,7 +443,7 @@ class PropertySerializer(serializers.ModelSerializer):
             'property_type', 'operation_type', 'status', 'price', 'area_m2',
             'bedrooms', 'bathrooms', 'parking_spaces', 'location',
             'latitude', 'longitude',
-            'images',
+            'images', 'features', 'feature_ids',
             'unavailability_reason', 'created_at', 'updated_at'
         ]
         # DT-09: status solo cambia por acciones de negocio (PropertyPublishView, HU-53),
@@ -415,6 +470,20 @@ class PropertySerializer(serializers.ModelSerializer):
                     'No cambies la operación de una propiedad publicada o con avalúos. Requiere revisar su historial.'})
         if attrs.get('property_type', getattr(self.instance, 'property_type', None)) == 'terreno':
             attrs['bedrooms'] = attrs['bathrooms'] = 0
+        target_type = attrs.get('property_type', getattr(self.instance, 'property_type', None))
+        if 'features' in attrs and target_type:
+            incompatible = [
+                feature.name
+                for feature in attrs['features']
+                if not feature.is_applicable_to(target_type)
+            ]
+            if incompatible:
+                raise serializers.ValidationError({
+                    'feature_ids': (
+                        f"Los siguientes atributos no aplican para este tipo de inmueble: "
+                        f"{', '.join(incompatible)}."
+                    )
+                })
         # Obtener el estado del objeto actual o de los datos entrantes
         status = attrs.get('status', getattr(self.instance, 'status', None))
         unavailability_reason = attrs.get('unavailability_reason', getattr(self.instance, 'unavailability_reason', None))

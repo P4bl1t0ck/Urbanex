@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · Bloque 3 atributos por tipo | 2026-12-17 · Sebas (con Antigravity) · rama `feat/atributos-propiedad` (desde `origin/develop` `d94fd49`): implementado `PropertyFeature` + `users/0011`, endpoint `/api/auth/property-features/`, `PropertyFeaturesSelector.tsx` en `dashboard/page.tsx` y `"Qué ofrece el inmueble"` en `properties/[id]/page.tsx`; backend 616 OK, frontend 81/81, `tsc`/`eslint`/`next build` exit `0`; **V-51** Pendiente |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
@@ -92,6 +93,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-17 · Sebas (con Antigravity) · rama `feat/atributos-propiedad` (Bloque 3 · atributos por tipo)
+- **Hecho:** implementado el Bloque 3 de atributos/características por tipo de inmueble (`casa`, `departamento`, `local`, `terreno`; `oficina` fuera de esta migración con arquitectura extensible). Backend: `PropertyFeature` y `Property.features` en `backend/apps/users/models.py`, migración `users/0011` con catálogo base por `RunPython`, `PropertyFeatureSerializer`/`PropertySerializer` (`feature_ids` y validación por `property_type`), `PropertyFeatureListCreateView` en `/api/auth/property-features/` con normalización sin tildes/mayúsculas y 4 pruebas nuevas en `apps/users/tests.py`. Frontend: `frontend/types/property.ts`, `frontend/lib/propertyFeatures.ts` (+ 4 pruebas `node --test`), `frontend/components/PropertyFeaturesSelector.tsx`, integración en `frontend/app/dashboard/page.tsx` y sección `"Qué ofrece el inmueble"` en `frontend/app/properties/[id]/page.tsx`.
+- **Evidencia:** backend SQLite `Ran 616 tests in 278.584s` (`OK`, exit `0`), `makemigrations --check --dry-run` (`No changes detected`, exit `0`); frontend `npm test` `81/81`, `npx tsc --noEmit -p .`, `npx eslint .` y `npm run build` (`16/16` páginas) exit `0`. PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
+- **Falta:** validación visual humana **V-51** (en Pendiente), revisión por Pablo de los archivos compartidos y auditoría §11 antes de abrir PR.
+- **Siguiente paso:** ejecutar `V-51` en interfaz, aplicar `migrate` en la SQLite local antes de probar en navegador y luego correr auditoría §11 en chat nuevo de solo lectura.
 
 ### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de auditoría §11 (PR #30)
 - **Hecho:** resueltos los 5 puntos de la auditoría §11 sobre `050ef22`: (1) `backend/.env.example` actualizado con `MEDIA_PROVIDER=local` y `CLOUDINARY_*`/`SQLITE_DB_PATH` comentados para evitar errores de arranque por variables vacías; (2) restaurada la fila original `D-05` en `docs/handoff/URBANEX_MASTER_CONTEXT.md` §14 manteniendo la resolución como adenda debajo de la tabla; (3) actualizado `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para usar `transaction.on_commit(...)` en almacenamiento local (y registrado **DT-130** en `URBANEX_DEUDA_TECNICA.md` para el borrado previo al `COMMIT` en Cloudinary necesario para revertir BD ante error 503), junto con `test_rollback_after_db_delete_preserves_local_file` en `backend/apps/users/tests.py`; (4) aclaración explícita de claves Jira: **HU-11 = URB-15** (la rama `feat/URB-14-HU-11-ficha-detalle` conserva el prefijo histórico) y **HU-53 = URB-13**; (5) confirmadas localmente las **12 capturas** de **V-47** (`01`–`05`) y **V-48** (`v48-a`–`v48-g`) en `evidence/HU-11/` (no se suben a Git por `.gitignore` y §6).
@@ -3241,3 +3248,21 @@ Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por 
 | e | Sebas | 2026-12-14 | 21:39 | En InterestForm apareció desmarcada por defecto la casilla "Quiero recibir novedades de propiedades en mi correo." y marcada sin correo mostró el error esperado. | evidence/HU-11/v48-e-interes-novedades.png | Aprobado |
 | f | Sebas | 2026-12-14 | 21:44 | En la pestaña Red del navegador al abrir la ficha y cargar el mapa no se registró ninguna llamada a /api/telemetry/. | evidence/HU-11/v48-f-sin-telemetria.png | Aprobado |
 | g | Sebas | 2026-12-14 | 21:50 | Agenda, Disponibilidad y Oportunidades mantuvieron PageLayout y PageHeader alineados, navegando directo por SiteNav (Panel del agente) sin enlace redundante "← Volver al panel". | evidence/HU-11/v48-g-navegacion-panel.png | Aprobado |
+
+
+### V-51 · Bloque 3 — Atributos por tipo en formulario interno y ficha pública (P-03)
+
+Validación: **Pendiente** (solo una persona puede completarla y aprobarla).
+
+**Pasos y resultado esperado (carpeta de evidencias: `evidence/atributos-propiedad/`):**
+- **a)** En `/dashboard` al crear o editar una propiedad tipo **Departamento**, verificar que aparecen 5–8 chips rápidos sugeridos (ej. *Ascensor*, *Balcón*, *Bodega*, *Guardianía 24/7*, *Parqueadero visitas*, *Pet-friendly*) y al cambiar a **Casa** o **Terreno** cambian los chips sugeridos y se retiran atributos incompatibles con aviso. Evidencia sugerida: `evidence/atributos-propiedad/V-51-a-chips-tipo.png`.
+- **b)** En el combobox de búsqueda, escribir un atributo nuevo (ej. *Sauna privado*) y pulsar `+ Agregar "Sauna privado"`: queda seleccionado inmediatamente; al buscar luego con distinta grafía/tildes (ej. `SAUNA privado`) reutiliza el existente sin duplicar. Evidencia sugerida: `evidence/atributos-propiedad/V-51-b-agregar-personalizado.png`.
+- **c)** Verificar que el acordeón `"Ver más por categoría"` inicia colapsado y al expandirlo agrupa los atributos restantes por categoría. Evidencia sugerida: `evidence/atributos-propiedad/V-51-c-acordeon-categorias.png`.
+- **d)** Guardar la propiedad y abrir su ficha pública `/properties/<id>`: debajo de `"Características principales"` aparece la sección `"Qué ofrece el inmueble"` con los atributos guardados como badges en tonos `slate`/`blue`. Evidencia sugerida: `evidence/atributos-propiedad/V-51-d-ficha-que-ofrece.png`.
+
+| Punto | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
+|---|---|---|---|---|---|---|
+| a | | | | | | Pendiente |
+| b | | | | | | Pendiente |
+| c | | | | | | Pendiente |
+| d | | | | | | Pendiente |

@@ -7,6 +7,7 @@ from .views import (
     PasswordResetConfirmView,
     PasswordResetRequestView,
     PropertyDetailView,
+    PropertyFeatureListCreateView,
     PropertyImageViewSet,
     PropertyListCreateView,
     PropertyPublicationRequirementsView,
@@ -46,6 +47,7 @@ urlpatterns = [
     path("users/<int:pk>/resend-activation/", UserResendActivationView.as_view(), name="user-resend-activation"),
     path("properties/", PropertyListCreateView.as_view(), name="property-list-create"),  # <-- Agregada esta ruta
     path("properties/mine/", MyPropertiesView.as_view(), name="my-properties"),
+    path("property-features/", PropertyFeatureListCreateView.as_view(), name="property-features"),
     path("properties/<int:pk>/", PropertyDetailView.as_view(), name="property-detail"), #No aparece la ruta por error
     path("properties/<int:pk>/publish/", PropertyPublishView.as_view(), name="property-publish"),
     path("properties/<int:pk>/withdraw/", PropertyWithdrawalView.as_view(), name="property-withdraw"),
