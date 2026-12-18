@@ -18,18 +18,34 @@ export default function PropertyOffersSection({ features }: PropertyOffersSectio
   const visibleFeatures = hasOverflow && !expanded ? features.slice(0, INITIAL_LIMIT) : features;
 
   return (
-    <section aria-labelledby="property-offers" className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 id="property-offers" className="text-sm font-bold text-slate-900">
-        Qué ofrece el inmueble
-      </h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
+    <section
+      aria-labelledby="property-offers"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6"
+    >
+      <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <h2 id="property-offers" className="text-base font-bold text-slate-900">
+          Qué ofrece el inmueble
+        </h2>
+        <span className="text-xs text-slate-500">
+          {features.length} {features.length === 1 ? "atributo" : "atributos"}
+        </span>
+      </div>
+      <ul
+        className={`grid gap-2.5 ${
+          visibleFeatures.length === 4
+            ? "grid-cols-2"
+            : visibleFeatures.length >= 3
+              ? "grid-cols-2 sm:grid-cols-3"
+              : "grid-cols-1 sm:grid-cols-2"
+        }`}
+      >
         {visibleFeatures.map((feature) => (
           <li
             key={feature.id}
-            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 sm:text-sm"
           >
-            <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" aria-hidden="true" />
-            {feature.name}
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden="true" />
+            <span className="min-w-0 leading-snug">{feature.name}</span>
           </li>
         ))}
       </ul>
@@ -38,7 +54,7 @@ export default function PropertyOffersSection({ features }: PropertyOffersSectio
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="mt-3 text-xs font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
         >
           {expanded ? "Ver menos" : `Ver los ${features.length} atributos`}
         </button>

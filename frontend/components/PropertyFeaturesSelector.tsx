@@ -124,6 +124,10 @@ export default function PropertyFeaturesSelector({
     () => groupRemainingFeaturesByCategory(catalog, quickPickIds),
     [catalog, quickPickIds],
   );
+  const remainingCount = useMemo(
+    () => categoryGroups.reduce((sum, group) => sum + group.items.length, 0),
+    [categoryGroups],
+  );
 
   const selectedFeatures = useMemo(
     () => catalog.filter((item) => selectedSet.has(item.id)),
@@ -516,7 +520,10 @@ export default function PropertyFeaturesSelector({
                 onClick={() => setAccordionOpen((prev) => !prev)}
                 className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-blue-700"
               >
-                <span>Ver más por categoría</span>
+                <span>
+                  Ver más por categoría{" "}
+                  <span className="font-normal text-slate-500">({remainingCount})</span>
+                </span>
                 <svg
                   className={`h-4 w-4 text-slate-500 transition-transform ${accordionOpen ? "rotate-180" : ""}`}
                   viewBox="0 0 24 24"

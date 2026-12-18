@@ -48,13 +48,15 @@ export default function PropertyLocationMap({ latitude, longitude, title, locati
   }, []);
 
   return <section aria-labelledby="property-location">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="property-location" className="text-xl font-bold text-slate-900">Ubicación</h2>
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+      <div>
+        <h2 id="property-location" className="text-base font-bold text-slate-900">Ubicación</h2>
+        <p className="mt-0.5 text-xs text-slate-500">{location}</p>
+      </div>
       {position && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(position.join(","))}`}
-        target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-blue-700 hover:underline">Abrir en Google Maps</a>}
+        target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-blue-700 hover:underline">Abrir en Google Maps</a>}
     </div>
-    <p className="mt-2 text-sm text-slate-600">{location}</p>
-    <div ref={container} className="relative z-0 mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+    <div ref={container} className="relative z-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
       {!position ? <p className="p-6 text-sm text-slate-500">Ubicación en el mapa no disponible.</p>
         : visible ? <LocationMap position={position} title={title} />
         : <div className="h-72 sm:h-96" aria-hidden="true" />}
