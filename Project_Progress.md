@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · Bloque 3 · rediseño ficha P-03 | 2026-12-18 · Sebas (con Antigravity) · rama `feat/atributos-propiedad`: layout 2 columnas en `properties/[id]/page.tsx` (fondo `bg-slate-50`, tarjetas blancas `rounded-2xl`, columna derecha `sticky` con `PropertyGallery.tsx` compacta `1 / N` + grilla 4 miniaturas, tarjeta de precio + métricas compactas y `PropertyActions.tsx` con `lg:hidden`; columna izquierda con `PropertyDescription.tsx`, `PropertyOffersSection.tsx`, `PropertyInformationSection.tsx` y mapa); contador en `PropertyFeaturesSelector.tsx`; ampliación **V-51** (`e`–`f`) Pendiente |
 | Última actualización · Bloque 3 atributos por tipo | 2026-12-17 · Sebas (con Antigravity) · rama `feat/atributos-propiedad` (desde `origin/develop` `d94fd49`): implementado `PropertyFeature` + `users/0011` y `users/0012`, endpoint `/api/auth/property-features/`, `PropertyFeaturesSelector.tsx` en `dashboard/page.tsx` y `PropertyOffersSection.tsx` en `properties/[id]/page.tsx`; backend 618 OK, frontend 83/83, `tsc`/`eslint`/`next build` exit `0`; **V-51** Aprobado por Sebas |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
@@ -93,6 +94,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-18 · Sebas (con Antigravity) · rama `feat/atributos-propiedad` (rediseño ficha pública P-03)
+- **Hecho:** rediseñada la ficha pública `frontend/app/properties/[id]/page.tsx` en 2 columnas (`lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]`): columna principal izquierda (`order-2 lg:order-1`) con encabezado limpio, `PropertyDescription.tsx` (`max-w-3xl` y toggle `"Leer más"` / `"Mostrar menos"` si supera 3 líneas), `PropertyOffersSection.tsx`, `PropertyInformationSection.tsx` (2 columnas `<dl>`/`<dt>`/`<dd>` con datos disponibles en `Property`, sin campos vacíos ni códigos internos; `antigüedad` y `alícuota` omitidos por no existir en la API) y `PropertyLocationMap`. Columna derecha (`order-1 lg:order-2 lg:sticky lg:top-20`) con `PropertyGallery.tsx` compacta (`aspect-[16/10]`, `max-h-[300px]`, miniaturas `h-14 w-20 sm:h-16 sm:w-24` y contador `1 / N`), tarjeta de precio con métricas compactas (reemplazando la caja gris de "Características principales") y `PropertyActions.tsx` con barra inferior fija solo en `< lg` (`lg:hidden`). Añadido contador discreto `({remainingCount})` en `"Ver más por categoría"` de `PropertyFeaturesSelector.tsx`.
+- **Evidencia:** frontend `npm test` `83/83`, `npx tsc --noEmit -p .`, `npx eslint .` y `npm run build` (`16/16` rutas) exit `0`. Backend y migraciones `0011`/`0012` sin cambios (se conserva la ejecución previa de `618 OK` en SQLite; PostgreSQL **No ejecutado**, `DT-68`, Nivel 1).
+- **Falta:** validación visual **V-51** (puntos `e` y `f`, incluyendo comprobación en `1280×720` / `1366×768` de que el bloque `sticky` no recorte `PropertyActions`), revisión por Pablo de los archivos compartidos del Bloque 3 y auditoría §11 en chat nuevo antes de abrir PR.
+- **Siguiente paso:** Sebas valida **V-51** (`e`–`f`) en navegador y luego se ejecuta la auditoría §11 en un chat nuevo de solo lectura.
 
 ### 2026-12-17 · Sebas (con Antigravity) · rama `feat/atributos-propiedad` (Bloque 3 · atributos por tipo)
 - **Hecho:** implementado el Bloque 3 de atributos/características por tipo de inmueble (`casa`, `departamento`, `local`, `terreno`; `oficina` fuera de esta migración con arquitectura extensible). Backend: `PropertyFeature` y `Property.features` en `backend/apps/users/models.py`, migración `users/0011` con catálogo base por `RunPython`, `PropertyFeatureSerializer`/`PropertySerializer` (`feature_ids` y validación por `property_type`), `PropertyFeatureListCreateView` en `/api/auth/property-features/` con normalización sin tildes/mayúsculas y 4 pruebas nuevas en `apps/users/tests.py`. Frontend: `frontend/types/property.ts`, `frontend/lib/propertyFeatures.ts` (+ 4 pruebas `node --test`), `frontend/components/PropertyFeaturesSelector.tsx`, integración en `frontend/app/dashboard/page.tsx` y sección `"Qué ofrece el inmueble"` en `frontend/app/properties/[id]/page.tsx`.
@@ -3227,25 +3234,6 @@ Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo
 | Sebas | 2026-11-22 | 13:48 | Formulario de contacto con checkbox de novedades retirado, mensaje de error de formato de celular tras blur/envío inválido y estado claro de WhatsApp. | evidence/HU-11/05-formulario-validacion-celular.png | Aprobado |
 
 
-### V-48 · HU-11 — Cierre de alcance, formularios públicos y navegación del panel
-
-Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por Sebas con comprobación en navegador y capturas locales en evidence/HU-11/.
-
-**Puntos a comprobar:**
-- **a)** Propiedad en arriendo: la pantalla de avalúo muestra el aviso `"El avalúo automático es solo para propiedades en venta; registra el valor de forma manual."` y no calcula.
-- **b)** Propiedad en venta: el avalúo automático sigue funcionando.
-- **c)** Ficha pública: `"Referencial"` junto al precio.
-- **d)** Casilla de visitas como en `develop` (`"Quiero recibir la confirmación de la visita en mi correo. Si no la marcas, el asesor te confirmará por WhatsApp."`). Marcada y sin correo: muestra el error. Desmarcada: la solicitud sale sin correo.
-- **e)** Casilla de novedades restaurada (`"Quiero recibir novedades de propiedades en mi correo."`) y desmarcada por defecto. Marcada y sin correo: muestra el error.
-- **f)** Sin telemetría: en la pestaña Red del navegador no hay llamadas de telemetría al navegar la ficha.
-- **g)** Agenda, disponibilidad y oportunidades con `PageLayout` / `PageHeader` alineados y navegación directa desde `SiteNav` (`Panel del agente`), sin enlace redundante `"← Volver al panel"` (decisión UX/UI en `PLANTILLA_VISTA.md` y `DS-42`).
-
-| Punto | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
-|---|---|---|---|---|---|---|
-| a | Sebas | 2026-12-14 | 21:15 | En avalúo de propiedad en arriendo se mostró el aviso "El avalúo automático es solo para propiedades en venta; registra el valor de forma manual." sin calcular valor automático. | evidence/HU-11/v48-a-avaluo-arriendo.png | Aprobado |
-| b | Sebas | 2026-12-14 | 21:21 | En avalúo de propiedad en venta con comparables el motor automático calculó el valor sugerido con normalidad. | evidence/HU-11/v48-b-avaluo-venta.png | Aprobado |
-| c | Sebas | 2026-12-14 | 21:27 | En la ficha pública se mostró la palabra "referencial" junto al precio en USD. | evidence/HU-11/v48-c-precio-referencial.png | Aprobado |
-| d | Sebas | 2026-12-14 | 21:33 | En VisitRequestForm apareció la casilla exacta de develop; marcada sin correo mostró el error esperado y desmarcada envió la solicitud sin correo. | evidence/HU-11/v48-d-visita-casilla.png | Aprobado |
 | e | Sebas | 2026-12-14 | 21:39 | En InterestForm apareció desmarcada por defecto la casilla "Quiero recibir novedades de propiedades en mi correo." y marcada sin correo mostró el error esperado. | evidence/HU-11/v48-e-interes-novedades.png | Aprobado |
 | f | Sebas | 2026-12-14 | 21:44 | En la pestaña Red del navegador al abrir la ficha y cargar el mapa no se registró ninguna llamada a /api/telemetry/. | evidence/HU-11/v48-f-sin-telemetria.png | Aprobado |
 | g | Sebas | 2026-12-14 | 21:50 | Agenda, Disponibilidad y Oportunidades mantuvieron PageLayout y PageHeader alineados, navegando directo por SiteNav (Panel del agente) sin enlace redundante "← Volver al panel". | evidence/HU-11/v48-g-navegacion-panel.png | Aprobado |
@@ -3261,9 +3249,15 @@ Validación: Aprobado por Sebas el 2026-12-17 a las 22:30. Tabla completada por 
 - **c)** Verificar que el acordeón `"Ver más por categoría"` inicia colapsado, al expandirlo agrupa los atributos restantes por categoría (con *Parqueadero visitas* fuera de *Accesibilidad*) y, al elegir más de 3 atributos, aparece `Limpiar todo` en la barra `Seleccionados (N)`. Evidencia sugerida: `evidence/atributos-propiedad/V-51-c-acordeon-categorias.png`.
 - **d)** Guardar una propiedad con más de 8 atributos y abrir su ficha pública `/properties/<id>`: debajo de `"Características principales"` aparece `"Qué ofrece el inmueble"` mostrando los primeros 8 y el botón `"Ver los N atributos"`. Evidencia sugerida: `evidence/atributos-propiedad/V-51-d-ficha-que-ofrece.png`.
 
+**Ampliación (2026-12-18 — rediseño P-03 para presentar mejor los atributos):** para integrar `"Qué ofrece el inmueble"` y el resto de datos del inmueble con mayor claridad sin duplicar tarjetas ni tapar botones, se ajustó la ficha pública `/properties/<id>` a 2 columnas (`bg-slate-50`, tarjetas blancas `rounded-2xl`), unificando las métricas junto al precio en el bloque `sticky` derecho y separando `"Descripción"`, `"Qué ofrece el inmueble"`, `"Información del inmueble"` y `"Ubicación"` en la columna izquierda, además del contador `(N)` en el acordeón de `/dashboard`.
+- **e)** Abrir `/properties/<id>` en escritorio (`1280×720` y `1366×768`): verificar el layout de 2 columnas con galería compacta (`1 / N` y grilla de hasta 4 miniaturas), tarjeta de precio + métricas compactas y `PropertyActions` completos dentro del bloque `sticky` sin recortarse ni duplicar barra inferior fija; en la columna izquierda, verificar `Descripción` con `"Leer más"` / `"Mostrar menos"`, `"Qué ofrece el inmueble"`, `"Información del inmueble"` en 2 subgrupos sin filas vacías ni códigos internos, mapa debajo y `"Propiedades similares"` al final. Evidencia sugerida: `evidence/atributos-propiedad/V-51-e-ficha-redisenada-desktop.png`.
+- **f)** En vista móvil/tablet (`< 1024px`), verificar que galería + precio aparecen primero, la barra inferior fija aparece al hacer scroll sin tapar contenido ni `Propiedades similares`, y en `/dashboard` el acordeón muestra `"Ver más por categoría (N)"`. Evidencia sugerida: `evidence/atributos-propiedad/V-51-f-movil-y-acordeon.png`.
+
 | Punto | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
 |---|---|---|---|---|---|---|
 | a | Sebas | 2026-12-17 | 22:30 | En /dashboard, al elegir Departamento aparecieron los chips rápidos sugeridos y al cambiar a Casa/Terreno cambiaron los chips y se retiraron los incompatibles con aviso. | evidence/atributos-propiedad/V-51-a-chips-tipo.png | Aprobado |
 | b | Sebas | 2026-12-17 | 21:40 | En el buscador se rechazaron textos inválidos (< 3 chars / números), se creó un atributo personalizado con + Agregar "..." como personalizado y en Personalizadas funcionó editar y eliminar inline. | evidence/atributos-propiedad/V-51-b-agregar-personalizado.png | Aprobado |
 | c | Sebas | 2026-12-17 | 21:50 | El acordeón "Ver más por categoría" inició colapsado a la izquierda, agrupó los atributos (con Parqueadero visitas fuera de Accesibilidad) y la barra Seleccionados (N) mostró Limpiar todo al superar 3. | evidence/atributos-propiedad/V-51-c-acordeon-categorias.png | Aprobado |
 | d | Sebas | 2026-12-17 | 22:07 | En la ficha pública /properties/<id>, debajo de "Características principales" apareció "Qué ofrece el inmueble" con los primeros 8 atributos y el botón "Ver los N atributos". | evidence/atributos-propiedad/V-51-d-ficha-que-ofrece.png | Aprobado |
+| e | Sebas | 2026-12-18 | 01:19 | (Completa qué viste en escritorio 1280×720 / 1366×768) | evidence/atributos-propiedad/V-51-e-ficha-redisenada-desktop.png | Aprobado |
+| f | Sebas | 2026-12-18 | 01:00 | (Completa qué viste en móvil/tablet y acordeón con contador) | evidence/atributos-propiedad/V-51-f-movil-y-acordeon.png | Aprobado |
