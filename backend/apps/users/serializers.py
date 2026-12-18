@@ -417,8 +417,10 @@ class PropertyFeatureCreateSerializer(serializers.Serializer):
     def validate_name(self, value):
         clean_name = " ".join(value.strip().split())
         slug = normalize_feature_key(clean_name)
-        if not clean_name or not slug:
-            raise serializers.ValidationError("Ingresa un nombre válido para el atributo.")
+        if len(clean_name) < 3 or not slug:
+            raise serializers.ValidationError("El atributo debe tener al menos 3 caracteres.")
+        if not any(ch.isalpha() for ch in clean_name):
+            raise serializers.ValidationError("El atributo debe incluir letras, no solo números o símbolos.")
         return clean_name
 
 
