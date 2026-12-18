@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#1–#5): 3 pruebas nuevas (consola/Resend de activación y reset en cuenta desactivada), 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización · lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**, 5 hallazgos no bloqueantes); nuevo **DT-194** (posible carrera entre el rechazo de un documento y el cierre en PostgreSQL; P3, Potencial, sin corregir); nota en **DS-57** (rechazado y vencido a la vez se muestra "Rechazado"; constancia del aviso a Sebas sobre `apps/documents`). DT-195 a DT-198 siguen reservados para el lote 9 |
 | Última actualización · lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 (V-133 a V-138, Pablo, 2026-12-15) registrada, 6 de 6 Aprobado; **DT-164** (venta) y **DT-172** **Resuelto**; nota en **DS-57**; nuevos **DT-191** (ancla en la URL al recargar I-06A), **DT-192** (aviso de Perdida bloqueada sin contexto) y **DT-193** (texto fijo "Vendido o Arrendado" al cerrar), los tres P3 y sin corregir por decisión de Pablo |
 | Última actualización · lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): nueva **DS-57** (decisiones de Pablo para HU-37 y HU-39; HU-39 = URB-43); **DT-164** y **DT-172** Resuelto en código, validación Pendiente (V-134 a V-136); nuevos **DT-189** ("Alertas de documentos" sin enlace en el menú) y **DT-190** (fecha UTC en el requisito de corretaje al publicar; responsable Sebas). DT-191 a DT-198 siguen reservados para el lote 9 |
@@ -21,6 +22,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Última actualización · lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevo **DT-169** (colores de estado, la parte del catálogo para Sebas, y control para adjuntar en I-06A; último ID del rango DT-140..169 de Pablo, hay que acordar uno nuevo con Sebas); notas en **DT-167** (la ficha ya oculta los formularios con el inmueble Reservado) y **DT-168** (también "RF-07", "HU-37" y "HU-42" en avisos visibles). Fallo de V-107 (descarga de versiones reemplazadas) corregido en código; sin DT nuevo |
 | Última actualización · lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva **DS-53** (decisiones de Pablo para HU-35, HU-36, DT-163 y DT-158); nuevos **DT-164** (bloqueo documental para HU-37), **DT-165** (subida y descarga sin renovar el token), **DT-166** (retirar un inmueble Reservado; responsable Sebas) **DT-167** (portal con inmueble Reservado, para HU-11, HU-13 y HU-14) y **DT-168** (código de HU en textos que ve el usuario; sin corregir); notas en **DT-31**, **DT-158** y **DT-163** (resueltos en código; validación Pendiente) y en **C-09** (resuelta por DS-53) |
 | Última actualización · auditoría del PR #26 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: DT-154 **Resuelto** (V-98, V-99 y `MarkLostApiTests`; corrección C-5); nuevo **DT-163** (P2, aviso al asesor de la visita al marcar Perdida; decisión de Pablo sobre O-1) |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización · hallazgos de la auditoría del PR #24 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`, después de integrar `origin/develop` `c420e56` (PR #24): nuevo **DT-160** (motivo de retiro visible para cualquier usuario con sesión; responsable Sebas) y nueva **C-11** (visitas y oportunidades al retirar una propiedad Reservada), que da ID a la pregunta pendiente de HU-09 sin ID |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: nueva **DS-52** (reglas de HU-33, HU-31, HU-21 y HU-23, respuestas de Pablo a la Fase 0), nuevo **DT-158** (Perdida con reserva, para HU-35) y nota en **DT-154** (resuelto en código; validación Pendiente) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -689,6 +694,25 @@ IDs DT-121, DT-122 y DT-123 comprobados tras git fetch origin en develop, la ram
 | DT-123 | Tamaño de página 20 duplicado: PropertyCatalogPagination.page_size en backend/apps/users/views.py y cálculo del total de páginas con 20 en frontend/app/properties/page.tsx | Confirmado (lectura de ambos archivos) | Acordar una fuente del tamaño de página o incluirlo en el contrato en un avance posterior; mantener compatibilidad del listado | Cambiar el tamaño desde una sola fuente y comprobar que navegación, conteo y última página siguen coherentes mediante prueba de contrato |
 
 **Referencia de aceptación vigente:** decisión de Pablo, 2026-11-13, auditoría §11 del PR #27: contexto maestro, DS-16 y ampliaciones; Anexo 2 **POR CONFIRMAR**. HU-10 en Pruebas, sin sumar puntos. DT-92 permanece Resuelto por check sin cambios y pruebas de Documents registradas en Estándares §4. Esta actualización no modifica código, migraciones o datos.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+No se crean IDs ni se cierran riesgos globales por este fix. La reproducción confirmó codificación MIME de consola, no token incorrecto; users/serializers.py añade una URL copiable solo al backend de consola. Resend y el protocolo JWT permanecen iguales. Las pruebas de D-05/precisión del mismo segundo se conservan y ejecutan; PostgreSQL No ejecutado (DT-68).
+
+Pregunta de política detectada y no redefinida aquí: hoy varios enlaces pueden coexistir hasta su vencimiento; completar el cambio anula todos. La alternativa de permitir únicamente el último requiere confirmación y alcance sobre views.py. [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) recomienda caducidad, uso único y protección contra solicitudes automatizadas, sin imponer aquí esa alternativa. No se afirma cobertura global contra abuso. Según aclaración de Sebas, la clave escrita en la conversación era ficticia; no se registra una credencial real ni se lee .env.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+Se autorizaron tres plantillas Django con autoescape para activación/recuperación y se conserva alternativa de texto, protocolo de tokens y política JWT. No se crean IDs, dependencias, migraciones ni decisiones de negocio. La presentación en navegador no equivale a compatibilidad verificada en todos los clientes de correo: comprobación humana con Resend Pendiente. El reporte de Sebas sobre recepción previa corresponde al texto anterior. PostgreSQL No ejecutado (DT-68). No se cierra seguridad global ni se resuelve por este cambio la pregunta sobre permitir únicamente el último enlace.
+
+
+### Fix HU-44/HU-46 — cierre documental e integración (2026-11-16)
+
+La excepción puntual de Sebas de nombre fix/ y alcance compartido HU-44/HU-46 se registra en Progress y Estado, sin editar AGENTS ni crear DS/DT nuevo. Motivo: corregir presentación de enlaces de recuperación y unificar HTML de correos de activación/recuperación ya implementados. Gitflow no obliga a este prefijo ni prohíbe nuevas ramas posteriores al merge; es la convención explícita elegida para el ajuste. No se cierran riesgos globales; PostgreSQL No ejecutado (DT-68).
+
+
 # Actualización aditiva HU-11 — 2026-11-16
 
 Última actualización HU-11: 2026-11-16, rama `feat/URB-14-HU-11-ficha-detalle`. Sin IDs nuevos.

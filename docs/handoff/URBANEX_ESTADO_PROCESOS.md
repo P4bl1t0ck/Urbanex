@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#1–#5): 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 completa, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15; V-137 con nota); criterios de HU-37 (venta) y HU-39 **Validados**; las dos siguen en **Pruebas** hasta la auditoría §11 y el merge; observaciones en DT-191 a DT-193 |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas casillas explícitas de `InterestForm` y `VisitRequestForm` como en `develop`; `PageLayout`/`PageHeader` sin enlace redundante `"← Volver al panel"` (`DS-42`, `PLANTILLA_VISTA.md`); **V-48** (`a`–`g`) **Aprobado** por Sebas en `Project_Progress.md`; suite 493 OK en SQLite y frontend 60/60 en verde (Estándares §4); HU-11 sigue en **Pruebas** hasta el merge del PR |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: HU-37 pasa a **Pruebas** (nota del lote 9 en su sección); nueva sección **HU-39** (URB-43) en **Pruebas** (DS-57); nota en HU-40 (el cierre ya revisa los documentos, DT-172); validación visual Pendiente (V-133 a V-138) |
@@ -18,6 +19,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · HU-35: V-104 a V-106 Aprobado (Pablo, 2026-12-01). HU-36: V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente. HU-29: V-110 a V-112 Aprobado. HU-35 y HU-36 siguen en **Pruebas** |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nuevas secciones **HU-35** y **HU-36** (EP-6, PROC-06) en **Pruebas** (DS-53); notas en HU-29 (secuencia completa, repetición V-110 a V-112), HU-31 (DT-158 y DT-163), HU-33 (documentos de la oportunidad, DT-31) y HU-19 (409 con el inmueble Reservado); validación visual Pendiente (V-104 a V-112) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: validación visual de HU-33, HU-31, HU-21 y HU-23 **Aprobado** por Pablo (V-96 a V-103); las cuatro siguen en **Pruebas** hasta la auditoría §11 y el merge del PR #26 (notas añadidas, sin borrar filas) |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-09 pasa a **Listo** (nota aditiva en la sección HU-09; la fila resumen de Sebas no se reescribe) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: nuevas secciones **HU-33** y **HU-31** (EP-5), **HU-21** y **HU-23** (EP-4) en **Pruebas** (DS-52); validación visual Pendiente (V-96 a V-103); nota en HU-30 (Perdida tampoco admite interacciones) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -998,6 +1003,30 @@ La respuesta documental a los hallazgos de horas y referencia de aceptación que
 **Decisión de Pablo, 2026-11-13, auditoría §11 del PR #27:** para HU-10 se acepta como referencia de criterios el backlog del contexto maestro (filtros combinados, paginación, estados visibles y SEO), DS-16 y las ampliaciones aprobadas; el cotejo con el Anexo 2 queda **POR CONFIRMAR**, como en el lote 2. Esta decisión prevalece sobre las aclaraciones anteriores que lo descartaban como pendiente; no se crea un DS aquí, pues Pablo lo registra en su PR.
 
 HU-10 permanece **Pruebas**; no pasa a Listo ni suma sus 5 puntos como completados. Reservado humano se verifica con HU-35; la falta de prueba automática de renderizado se registra en DT-121, sin implementar reservas aquí. SEO/canonical y tamaño de página duplicado quedan registrados en DT-122 y DT-123. Las notas anteriores de Anexo 2 pendiente se leen como POR CONFIRMAR según la decisión de Pablo.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+Ajuste de presentación de la recuperación: línea copiable de URL original en console + backend console de Django; el token no cambia. Resend conserva envío sin imprimir token. Nueve regresiones nuevas de entrega, copia del enlace, uso único, caducidad exacta, enlaces pendientes, JWT vencidos, sesión al solicitar y neutralidad ante fallo; también se ejecutan los casos existentes de invalidación de JWT dentro del mismo segundo. Resultados reales en Estándares §4. No se modifica el estado global de HU-46 ni validaciones anteriores; la comprobación humana específica y la entrega Resend real quedan Pendiente. Sin cambios de modelos, configuración o base habitual.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+Presentación HTML compartida para activación y recuperación dentro de HU-46; no se cambian endpoints, reglas o estado global de la historia. Resend recibe las dos partes text/html y Django mantiene alternativa de texto con HTML; consola conserva enlaces copiables. Nuevas pruebas comprueban enlaces exactos y nombres escapados; se mantienen las pruebas de JWT/caducidad. Sebas informó que Resend con texto funcionó; HTML nuevo en cliente de correo y entrega real siguen Pendiente. Resultados en Estándares §4.
+
+
+**Reporte posterior (2026-11-16):** según Sebas, el ajuste funciona y autoriza sus commits. Se conserva como reporte humano sin ampliar los casos observados ni modificar automáticamente estados de HU o V-xx; revisión formal y auditoría del nuevo PR siguen pendientes. Código en dff0eb6, a9e0d1e y 3984e79; sin push en este paso.
+
+
+### Fix compartido HU-44/HU-46 — alcance vigente (2026-11-16)
+
+**Decisión específica de Sebas (2026-11-16):** este trabajo se presenta como corrección posterior al merge del componente de correos de cuenta, con alcance compartido HU-44/URB-02 (activación) y HU-46/URB-04 (recuperación, consola y regresiones JWT). No se vuelven a implementar ni se reabren automáticamente las historias originales. Sebas autorizó renombrar la rama local de feat/URB-04-HU-46-correo-consola a **fix/URB-02-04-HU-44-46-correos**, como excepción puntual al nombre feat y a una historia por rama de AGENTS.md §5. No se modifica AGENTS.md ni se establece una excepción general para otros trabajos.
+
+**Criterio de flujo:** se usa fix/ por la naturaleza correctiva de este ajuste sobre funcionalidades ya integradas, no porque Gitflow prohíba crear otra rama de desarrollo después de un merge. El [modelo original de Gitflow](https://nvie.com/posts/a-successful-git-branching-model/) permite nombres de ramas de trabajo distintos de los reservados; hotfix corresponde a reparaciones urgentes desde master/producción. Este trabajo nace de develop y su PR debe volver a develop; no es un hotfix de producción. Los nombres de rama antiguos en registros de ejecución/commits se conservan como historial. Los cinco commits originales se mantuvieron sin reescritura ni force push.
+
+La excepción registra el alcance real del PR, no una nueva historia o cambio de aceptación global. Se mantiene el reporte de funcionamiento de Sebas y las validaciones previas sin inventar observaciones, hora de ejecución o evidencia. Auditoría del fix Pendiente. Develop 6e0caca ya incluido; pull sin cambios.
+
+
 # Actualización aditiva HU-11 — 2026-11-16
 
 Última actualización HU-11: 2026-11-16. Rama `feat/URB-14-HU-11-ficha-detalle`, base `origin/develop` `6e0caca`. Estado: **Pruebas**; validación humana **Pendiente**. No suma puntos.

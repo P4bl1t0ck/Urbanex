@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#1–#5): 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |
@@ -20,6 +21,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · §5E: **2/4 criterios validados** (HU-35 con V-104 y V-105 Aprobado por Pablo, 2026-12-01); HU-36 con V-107 Fallido (corregido en código, por repetir) y V-108 Pendiente; V-110 a V-112 Aprobado; sigue 0/2 HU · 0/6 pts hasta la auditoría §11 y el merge |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva §5E (EP-6, HU-35 y HU-36; DS-53): **4/4 criterios implementados y verificados, 0/4 validados** (V-104 a V-108 Pendiente); **0/2 HU · 0/6 pts** completas (Pruebas). HU-29 sigue Listo; la repetición de V-91 a V-93 (V-110 a V-112) se registra en §5E |
 | Última actualización lotes 5 y 6 · Ronda 9 y auditoría del PR #26 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: correcciones C-1 a C-3 de la auditoría §11 del PR #26; EP-5 validado (lotes 5 y 6) **14/20 = 70 %** (V-96 a V-99) y EP-4 §5D 2/2 validados (V-100 a V-103); HU-21, HU-23, HU-31 y HU-33 siguen en Pruebas hasta el merge |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: EP-2, HU-09 en **Listo** tras el merge del PR #24: **1/10 HU · 2/33 pts (6,1 %)** completas en `develop` (nota aditiva bajo la actualización EP-2/HU-09) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §5 (EP-5), HU-31 y HU-33 implementadas y verificadas: **14/20 implementado y verificado**, validado sin cambio (10/20; V-96 a V-99 Pendiente); nueva §5D (HU-21 y HU-23 de EP-4, V-100 a V-103 Pendiente). HU completas y puntos sin cambio: las cuatro en **Pruebas** (DS-52) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -571,6 +576,23 @@ La SQLite de trabajo no se migró: showmigrations devuelve pendientes documents.
 ### HU-10 — correcciones documentales PR #27 (2026-11-13)
 
 HU-10/URB-16 sigue **Pruebas**, con 5 puntos de estimación y **0 puntos completados atribuibles a HU-10**; no se alteran porcentajes ni totales históricos de otras historias. El catálogo entregado es la primera parte; falta Reservado humano con HU-35. Deudas DT-121..123 registradas. Referencia aceptada por Pablo: contexto maestro/DS-16/ampliaciones; Anexo 2 POR CONFIRMAR.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+Corrección de presentación dentro de HU-46 / URB-04: enlace legible en consola y regresiones de recuperación/JWT, sin nueva funcionalidad, estimación o puntos completados. No cambia el estado previo de HU-46 ni los porcentajes de EP-1. Prueba humana del ajuste y entrega real Resend Pendiente; evidencia automática en Estándares §4.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+Ampliación autorizada de presentación para los correos de activación y recuperación, con una base visual reutilizable. Sin nueva HU, cambio de estimación, puntos o estado. La comprobación humana del HTML está Pendiente; el reporte previo de Sebas de recepción de texto por Resend no se extrapola al HTML nuevo.
+
+
+### Fix HU-44/HU-46 — cierre documental e integración (2026-11-16)
+
+Corrección compartida de correos de HU-44/URB-02 y HU-46/URB-04 ya integradas. Sebas autorizó excepcionalmente fix/URB-02-04-HU-44-46-correos. No se crea HU, se cambia su estado, se reabre aceptación ni se suman puntos; es seguimiento del fix posterior al merge. Develop 6e0caca ya incluido, pull sin cambios.
+
+
 # Actualización aditiva HU-11 — 2026-11-16
 
 Última actualización HU-11: 2026-11-16. URB-14 / EP-3 en **Pruebas** en `feat/URB-14-HU-11-ficha-detalle`, sin commit ni integración. Galería y ficha ampliadas sobre la página existente. Validación humana **Pendiente**; criterios literales del Anexo 2 **POR CONFIRMAR**. No se modifica el porcentaje ni los puntos completados. Ver sección HU-11 de Estado de procesos y pasos pendientes en Project_Progress.
