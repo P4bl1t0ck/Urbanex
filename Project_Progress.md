@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · URB-16 Bloque 2 (integración `develop` `d94fd49`, V-50 Aprobado) | 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp`: integrado `origin/develop` (`d94fd49`, PR #30 HU-11) conservando `HomeSearch.tsx` y `page.tsx`; backend **613 OK** en SQLite y frontend **77/77**, `build`, `tsc`, `eslint` en `0` (Estándares §4); V-50 **Aprobado** por Sebas; listo para commit del merge, push, auditoría §11 y PR |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
@@ -92,6 +93,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp` · integración de `origin/develop` (`d94fd49`) y cierre previo a auditoría §11
+- **Hecho:** integrado `origin/develop` (`d94fd49`, incluye PR #30 HU-11, PR #31 lote 8, PR #32 motor y PR #34 lote 9) en `feat/URB-16-buscador-inicio-whatsapp`, conservando `frontend/components/HomeSearch.tsx` y `frontend/app/page.tsx` de esta rama y resolviendo de forma aditiva los conflictos en los 7 archivos de documentación (`Project_Progress.md` y `docs/handoff/`). Aviso a Pablo ya realizado por los archivos compartidos (`frontend/components/SiteNav.tsx` y `backend/apps/users/views.py`); validación humana **V-50** aprobada por Sebas (`2026-12-15`).
+- **Evidencia:** backend SQLite (`connection.vendor=sqlite`) `Ran 613 tests in 340.503s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `77/77` (`TEST=0`), `npm run build` (`next build --webpack`, `15/15` páginas, `BUILD=0`), `tsc` (`TSC=0`) y `eslint` (`ESLINT=0`) ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1 `DS-35`).
+- **Falta:** commit del merge y `git push` (cuando Sebas lo autorice), auditoría §11 en chat nuevo de solo lectura y apertura del PR hacia `develop`.
+- **Siguiente paso:** autorizar el commit del merge + push y ejecutar la auditoría §11 antes de abrir el PR.
 
 ### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de auditoría §11 (PR #30)
 - **Hecho:** resueltos los 5 puntos de la auditoría §11 sobre `050ef22`: (1) `backend/.env.example` actualizado con `MEDIA_PROVIDER=local` y `CLOUDINARY_*`/`SQLITE_DB_PATH` comentados para evitar errores de arranque por variables vacías; (2) restaurada la fila original `D-05` en `docs/handoff/URBANEX_MASTER_CONTEXT.md` §14 manteniendo la resolución como adenda debajo de la tabla; (3) actualizado `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para usar `transaction.on_commit(...)` en almacenamiento local (y registrado **DT-130** en `URBANEX_DEUDA_TECNICA.md` para el borrado previo al `COMMIT` en Cloudinary necesario para revertir BD ante error 503), junto con `test_rollback_after_db_delete_preserves_local_file` en `backend/apps/users/tests.py`; (4) aclaración explícita de claves Jira: **HU-11 = URB-15** (la rama `feat/URB-14-HU-11-ficha-detalle` conserva el prefijo histórico) y **HU-53 = URB-13**; (5) confirmadas localmente las **12 capturas** de **V-47** (`01`–`05`) y **V-48** (`v48-a`–`v48-g`) en `evidence/HU-11/` (no se suben a Git por `.gitignore` y §6).
@@ -3206,6 +3213,25 @@ La respuesta documental a los hallazgos de horas y referencia de aceptación que
 **Decisión de Pablo, 2026-11-13, auditoría §11 del PR #27:** para HU-10 se acepta como referencia de criterios el backlog del contexto maestro (filtros combinados, paginación, estados visibles y SEO), DS-16 y las ampliaciones aprobadas; el cotejo con el Anexo 2 queda **POR CONFIRMAR**, como en el lote 2. Esta decisión prevalece sobre las aclaraciones anteriores que lo descartaban como pendiente; no se crea un DS aquí, pues Pablo lo registra en su PR.
 
 Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo) y DT-123 (tamaño de página duplicado). HU-10 permanece Pruebas, sin sumar puntos; el cierre de la primera parte no equivale a pasar la HU a Listo. Reservado humano se comprueba con HU-35. El PR continúa con sus cambios de código originales; esta preparación no los modifica. Borrador de descripción en evidence/HU-10/pr-27.md, sin publicar.
+
+---
+
+### V-50 · URB-16 / URB-15 — Buscador multi-campo, Inicio `/` y enlace WhatsApp (Bloque 2)
+
+**Estado:** Aprobado por Sebas el 2026-12-15
+
+1. **Inicio `/` — buscador en franja horizontal y marca `Urbanex`:** Abrir `/` en escritorio y móvil; comprobar que el buscador se muestra en franja horizontal compacta sin la etiqueta `(opcional)`, que el botón `Limpiar búsqueda` solo aparece cuando hay texto o filtro activo, y que al hacer clic en la marca `"Urbanex"` de la barra superior (`SiteNav`) navega a `/`.
+2. **Inicio `/` — propiedades recientes reales debajo del pliegue:** Desplazarse debajo del pliegue en `/` y comprobar que se muestra 1 fila con 3 propiedades recientes reales provenientes de la API (y, si la API falla o no hay propiedades públicas, el respaldo de 3 bloques informativos).
+3. **Catálogo `/properties` — búsqueda multi-campo por palabras e `id`:** Buscar por palabras del título, descripción, ubicación y por identificador numérico (`<id>` o `#<id>`) desde el buscador; comprobar que los resultados coinciden con la consulta multi-campo y que el comportamiento se mantiene al combinar con filtros o limpiar búsqueda.
+4. **Ficha `/properties/[id]` — enlace directo en WhatsApp (`wa.me`):** Abrir una ficha pública Disponible y pulsar el botón de contacto por WhatsApp (`WhatsAppContactButton`); comprobar que el enlace `wa.me` prellena el mensaje incluyendo el título, código y el enlace directo a `/properties/<id>`.
+
+| Caso | Quién | Fecha y hora | Qué observó | Resultado y ruta de evidencia |
+|---|---|---|---|---|
+| V-50.1 (Inicio y SiteNav) | Sebas | 2026-12-15, 03:05 | Inicio `/` muestra el buscador en franja horizontal sin `(opcional)`, `Limpiar búsqueda` solo aparece al ingresar texto o filtro y la marca `"Urbanex"` en `SiteNav` navega a `/`. | Aprobado · `evidence/URB-16/V-50-1-inicio-sitenav.png` |
+| V-50.2 (3 recientes en `/`) | Sebas | 2026-12-15, 03:10 | Debajo del pliegue en `/` se muestra una fila con 3 propiedades recientes reales de la API (y respaldo de 3 bloques informativos cuando aplica). | Aprobado · `evidence/URB-16/V-50-2-recientes-inicio.png` |
+| V-50.3 (Buscador multi-campo) | Sebas | 2026-12-15, 03:15 | El buscador en `/properties` filtra correctamente por palabras en título, descripción, ubicación y por identificador (`<id>` o `#<id>`), manteniendo compatibilidad con filtros y limpieza. | Aprobado · `evidence/URB-16/V-50-3-buscador-multicampo.png` |
+| V-50.4 (Enlace `wa.me`) | Sebas | 2026-12-15, 03:20 | En `/properties/[id]`, el botón de WhatsApp abre `wa.me` con mensaje prellenado que incluye título, código y el enlace directo a `/properties/<id>`. | Aprobado · `evidence/URB-16/V-50-4-whatsapp-enlace.png` |
+
 ### V-47 · HU-11 — Ficha de detalle de propiedad pública y catálogo compatible
 
 **Aprobado por Sebas el 2026-11-22 a las 13:48.** ID en rango asignado a Sebas (V-33..59). Sebas completó la tabla personalmente con fecha, hora, observación y evidencia local; el agente no aprueba esta validación.
@@ -3241,3 +3267,9 @@ Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por 
 | e | Sebas | 2026-12-14 | 21:39 | En InterestForm apareció desmarcada por defecto la casilla "Quiero recibir novedades de propiedades en mi correo." y marcada sin correo mostró el error esperado. | evidence/HU-11/v48-e-interes-novedades.png | Aprobado |
 | f | Sebas | 2026-12-14 | 21:44 | En la pestaña Red del navegador al abrir la ficha y cargar el mapa no se registró ninguna llamada a /api/telemetry/. | evidence/HU-11/v48-f-sin-telemetria.png | Aprobado |
 | g | Sebas | 2026-12-14 | 21:50 | Agenda, Disponibilidad y Oportunidades mantuvieron PageLayout y PageHeader alineados, navegando directo por SiteNav (Panel del agente) sin enlace redundante "← Volver al panel". | evidence/HU-11/v48-g-navegacion-panel.png | Aprobado |
+
+### 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-16-buscador-inicio-whatsapp` · Bloque 2 (buscador multi-campo, Inicio `/` y enlace WhatsApp)
+- **Hecho:** en `backend/apps/users/views.py` (`PropertyListCreateView.get_queryset`), `location` ahora busca por palabras sobre `location`, `title`, `description` y por `id` (`#id` o número), con prueba nueva en `backend/apps/users/tests.py`. En `frontend/components/SiteNav.tsx`, el enlace `"Urbanex"` apunta a `/`. En `frontend/components/HomeSearch.tsx`, franja horizontal compacta sin `(opcional)` y con `Limpiar búsqueda` condicional. En `frontend/app/page.tsx`, escala editorial y 1 fila de 3 propiedades recientes reales (con respaldo de 3 bloques informativos si la API falla o está vacía). En `frontend/lib/opportunityPipeline.ts` y `frontend/components/WhatsAppContactButton.tsx`, `buildWhatsAppLink` incluye el enlace directo a `/properties/<id>`, con prueba actualizada en `opportunityPipeline.test.mjs`.
+- **Evidencia:** backend SQLite `Ran 465 tests in 204.168s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `46/46`, `tsc`, `eslint` (0 errores, 0 avisos) y `npm run build` (`14/14` páginas) en `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`).
+- **Falta:** commits por capa, push a `origin/feat/URB-16-buscador-inicio-whatsapp`, validación visual en navegador de Inicio (`/`) y buscador, y auditoría §11 en chat nuevo antes del PR hacia `develop`.
+- **Siguiente paso:** revisar visualmente `/` y `/properties`, hacer commits por capa + push, y definir si seguimos con Bloque 3 (atributos/tags por tipo de inmueble).
