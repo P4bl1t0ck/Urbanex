@@ -118,8 +118,10 @@ class PropertyFeature(models.Model):
     def clean(self):
         self.name = " ".join((self.name or "").strip().split())
         self.slug = normalize_feature_key(self.name)
-        if not self.name or not self.slug:
-            raise ValidationError({"name": "Ingresa un nombre válido para el atributo."})
+        if len(self.name) < 3 or not self.slug:
+            raise ValidationError({"name": "El atributo debe tener al menos 3 caracteres."})
+        if not any(ch.isalpha() for ch in self.name):
+            raise ValidationError({"name": "El atributo debe incluir letras, no solo números o símbolos."})
         valid_types = {choice[0] for choice in Property.PROPERTY_TYPES}
         if not isinstance(self.applicable_types, list) or any(
             item not in valid_types for item in self.applicable_types
