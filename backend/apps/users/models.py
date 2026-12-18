@@ -1,6 +1,9 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager as DjangoUserManager
 from django.conf import settings 
+import re
+import unicodedata
 import uuid
 from datetime import timedelta
 
@@ -80,6 +83,59 @@ class PasswordResetToken(models.Model):
         return f"Password reset token for user {self.user_id}"
 
 
+def normalize_feature_key(value):
+    collapsed = " ".join((value or "").strip().split())
+    decomposed = unicodedata.normalize("NFKD", collapsed)
+    ascii_text = "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
+
+
+class PropertyFeature(models.Model):
+    CATEGORY_CHOICES = [
+        ("amenities", "Comodidades y extras"),
+        ("security", "Seguridad y accesos"),
+        ("outdoor", "Exteriores"),
+        ("services", "Servicios e infraestructura"),
+        ("accessibility", "Accesibilidad"),
+        ("custom", "Personalizadas"),
+    ]
+
+    name = models.CharField(max_length=80)
+    slug = models.SlugField(max_length=100, unique=True)
+    category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default="custom")
+    applicable_types = models.JSONField(default=list, blank=True)
+    is_base = models.BooleanField(default=False)
+    is_quick_pick = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+
+    def is_applicable_to(self, property_type):
+        return not self.applicable_types or property_type in self.applicable_types
+
+    def clean(self):
+        self.name = " ".join((self.name or "").strip().split())
+        self.slug = normalize_feature_key(self.name)
+        if len(self.name) < 3 or not self.slug:
+            raise ValidationError({"name": "El atributo debe tener al menos 3 caracteres."})
+        if not any(ch.isalpha() for ch in self.name):
+            raise ValidationError({"name": "El atributo debe incluir letras, no solo números o símbolos."})
+        valid_types = {choice[0] for choice in Property.PROPERTY_TYPES}
+        if not isinstance(self.applicable_types, list) or any(
+            item not in valid_types for item in self.applicable_types
+        ):
+            raise ValidationError({"applicable_types": "Tipos de inmueble inválidos."})
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
 class Property(models.Model):
     #The class about every property.
     # We create 
@@ -115,6 +171,7 @@ class Property(models.Model):
     
     # HU-09: Motivo  de salida del mercado si pasa a No Disponible
     unavailability_reason = models.TextField(blank=True, null=True)
+    features = models.ManyToManyField(PropertyFeature, blank=True, related_name="properties")
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

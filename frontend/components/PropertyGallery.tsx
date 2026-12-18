@@ -18,6 +18,8 @@ export default function PropertyGallery({ images, title, status }: {
   const photos = images.filter((photo) => photo.image);
   const selectedIndex = Math.max(0, photos.findIndex((photo) => photo.id === selectedId));
   const mainPhoto = photos[selectedIndex];
+  const previewPhotos = photos.slice(0, 4);
+  const extraCount = Math.max(0, photos.length - 4);
   const move = (step: number) => {
     if (photos.length > 1) setSelectedId(photos[(selectedIndex + step + photos.length) % photos.length].id);
   };
@@ -43,8 +45,8 @@ export default function PropertyGallery({ images, title, status }: {
     previous.includes(photo.image) ? previous : [...previous, photo.image]);
 
   return (
-    <section aria-label={`Fotografías de ${title}`} className="min-w-0">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100" style={{ touchAction: "pan-y" }}
+    <section aria-label={`Fotografías de ${title}`} className="min-w-0 space-y-2">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-slate-100" style={{ touchAction: "pan-y" }}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
@@ -77,7 +79,7 @@ export default function PropertyGallery({ images, title, status }: {
             className="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-blue-700">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={mainPhoto.image} alt={`${title}, fotografía ${selectedIndex + 1}`}
-              decoding="async" className="block h-full w-full object-contain"
+              decoding="async" className="block h-full w-full object-cover"
               onError={() => markFailed(mainPhoto)} />
           </button>
         ) : (
@@ -88,32 +90,65 @@ export default function PropertyGallery({ images, title, status }: {
         {photos.length > 1 && (
           <>
             <button type="button" onClick={() => move(-1)} aria-label="Fotografía anterior"
-              className="absolute left-3 top-1/2 min-h-11 min-w-11 -translate-y-1/2 rounded-full bg-white/95 text-2xl text-slate-800 shadow focus-visible:outline-2 focus-visible:outline-blue-700">‹</button>
+              className="absolute left-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-slate-800 shadow-2xs backdrop-blur transition hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-700">&lsaquo;</button>
             <button type="button" onClick={() => move(1)} aria-label="Fotografía siguiente"
-              className="absolute right-3 top-1/2 min-h-11 min-w-11 -translate-y-1/2 rounded-full bg-white/95 text-2xl text-slate-800 shadow focus-visible:outline-2 focus-visible:outline-blue-700">›</button>
+              className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-slate-800 shadow-2xs backdrop-blur transition hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-700">&rsaquo;</button>
+            <span
+              aria-live="polite"
+              className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-medium text-white"
+            >
+              {selectedIndex + 1} / {photos.length}
+            </span>
           </>
         )}
-        <span className="pointer-events-none absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm">
-          <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${status === "disponible" ? "bg-emerald-500" : "bg-amber-500"}`} />
+        <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-2xs">
+          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${status === "disponible" ? "bg-emerald-500" : "bg-amber-500"}`} />
           {status === "reservador" ? "Reservado" : "Disponible"}
         </span>
       </div>
 
       {photos.length > 1 && (
-        <div className="mt-4 overflow-x-auto p-1" aria-label="Seleccionar fotografía principal">
-          <div className="mx-auto flex w-max min-w-full items-center justify-center gap-3">
-          {photos.map((photo, index) => (
-            <button key={photo.id} type="button" onClick={() => setSelectedId(photo.id)}
-              aria-label={`Seleccionar fotografía ${index + 1}`} aria-pressed={mainPhoto?.id === photo.id}
-              className={`h-28 w-36 shrink-0 overflow-hidden rounded-xl border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:h-32 sm:w-44 ${mainPhoto?.id === photo.id ? "border-blue-700" : "border-transparent"}`}>
-              {unavailable(photo) ? <span className="px-2 text-sm text-slate-500">Imagen no disponible</span> : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo.image} alt="" loading="lazy" decoding="async"
-                  className="block h-full w-full object-cover" onError={() => markFailed(photo)} />
-              )}
-            </button>
-          ))}
-          </div>
+        <div className="grid grid-cols-4 gap-2" aria-label="Seleccionar fotografía principal">
+          {previewPhotos.map((photo, index) => {
+            const isOverflowTile = index === 3 && extraCount > 0;
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => (isOverflowTile ? setOpenedPhoto(photo.id) : setSelectedId(photo.id))}
+                aria-label={
+                  isOverflowTile
+                    ? `Ver las ${photos.length} fotografías`
+                    : `Seleccionar fotografía ${index + 1}`
+                }
+                aria-pressed={!isOverflowTile && mainPhoto?.id === photo.id}
+                className={`relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+                  !isOverflowTile && mainPhoto?.id === photo.id
+                    ? "ring-2 ring-blue-700"
+                    : "hover:ring-2 hover:ring-blue-400"
+                }`}
+              >
+                {unavailable(photo) ? (
+                  <span className="px-1 text-xs text-slate-500">Sin imagen</span>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photo.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-full w-full object-cover"
+                    onError={() => markFailed(photo)}
+                  />
+                )}
+                {isOverflowTile && (
+                  <span className="absolute inset-0 flex items-center justify-center bg-slate-900/55 text-xs font-semibold text-white">
+                    +{extraCount} {extraCount === 1 ? "foto" : "fotos"}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 

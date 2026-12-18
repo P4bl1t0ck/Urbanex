@@ -6,6 +6,7 @@ import PageLayout, { PageHeader } from "@/components/PageLayout";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Dialog from "@/components/Dialog";
+import PropertyFeaturesSelector from "@/components/PropertyFeaturesSelector";
 import type { LatLng } from "@/components/MapPicker";
 import { ApiError, authFetch } from "@/lib/api";
 import {
@@ -21,7 +22,7 @@ import type {
   PublishErrorResponse,
   PublishSuccessResponse,
 } from "@/types/appraisal";
-import type { Property, PropertyImage } from "@/types/property";
+import type { Property, PropertyImage, PropertyType } from "@/types/property";
 
 //Importamos el mapa desactivando el SSR
 const MapPicker = dynamic(() => import("@/components/MapPicker"),{
@@ -42,6 +43,7 @@ type PropertyForm = {
   bedrooms: number;
   bathrooms: number;
   parking_spaces: number;
+  feature_ids: number[];
 };
 
 type StagedImage = { file: File; preview: string };
@@ -169,6 +171,7 @@ const EMPTY_FORM: PropertyForm = {
   bedrooms: 1,
   bathrooms: 1,
   parking_spaces: 0,
+  feature_ids: [],
 };
 
 const EMPTY_DOC_DRAFT = { doc_type: "CORRETAJE", issue_date: "", expiration_date: "", is_critical: true };
@@ -383,6 +386,7 @@ export default function DashboardPage() {
         bedrooms: property.bedrooms ?? 0,
         bathrooms: property.bathrooms ?? 0,
         parking_spaces: property.parking_spaces ?? 0,
+        feature_ids: (property.features ?? []).map((feature) => feature.id),
       },
       property.images ?? [],
       tab,
@@ -1029,6 +1033,12 @@ export default function DashboardPage() {
                        <input type="number" min="0" value={formData.parking_spaces} onChange={(e) => updateField("parking_spaces", Number(e.target.value))} className={inputClass} />
                      </Field>
                    </div>
+
+                   <PropertyFeaturesSelector
+                     propertyType={formData.property_type as PropertyType}
+                     selectedIds={formData.feature_ids}
+                     onChange={(nextIds) => updateField("feature_ids", nextIds)}
+                   />
 
                    <Field label="Descripción" hint="Destaca acabados, entorno y servicios cercanos.">
                      <textarea value={formData.description} onChange={(e) => updateField("description", e.target.value)} className={inputClass} rows={4} />

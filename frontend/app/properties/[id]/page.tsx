@@ -6,6 +6,9 @@ import PropertyLocationMap from "@/components/PropertyLocationMap";
 import PropertyGallery from "@/components/PropertyGallery";
 import PropertyActions from "@/components/PropertyActions";
 import PropertyCard from "@/components/PropertyCard";
+import PropertyDescription from "@/components/PropertyDescription";
+import PropertyInformationSection from "@/components/PropertyInformationSection";
+import PropertyOffersSection from "@/components/PropertyOffersSection";
 import { principalFeatures, similarProperties } from "@/lib/propertyDetail";
 import { ApiError, getProperties, getPropertyById } from "@/lib/api";
 import {
@@ -80,9 +83,9 @@ export default async function PropertyDetailPage({
 
   return (
     <>
-      <main className="min-h-screen bg-white px-4 py-4 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-slate-50 px-4 py-5 text-slate-900 antialiased sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-4">
+          <div className="mb-3">
             <Link
               href="/properties"
               className="inline-flex items-center py-1 text-sm font-medium text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
@@ -92,67 +95,126 @@ export default async function PropertyDetailPage({
           </div>
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
-            <div className="order-2 min-w-0 py-2 lg:py-4">
-              <p className="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                {typeLabel}
-              </p>
-              <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                {property.title}
-              </h1>
-              <p className="mt-1 text-base text-slate-600">{property.location}</p>
+            <div className="order-2 min-w-0 space-y-6 lg:order-1">
+              <header>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {typeLabel} · {property.operation_type === "arriendo" ? "Alquiler" : "Venta"}
+                </p>
+                <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                  {property.title}
+                </h1>
+                <p className="mt-1 text-sm text-slate-600">{property.location}</p>
+              </header>
 
-              <p className="mt-4 text-sm font-medium text-slate-600">{property.operation_type === "arriendo" ? "Alquiler mensual referencial · USD" : "Precio referencial de venta · USD"}</p>
-              <p className="mt-1 text-3xl font-bold text-blue-800">
-                {Number(property.price).toLocaleString("es-EC", {
-                  style: "currency",
-                  currency: "USD",
-                })}
-                {property.operation_type === "arriendo" && <span className="ml-1 text-base font-medium text-slate-500">/ mes</span>}
-              </p>
+              <PropertyDescription description={property.description} />
 
-              {features.length > 0 && <section aria-labelledby="principal-features" className="mt-4 rounded-xl border border-slate-200 bg-slate-100 p-4">
-                <h2 id="principal-features" className="text-center text-sm font-bold text-slate-900">Características principales</h2>
-              <dl className={`mt-3 grid gap-2 ${features.length === 1 ? "grid-cols-1" : features.length === 3 ? "grid-cols-3" : features.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2"}`}>
-                {features.map((feature) => (
-                  <div key={feature.label} className="flex min-w-0 flex-col items-center justify-center rounded-lg border border-slate-200/70 bg-white px-2 py-3 text-center shadow-sm">
-                    <dt className="order-2 mt-1 text-xs text-slate-500">{feature.label}</dt>
-                    <dd className="order-1 text-lg font-bold text-slate-900">{feature.value}</dd>
+              <PropertyOffersSection features={property.features ?? []} />
+
+              <PropertyInformationSection property={property} />
+
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                <PropertyLocationMap
+                  key={property.id}
+                  propertyId={property.id}
+                  latitude={property.latitude}
+                  longitude={property.longitude}
+                  title={property.title}
+                  location={property.location}
+                />
+              </div>
+            </div>
+
+            <aside className="order-1 min-w-0 space-y-3.5 lg:sticky lg:top-20 lg:order-2">
+              <PropertyGallery
+                key={property.id}
+                images={property.images ?? []}
+                title={property.title}
+                status={property.status}
+              />
+
+              <section
+                aria-label="Precio y contacto"
+                className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              >
+                <div>
+                  <p className="text-xs font-medium text-slate-500">
+                    {property.operation_type === "arriendo"
+                      ? "Alquiler mensual referencial · USD"
+                      : "Precio referencial de venta · USD"}
+                  </p>
+                  <p className="mt-0.5 text-3xl font-bold text-blue-800">
+                    {Number(property.price).toLocaleString("es-EC", {
+                      style: "currency",
+                      currency: "USD",
+                    })}
+                    {property.operation_type === "arriendo" && (
+                      <span className="ml-1 text-sm font-medium text-slate-500">/ mes</span>
+                    )}
+                  </p>
+                </div>
+
+                {features.length > 0 && (
+                  <dl
+                    aria-label="Resumen de características"
+                    className={`grid gap-2 ${
+                      features.length === 1
+                        ? "grid-cols-1"
+                        : features.length === 2
+                          ? "grid-cols-2"
+                          : features.length === 3
+                            ? "grid-cols-3"
+                            : "grid-cols-2 sm:grid-cols-4"
+                    }`}
+                  >
+                    {features.map((feature) => (
+                      <div
+                        key={feature.label}
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center"
+                      >
+                        <dd className="text-base font-bold text-slate-900">{feature.value}</dd>
+                        <dt className="text-[11px] text-slate-500">{feature.label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                <PropertyActions key={property.id} property={property} />
+              </section>
+            </aside>
+          </div>
+
+          {related.length > 0 && (
+            <section
+              aria-labelledby="similar-properties"
+              className="mt-10 space-y-4 border-t border-slate-200 pt-8 pb-8"
+            >
+              <h2 id="similar-properties" className="text-xl font-bold text-slate-900">
+                {typeLabel === "Casa"
+                  ? "Casas"
+                  : typeLabel === "Departamento"
+                    ? "Departamentos"
+                    : typeLabel === "Terreno"
+                      ? "Terrenos"
+                      : "Locales"}{" "}
+                similares
+              </h2>
+              <div
+                className="flex snap-x snap-proximity gap-5 overflow-x-auto pb-4"
+                aria-label="Propiedades similares"
+              >
+                {related.map((candidate) => (
+                  <div key={candidate.id} className="w-[min(82vw,300px)] shrink-0 snap-start">
+                    <PropertyCard property={candidate} />
                   </div>
                 ))}
-              </dl>
-              </section>}
-              <PropertyActions key={property.id} property={property} />
-            </div>
-            <div className="order-1 min-w-0">
-              <PropertyGallery key={property.id} images={property.images ?? []}
-                title={property.title} status={property.status} />
-            </div>
-          </div>
-
-          <div className="mt-10 space-y-8 border-t border-slate-200 pt-8 pb-8">
-              <section>
-                <h2 className="text-xl font-bold text-slate-900">
-                  Descripción
-                </h2>
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">
-                  {property.description || "Descripción no disponible."}
-                </p>
-              </section>
-
-              <PropertyLocationMap key={property.id} propertyId={property.id} latitude={property.latitude}
-                longitude={property.longitude} title={property.title} location={property.location} />
-
-              {related.length > 0 && <section aria-labelledby="similar-properties">
-                <h2 id="similar-properties" className="text-xl font-bold text-slate-900">{typeLabel === "Casa" ? "Casas" : typeLabel === "Departamento" ? "Departamentos" : typeLabel === "Terreno" ? "Terrenos" : "Locales"} similares</h2>
-                <div className="mt-5 flex snap-x snap-proximity gap-5 overflow-x-auto pb-4" aria-label="Propiedades similares">
-                  {related.map((candidate) => <div key={candidate.id} className="w-[min(82vw,300px)] shrink-0 snap-start">
-                    <PropertyCard property={candidate} />
-                  </div>)}
-                </div>
-              </section>}
-          </div>
+              </div>
+            </section>
+          )}
         </div>
-        <div aria-hidden="true" className="h-[calc(8rem+env(safe-area-inset-bottom))] sm:h-[calc(6rem+env(safe-area-inset-bottom))]" />
+        <div
+          aria-hidden="true"
+          className="h-[calc(6.5rem+env(safe-area-inset-bottom))] lg:hidden"
+        />
       </main>
     </>
   );

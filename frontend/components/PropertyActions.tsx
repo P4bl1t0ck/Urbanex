@@ -72,17 +72,17 @@ export default function PropertyActions({ property }: {
 
   return (
     <>
-      <div ref={inlineActions} className="mt-5">
-        {available ? <div className="grid grid-cols-2 gap-3">
+      <div ref={inlineActions}>
+        {available ? <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <button ref={contactButton} data-action="contact" type="button" onClick={(event) => openAction("contact", event.currentTarget)}
-            className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Contactar agente</button>
+            className="h-11 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Contactar agente</button>
           <button ref={visitButton} data-action="visit" type="button" onClick={(event) => openAction("visit", event.currentTarget)}
-            className="min-h-11 rounded-lg border border-blue-700 bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Agendar visita</button>
+            className="h-11 rounded-xl border border-blue-700 bg-white px-4 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Agendar visita</button>
         </div> : <p className="text-sm text-slate-600">Propiedad reservada. Contacto y visitas no disponibles.</p>}
       </div>
       {intent === null && pastActions && !dialogOpen && (
         <footer aria-label="Precio y acciones del inmueble"
-          className="[@media(max-height:450px)]:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur sm:px-6"
+          className="lg:hidden [@media(max-height:450px)]:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pt-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur sm:px-6"
           style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-baseline gap-x-3">

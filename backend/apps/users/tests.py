@@ -2496,3 +2496,215 @@ class SetupCatalogDemoCommandTests(TestCase):
         self.assertFalse(PropertyImage.objects.exists())
         self.assertFalse(Document.objects.exists())
         self.assertFalse(Appraisal.objects.exists())
+
+
+class PropertyFeatureApiTests(TestCase):
+    def setUp(self):
+        from rest_framework.test import APIClient
+        from .models import PropertyFeature
+
+        self.client = APIClient()
+        self.PropertyFeature = PropertyFeature
+        self.agent = User.objects.create_user(
+            username="agent_features",
+            email="agent.features@urbanex.test",
+            password="Password123!",
+            role=User.Role.ADVISOR,
+        )
+        self.admin = User.objects.create_user(
+            username="admin_features",
+            email="admin.features@urbanex.test",
+            password="Password123!",
+            role=User.Role.ADMIN,
+        )
+
+    def test_seed_migration_creates_base_features(self):
+        self.assertTrue(self.PropertyFeature.objects.filter(slug="ascensor", is_base=True).exists())
+        self.assertTrue(self.PropertyFeature.objects.filter(slug="patio", is_base=True).exists())
+        self.assertTrue(self.PropertyFeature.objects.filter(slug="cisterna", is_base=True).exists())
+
+    def test_list_features_requires_authenticated_internal_user_and_filters_by_type(self):
+        anon = self.client.get("/api/auth/property-features/?property_type=departamento")
+        self.assertEqual(anon.status_code, 401)
+
+        self.client.force_authenticate(user=self.agent)
+        bad = self.client.get("/api/auth/property-features/?property_type=oficina")
+        self.assertEqual(bad.status_code, 400)
+
+        dep = self.client.get("/api/auth/property-features/?property_type=departamento")
+        self.assertEqual(dep.status_code, 200)
+        dep_slugs = {item["slug"] for item in dep.data}
+        self.assertIn("ascensor", dep_slugs)
+        self.assertNotIn("patio", dep_slugs)
+
+        land = self.client.get("/api/auth/property-features/?property_type=terreno")
+        self.assertEqual(land.status_code, 200)
+        land_slugs = {item["slug"] for item in land.data}
+        self.assertIn("cisterna", land_slugs)
+        self.assertNotIn("ascensor", land_slugs)
+
+    def test_create_custom_feature_normalizes_and_deduplicates_accents_and_case(self):
+        self.client.force_authenticate(user=self.agent)
+
+        existing_resp = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "  area   bbq "},
+            format="json",
+        )
+        self.assertEqual(existing_resp.status_code, 200)
+        self.assertEqual(existing_resp.data["slug"], "area-bbq")
+        self.assertTrue(existing_resp.data["is_base"])
+
+        created_resp = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "Sauna Privado"},
+            format="json",
+        )
+        self.assertEqual(created_resp.status_code, 201)
+        self.assertEqual(created_resp.data["slug"], "sauna-privado")
+        self.assertFalse(created_resp.data["is_base"])
+
+        dup_resp = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "SAUNA  privado"},
+            format="json",
+        )
+        self.assertEqual(dup_resp.status_code, 200)
+        self.assertEqual(dup_resp.data["id"], created_resp.data["id"])
+
+        invalid_resp = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "---"},
+            format="json",
+        )
+        self.assertEqual(invalid_resp.status_code, 400)
+
+    def test_property_serializer_assigns_validates_and_exposes_features(self):
+        self.client.force_authenticate(user=self.agent)
+        ascensor = self.PropertyFeature.objects.get(slug="ascensor")
+        balcon = self.PropertyFeature.objects.get(slug="balcon")
+        cisterna = self.PropertyFeature.objects.get(slug="cisterna")
+
+        create_resp = self.client.post(
+            "/api/auth/properties/",
+            {
+                "title": "Departamento con atributos",
+                "description": "Amplio y luminoso",
+                "property_type": "departamento",
+                "operation_type": "venta",
+                "price": "120000.00",
+                "area_m2": 95,
+                "bedrooms": 2,
+                "bathrooms": 2,
+                "parking_spaces": 1,
+                "location": "La Carolina, Quito",
+                "feature_ids": [ascensor.id, balcon.id],
+            },
+            format="json",
+        )
+        self.assertEqual(create_resp.status_code, 201)
+        self.assertEqual(
+            {item["slug"] for item in create_resp.data["features"]},
+            {"ascensor", "balcon"},
+        )
+        prop_id = create_resp.data["id"]
+
+        bad_patch = self.client.patch(
+            f"/api/auth/properties/{prop_id}/",
+            {"feature_ids": [cisterna.id]},
+            format="json",
+        )
+        self.assertEqual(bad_patch.status_code, 400)
+        self.assertIn("feature_ids", bad_patch.data)
+
+        prop = Property.objects.get(pk=prop_id)
+        prop.status = "disponible"
+        prop.save(update_fields=["status"])
+
+        self.client.force_authenticate(user=None)
+        public_detail = self.client.get(f"/api/auth/properties/{prop_id}/")
+        self.assertEqual(public_detail.status_code, 200)
+        self.assertEqual(
+            {item["slug"] for item in public_detail.data["features"]},
+            {"ascensor", "balcon"},
+        )
+
+    def test_custom_feature_validation_and_edit_delete_rules(self):
+        self.client.force_authenticate(user=self.agent)
+
+        for invalid_name in ("ab", "   ", "12345", "12-34!"):
+            with self.subTest(name=invalid_name):
+                resp = self.client.post(
+                    "/api/auth/property-features/",
+                    {"name": invalid_name},
+                    format="json",
+                )
+                self.assertEqual(resp.status_code, 400)
+
+        created = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "Pérgola de madera"},
+            format="json",
+        )
+        self.assertEqual(created.status_code, 201)
+        feature_id = created.data["id"]
+
+        # Editar personalizado con nombre equivalente a uno base da 409
+        conflict = self.client.patch(
+            f"/api/auth/property-features/{feature_id}/",
+            {"name": "Ascensor"},
+            format="json",
+        )
+        self.assertEqual(conflict.status_code, 409)
+
+        # Editar personalizado válido
+        renamed = self.client.patch(
+            f"/api/auth/property-features/{feature_id}/",
+            {"name": "Pérgola cubierta"},
+            format="json",
+        )
+        self.assertEqual(renamed.status_code, 200)
+        self.assertEqual(renamed.data["slug"], "pergola-cubierta")
+
+        # No se puede editar ni eliminar un atributo base
+        base_ascensor = self.PropertyFeature.objects.get(slug="ascensor")
+        self.assertEqual(
+            self.client.patch(
+                f"/api/auth/property-features/{base_ascensor.id}/",
+                {"name": "Elevador"},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.delete(f"/api/auth/property-features/{base_ascensor.id}/").status_code,
+            403,
+        )
+
+        # Eliminar personalizado sí funciona
+        deleted = self.client.delete(f"/api/auth/property-features/{feature_id}/")
+        self.assertEqual(deleted.status_code, 204)
+        self.assertFalse(self.PropertyFeature.objects.filter(pk=feature_id).exists())
+
+    def test_catalog_taxonomy_and_new_base_features(self):
+        visitas = self.PropertyFeature.objects.get(slug="parqueadero-visitas")
+        self.assertNotEqual(visitas.category, "accessibility")
+        self.assertEqual(visitas.category, "services")
+        for expected_slug in (
+            "salon-comunal",
+            "area-infantil",
+            "lobby-recepcion",
+            "parqueadero-para-personas-con-discapacidad",
+            "parqueadero-cubierto",
+            "parqueadero-descubierto",
+            "walk-in-closet",
+            "sala-de-estar-tv",
+            "aire-acondicionado",
+            "calefon-calefaccion",
+            "cocina-americana",
+            "amoblado",
+            "vista-panoramica",
+            "remodelado",
+        ):
+            with self.subTest(slug=expected_slug):
+                self.assertTrue(self.PropertyFeature.objects.filter(slug=expected_slug, is_base=True).exists())
