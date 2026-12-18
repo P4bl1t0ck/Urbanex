@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): correcciones de auditoría §11 (#1–#5): `html-activacion.png` pasada a **Pendiente** por discrepancia sin nueva captura, filas `2026-12-16` en los 6 documentos, aclaración de activación en consola en Seguridad, y 3 pruebas nuevas (`626 OK` en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado `DT-68`) |
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-17 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): correcciones de auditoría §11 (#1–#5) y re-auditoría §11 sobre `12f2b99` (**Apto para merge**): `html-activacion.png` actualizada a **Aprobado** por Sebas (`2026-12-16 22:03`), filas `2026-12-16` en `docs/handoff/`, aclaración de activación en consola en Seguridad, y 3 pruebas nuevas (`626 OK` en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado `DT-68`) |
 | Última actualización fix HU-44/HU-46 · integración de `develop` (PR #30) | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): `origin/develop` (`d94fd49`, PR #30) integrado; `serializers.py` y `backend/.env.example` fusionados sin conflicto; conflictos en `tests.py` y documentación resueltos conservando ambas partes; suite backend 623 OK en SQLite, `makemigrations --check --dry-run` sin cambios |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
@@ -99,6 +99,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-17 · rama `fix/URB-02-04-HU-44-46-correos` (re-auditoría §11 del PR #28 sobre `12f2b99`)
+- **Hecho:** registrado commit `12f2b99` con la nueva captura `evidence/HU-46/html-activacion.png` aprobada por Sebas (`2026-12-16 22:03`). Re-auditoría §11 de Pablo (2026-12-17): **Apto para merge (sin bloqueantes)**. Corregidas las 3 observaciones menores de documentación (esta nota, la fila superior de cabecera y `URBANEX_SEGURIDAD_Y_DEUDA.md`).
+- **Pruebas:** sin cambios de código desde `9db9221` (626 OK en SQLite, `makemigrations --check --dry-run` sin cambios; PostgreSQL No ejecutado `DT-68`, Nivel 1).
+- **Falta:** enviar la captura local `evidence/HU-46/html-activacion.png` a Pablo (no versionada en Git) y hacer el merge del PR #28.
+- **Siguiente paso:** merge del PR #28 hacia `develop` en GitHub.
 
 ### 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (correcciones de auditoría §11 del PR #28)
 - **Hecho:** atendidos los 5 puntos de la auditoría §11 sobre `dfb128b`: (#1) fila de `evidence/HU-46/html-activacion.png` cambiada a **Pendiente** con aclaración fechada al no haberse tomado nueva captura; (#2) agregada la fila del `2026-12-16` (integración de `d94fd49` / PR #30, `626 OK` y PostgreSQL No ejecutado `DT-68`) en los 6 documentos de `docs/handoff/` que faltaban; (#3) aclarado en `URBANEX_SEGURIDAD_Y_DEUDA.md` que `send_activation_email` también imprime el enlace en consola solo con proveedor y backend de consola, nunca con Resend; (#4 y #5) agregadas 3 pruebas en `backend/apps/users/tests.py` (`test_console_prints_exact_activation_link_on_one_line`, `test_activation_resend_does_not_print_token` y `test_password_reset_does_not_reactivate_deactivated_user`).
