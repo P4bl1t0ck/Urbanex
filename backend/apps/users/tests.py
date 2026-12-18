@@ -2628,3 +2628,83 @@ class PropertyFeatureApiTests(TestCase):
             {item["slug"] for item in public_detail.data["features"]},
             {"ascensor", "balcon"},
         )
+
+    def test_custom_feature_validation_and_edit_delete_rules(self):
+        self.client.force_authenticate(user=self.agent)
+
+        for invalid_name in ("ab", "   ", "12345", "12-34!"):
+            with self.subTest(name=invalid_name):
+                resp = self.client.post(
+                    "/api/auth/property-features/",
+                    {"name": invalid_name},
+                    format="json",
+                )
+                self.assertEqual(resp.status_code, 400)
+
+        created = self.client.post(
+            "/api/auth/property-features/",
+            {"name": "Pérgola de madera"},
+            format="json",
+        )
+        self.assertEqual(created.status_code, 201)
+        feature_id = created.data["id"]
+
+        # Editar personalizado con nombre equivalente a uno base da 409
+        conflict = self.client.patch(
+            f"/api/auth/property-features/{feature_id}/",
+            {"name": "Ascensor"},
+            format="json",
+        )
+        self.assertEqual(conflict.status_code, 409)
+
+        # Editar personalizado válido
+        renamed = self.client.patch(
+            f"/api/auth/property-features/{feature_id}/",
+            {"name": "Pérgola cubierta"},
+            format="json",
+        )
+        self.assertEqual(renamed.status_code, 200)
+        self.assertEqual(renamed.data["slug"], "pergola-cubierta")
+
+        # No se puede editar ni eliminar un atributo base
+        base_ascensor = self.PropertyFeature.objects.get(slug="ascensor")
+        self.assertEqual(
+            self.client.patch(
+                f"/api/auth/property-features/{base_ascensor.id}/",
+                {"name": "Elevador"},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.delete(f"/api/auth/property-features/{base_ascensor.id}/").status_code,
+            403,
+        )
+
+        # Eliminar personalizado sí funciona
+        deleted = self.client.delete(f"/api/auth/property-features/{feature_id}/")
+        self.assertEqual(deleted.status_code, 204)
+        self.assertFalse(self.PropertyFeature.objects.filter(pk=feature_id).exists())
+
+    def test_catalog_taxonomy_and_new_base_features(self):
+        visitas = self.PropertyFeature.objects.get(slug="parqueadero-visitas")
+        self.assertNotEqual(visitas.category, "accessibility")
+        self.assertEqual(visitas.category, "services")
+        for expected_slug in (
+            "salon-comunal",
+            "area-infantil",
+            "lobby-recepcion",
+            "parqueadero-para-personas-con-discapacidad",
+            "parqueadero-cubierto",
+            "parqueadero-descubierto",
+            "walk-in-closet",
+            "sala-de-estar-tv",
+            "aire-acondicionado",
+            "calefon-calefaccion",
+            "cocina-americana",
+            "amoblado",
+            "vista-panoramica",
+            "remodelado",
+        ):
+            with self.subTest(slug=expected_slug):
+                self.assertTrue(self.PropertyFeature.objects.filter(slug=expected_slug, is_base=True).exists())

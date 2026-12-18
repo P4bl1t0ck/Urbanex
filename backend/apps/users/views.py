@@ -811,3 +811,41 @@ class PropertyFeatureListCreateView(APIView):
             sort_order=500,
         )
         return Response(PropertyFeatureSerializer(feature).data, status=status.HTTP_201_CREATED)
+
+
+class PropertyFeatureDetailView(APIView):
+    permission_classes = [IsInternalActiveUser]
+
+    def patch(self, request, pk):
+        feature = get_object_or_404(PropertyFeature, pk=pk)
+        if feature.is_base:
+            return Response(
+                {"detail": "Los atributos del catálogo base no se pueden editar."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = PropertyFeatureCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        clean_name = serializer.validated_data["name"]
+        new_slug = normalize_feature_key(clean_name)
+
+        if PropertyFeature.objects.filter(slug=new_slug).exclude(pk=feature.pk).exists():
+            return Response(
+                {"name": "Ya existe un atributo equivalente con ese nombre."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        feature.name = clean_name
+        feature.slug = new_slug
+        feature.save()
+        return Response(PropertyFeatureSerializer(feature).data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        feature = get_object_or_404(PropertyFeature, pk=pk)
+        if feature.is_base:
+            return Response(
+                {"detail": "Los atributos del catálogo base no se pueden eliminar."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        feature.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
