@@ -4,9 +4,14 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#3 aclaración de enlace de activación en consola, #4/#5 pruebas); 626 OK en SQLite; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restaurada fila original de `SEC-05` (con adenda); restaurada casilla explícita de novedades en `InterestForm.tsx` (`RF-03`, LOPDP) y texto exacto de `VisitRequestForm.tsx` (`RF-04`, LOPDP); sin nuevos riesgos |
 | Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: un solo cambio de riesgo, a favor de la LOPDP: el correo de confirmación de visitas ya no se envía por solo escribir el correo; exige el check explícito «Quiero recibir la confirmación en mi correo» (`email_opt_in`), además de la política de privacidad. Sin credenciales nuevas (`MEDIA_PROVIDER=local` por defecto; las claves de Cloudinary solo van en `backend/.env`). Sin otros cambios de riesgo; la telemetría sale de esta rama |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nota aditiva tras §1.3 (documentos de la transacción con control por oportunidad, 409 `property_reserved` en el portal y DT-165) |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: §1.3 con la ruta pública nueva de cancelación por enlace (HU-21) y nota en **SEC-18** (DS-52). Las rutas internas nuevas exigen sesión |
 | Última actualización lote 4 · Ronda 8 | 2026-11-12 · Pablo (con Claude Code) · **SEC-20**: decisión de Pablo (V-86), el celular del asesor puede ser público si es el de trabajo |
 | Última actualización de corrección HU-09 | 2026-11-11 · minimización de datos del motivo de retiro en respuestas públicas; pruebas de regresión incorporadas |
@@ -448,6 +453,27 @@ Las nuevas acciones de retirada/reactivación requieren autenticación y permiso
 ### Corrección posterior a auditoría PR #20 — precisión de JWT (2026-11-09)
 
 **SEC-05/DT-33:** la comparación anterior truncaba microsegundos y aceptaba JWT previos al cambio dentro del mismo segundo. Los JWT nuevos llevan `password_version`, comparada con la marca completa de contraseña, y mantienen la comprobación de `iat`. Para JWT heredados sin versión precisa, el segundo ambiguo se rechaza: puede requerirse un nuevo login. La regresión cubre tanto access como refresh y comprueba que los nuevos funcionen inmediatamente. Se mantienen los límites documentados de logout, la necesidad de revisar dominios de producción y los riesgos abiertos; no se declara cierre global de SEC-05. Evidencia técnica en Estándares §4; V-44 humana se conserva.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+La URL con token se imprime en una sola línea únicamente con EMAIL_PROVIDER=console y django.core.mail.backends.console.EmailBackend; ese backend ya mostraba el mismo token dentro del MIME. No se añade a logger ni a la ruta Resend. El enlace original, su hash almacenado, caducidad y uso único no cambian. Se mantienen las reglas de password_version, CSRF e invalidación de access/refresh tras cambio de contraseña; regresiones nuevas y previas ejecutadas, resultados en Estándares §4. No se afirma un cierre global de SEC-05/DT-33.
+
+El alcance preserva la política actual de enlaces simultáneos: solicitar no cambia la contraseña ni revoca JWT; completar el cambio invalida enlaces pendientes y sesiones anteriores. [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) respalda tokens aleatorios, caducidad, uso único y controles de abuso, sin obligar a adoptar solo el enlace más reciente. No se añaden aquí controles de abuso ni se declara seguridad integral. Resend solo se simula; no se lee .env ni se envía correo real, y no se alteran cuentas o datos habituales. No hay validación humana nueva del agente.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+Los tokens de activación/recuperación siguen en href de los botones y en la parte de texto: ocultarlos visualmente no es un control de seguridad nuevo. Se conservan hash en base, uso único, vencimiento e invalidación de JWT ya existentes. Las plantillas de Django escapan nombres y atributos automáticamente; las pruebas comprueban que nombres con HTML no se interpretan como etiquetas y que ambas anclas conservan la URL original.
+
+Las plantillas no contienen scripts ni cargan fuentes, imágenes o recursos externos. No se cambia la configuración de seguimiento del proveedor ni se afirma seguridad global o compatibilidad con todos los clientes. El enlace copiable se limita al proveedor/backend de consola; Resend no lo imprime. **Aclaración de auditoría §11 (2026-12-16):** `send_activation_email` (`backend/apps/users/serializers.py:111-115`) también imprime el enlace de activación (con su token) únicamente cuando `EMAIL_PROVIDER == "console"` y `EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend"`, y nunca con Resend. Pruebas de entrega simuladas y muestras con token ficticio; no se toca .env, la base habitual o sus cuentas. Validación humana del HTML real aprobada por Sebas (`evidence/HU-46/html-recuperacion.png` el 2026-11-16 03:17 y `evidence/HU-46/html-activacion.png` el 2026-12-16 22:03); aprobaciones previas conservadas.
+
+
+### Fix HU-44/HU-46 — cierre documental e integración (2026-11-16)
+
+El renombrado a fix/URB-02-04-HU-44-46-correos y el cierre documental no modifican controles de seguridad, tokens, enlaces, proveedor ni almacenamiento. Develop 6e0caca ya integrado; sin cambios de código desde las 383 pruebas correctas. No se ejecutaron envíos, migraciones o cambios de cuenta en este paso. Se conserva la excepción de alcance/nombre de Sebas sin declarar aprobación de auditoría o cierre global de seguridad.
+
+
 # Actualización aditiva HU-11 / INF-02 / DT-69 — 2026-11-16
 
 Última actualización de esta ampliación: 2026-11-16. Proveedor configurable de fotos públicas, aprobado por Sebas: local por defecto; Cloudinary exige cloud_name, api_key y api_secret desde el entorno. No se leen ni editan claves locales. SDK autenticado desde Django, identificadores aleatorios, sin sobrescritura, entrega HTTPS optimizada y timeout de subida de 30 s. Los errores Cloudinary/OSError se traducen a 503 genérico sin exponer mensajes del proveedor. Pruebas con mocks, sin uploads reales.

@@ -4,6 +4,8 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: agregado `frontend/components/PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); sin cambios de backend ni dependencias |
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#4/#5 pruebas en `backend/apps/users/tests.py`); 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: fila nueva en la sección del lote 9 de §1 con las 4 pruebas de los hallazgos de la auditoría §11 del PR #34 (sin cambios de código); DT-194 sin corregir. Según Pablo, avisó a Sebas por WhatsApp el 2026-12-13 que el lote 9 toca `backend/apps/documents/` (DS-57) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: evidencia visual de las pantallas del lote 9 en §1 (V-133 a V-138 Aprobado por Pablo, 2026-12-15); sin archivos de código nuevos; DT-191 a DT-193 en las precauciones de I-06A y A-03 |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: `InterestForm.tsx` y `VisitRequestForm.tsx` restaurados a `develop`; `agenda`, `availability` y `opportunities` con `PageLayout`/`PageHeader` sin `"← Volver al panel"` (`PLANTILLA_VISTA.md`, `DS-42`) |
@@ -14,6 +16,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Última actualización lote 8 | 2026-12-07 · Pablo (con Claude Code) · rama `feat/URB-43-46-HU-40-43-cierre-lote8`: nueva sección del lote 8 en §1 (HU-40 a HU-43; DS-54), con la migración `opportunities/0005`, el comando `setup_closing_demo` y el componente `ClosingAdminPanel.tsx`; ningún archivo de §3 tocado |
 | Última actualización HU-11 · cierre de alcance | 2026-12-05 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: salen del mapa de archivos `backend/apps/telemetry/`, `frontend/app/dashboard/dev/page.tsx` y `frontend/types/telemetry.ts` (ahora en `feat/telemetry-estadisticas`); `backend/config/settings.py`, `backend/config/urls.py` y `frontend/app/dashboard/page.tsx` (**compartidos**) dejan de referenciar telemetría, cada uno en su propio commit; `backend/apps/appraisals/services.py` (`subject_blocker`) bloquea el avalúo automático de arriendo; `frontend/components/VisitRequestForm.tsx` y `frontend/lib/propertyDetail.ts` con el check explícito de correo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: nueva sección del lote 7 en §1 (HU-35, HU-36, DT-163 y DT-158; DS-53), con las migraciones `opportunities/0004` y `documents/0003`; sin archivos de §3 |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · integración comprobada | 2026-11-13 · develop c420e56 integrado; SQLite 372 OK, frontend 41/41 y check sin cambios; DT-92 Resuelto; sin push |
 | Última actualización HU-10 · integración de develop | 2026-11-13 · Integración de c420e56, conflictos documentales conservados y pruebas de HU-09 adaptadas a results; suite integrada en ejecución |
@@ -189,6 +195,7 @@ Sebas incorporó personalmente en `Project_Progress.md`, ampliación V-44, su co
 | `frontend/app/(auth)/forgot-password/page.tsx` y `reset-password/page.tsx` | UI (I-02) | Solicita instrucciones y establece una nueva contraseña; elimina el token del fragmento de URL | `npm test`, TypeScript, ESLint y build | Pruebas | Medio | V-44 visual Pendiente; no incluir tokens ni correos reales en capturas |
 | `frontend/app/(auth)/login/page.tsx` | UI (I-01) | Recibe access en JSON y refresh solo en cookie HttpOnly; enlace a recuperación | TypeScript y build; suite backend | Pruebas | Medio | Mantener respuesta de error neutral |
 | `frontend/lib/api.ts`, `auth-session.ts` y `components/SiteNav.tsx` | Cliente HTTP y navegación compartidos | Renueva access con CSRF, repite la petición, elimina sesión local y borra la cookie al cerrar sesión | TypeScript, ESLint y build; V-44 visual Pendiente | Pruebas | **Alto (compartido)** | Probar rutas protegidas y logout desde la interfaz |
+| `frontend/components/PasswordInput.tsx` (DT-125, 2026-12-15) | UI (I-01, I-02 y activación) | Campo de contraseña con botón accesible (`type="button"`, `aria-label`, `aria-pressed`) para alternar visibilidad en `/login`, `/activate` y `/reset-password` | `npm test` (58/58), `tsc`, ESLint y `npm run build` (15/15) OK; `V-49` Aprobada por Sebas (2026-12-15) | Pruebas | Bajo | Sin cambios de backend ni dependencias nuevas; no enviar el formulario al pulsar el botón |
 
 ### HU-27 y HU-34 · Abrir oportunidades y cartera con filtros (EP-5, 2026-10-30) → estado [HU-27](URBANEX_ESTADO_PROCESOS.md#hu-27) · [HU-34](URBANEX_ESTADO_PROCESOS.md#hu-34)
 
@@ -543,6 +550,39 @@ La SQLite de trabajo no se migró: showmigrations devuelve pendientes documents.
 ### HU-10 — correcciones documentales PR #27 (2026-11-13)
 
 Corrección exclusivamente documental en Progress, Estado, Deuda, Avance, GPS, Estándares y Trazabilidad. Los archivos frontend/components/PropertyCard.tsx, frontend/app/properties/page.tsx y backend/apps/users/views.py se citan como evidencia de DT-121..123 y no se modifican. Borrador de descripción local en evidence/HU-10/pr-27.md, ignorado por Git. Sin cambios de dependencias, datos, modelos, migraciones, permisos o exposición; Seguridad N/A por no cambiar riesgo.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+| Archivo | Responsabilidad del fix |
+|---|---|
+| backend/apps/users/serializers.py | Conserva send_mail y añade URL exacta en una línea solo al proveedor/backend de consola; Resend retorna sin imprimirla |
+| backend/apps/users/tests.py | Nueve regresiones de correo, enlace copiado, caducidad/uso único y JWT; pruebas Resend simuladas |
+
+Se redujo el alcance frente a la propuesta inicial: no hay backend nuevo ni cambio de settings.py. No se modifican views, modelos, migraciones, dependencias, frontend o .env. El borrado previo intencional de backend/.env.example no forma parte del fix. Ocho documentos de seguimiento actualizados; sin commit/push/PR.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+| Archivo | Responsabilidad de la ampliación |
+|---|---|
+| backend/apps/users/templates/users/emails/base.html | Estructura reutilizable, estilos inline, diseño fluido, marca y botón; sin JS, fuentes o imágenes externas |
+| backend/apps/users/templates/users/emails/activation.html | Contenido de bienvenida/activación y vencimiento de 24 horas |
+| backend/apps/users/templates/users/emails/password_reset.html | Recuperación, vencimiento de 60 minutos y aviso de solicitud no reconocida |
+| backend/apps/users/serializers.py | Renderizado HTML con autoescape, text+html en Resend y html_message en send_mail; enlaces de consola preservados |
+| backend/apps/users/tests.py | Parser de enlaces y dos pruebas nuevas de partes de correo/escape; se amplían aserciones de Resend para ambas plantillas |
+
+Son los tres archivos nuevos aprobados; no cambia settings.py, modelos, views, dependencias o frontend. Vistas/capturas de datos ficticios en evidence/HU-46, ignoradas por Git.
+
+
+**Traza de commits HU-46 (2026-11-16):** dff0eb6 guarda las tres plantillas; a9e0d1e guarda exclusivamente serializers.py compartido; 3984e79 guarda las pruebas. Trazabilidad se separa de los otros documentos. Sin cambios de código entre la suite de 383 OK y estos commits. El borrado de .env.example permanece como cambio local de Sebas fuera del fix.
+
+
+### Fix HU-44/HU-46 — cierre documental e integración (2026-11-16)
+
+Rama vigente fix/URB-02-04-HU-44-46-correos; el nombre anterior queda como historial en los registros. Alcance de código permanece igual: tres plantillas, serializers.py y tests.py. Los cinco commits originales (dff0eb6, a9e0d1e, 3984e79, ff04c9d, 06da7c8) se conservan. Actualización exclusivamente documental posterior al renombrado; Trazabilidad compartida en commit propio. Borrado local de .env.example excluido.
+
+
 # Actualización aditiva HU-11 — 2026-11-16
 
 Última actualización HU-11: 2026-11-16. Rama `feat/URB-14-HU-11-ficha-detalle`.

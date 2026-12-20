@@ -2,8 +2,12 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización · DT-125 | 2026-12-15 · rama `fix/URB-02-04-DT-125-ver-contrasena`: implementado `PasswordInput.tsx` e integrado en `/login`, `/activate` y `/reset-password` (DT-125); backend 531 OK, frontend 58/58, `tsc`/`eslint`/`build` en verde; `V-49` Aprobada por Sebas (integrada `origin/fix/URB-02-04-HU-44-46-correos` `cd71c07` el 2026-12-19) |
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-17 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): correcciones de auditoría §11 (#1–#5) y re-auditoría §11 sobre `12f2b99` (**Apto para merge**): `html-activacion.png` actualizada a **Aprobado** por Sebas (`2026-12-16 22:03`), filas `2026-12-16` en `docs/handoff/`, aclaración de activación en consola en Seguridad, y 3 pruebas nuevas (`626 OK` en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado `DT-68`) |
+| Última actualización fix HU-44/HU-46 · integración de `develop` (PR #30) | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): `origin/develop` (`d94fd49`, PR #30) integrado; `serializers.py` y `backend/.env.example` fusionados sin conflicto; conflictos en `tests.py` y documentación resueltos conservando ambas partes; suite backend 623 OK en SQLite, `makemigrations --check --dry-run` sin cambios |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
+| Última actualización fix HU-44/HU-46 · integración de `develop` | 2026-12-15 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): `origin/develop` (`ba1edaa`) integrado, conflictos en `backend/apps/users/tests.py` y documentación resueltos conservando ambas partes; suite backend 542 OK en SQLite, `makemigrations --check --dry-run` sin cambios |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9` (desde `develop` `985184b`, con `ba1edaa` integrado en `28744f7`): HU-37 y HU-39 implementadas (DS-57); DT-164 y DT-172 Resuelto en código; **Ronda 12** (V-133 a V-138) redactada en Pendiente; DT-189 y DT-190; commits por capa, sin push |
 | Última actualización · auditoría §11 del PR #32 | 2026-12-13 · Pablo (con Claude Code) · misma rama (PR #32, pasado a listo por Pablo a las 16:44, antes de la auditoría): auditoría §11 **Apto con correcciones**, corregidas solo en documentos: Pablo avisó a Sebas el 13-dic a las 23:30 por WhatsApp; respaldo de la base fuera del repo; capturas de V-123 a V-129 descritas (20:20–20:27, después de cada validación); V-132 a las ~21:00–21:05; errata |
 | Última actualización · repetición de V-131 | 2026-12-13 (22:25) · Pablo (transcrito por Claude Code) · misma rama (PR #32): V-131 **repetida** con #47, sin ningún avalúo: **Aprobado** (4 capturas); la fila anterior queda como historial. Rutas de las capturas agregadas en V-123 a V-129 |
@@ -19,6 +23,10 @@
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (transcrito por Claude Code) · Ronda 10 del 2026-12-01: 7 de 9 (V-104, V-105, V-106, V-110, V-111 y V-112 **Aprobado**; V-107 **Fallido**, corregido en `51db8d2` y por repetir; V-108 y V-109 Pendiente); DT-169 (observaciones de interfaz; el rango DT de Pablo queda agotado); notas en DT-167 y DT-168; PR en borrador hacia `develop` por orden de Pablo |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7` (desde `develop` `0b846fa`): HU-35 y HU-36 implementadas, DT-163 y DT-158 resueltos en código (DS-53); **Ronda 10** (V-104 a V-112, incluida la repetición de V-91 a V-93) redactada en Pendiente; commits por capa y push de la rama por orden de Pablo (2026-11-28) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (transcrito por Claude Code) · Ronda 9 cerrada: V-96 a V-103 **Aprobado** por Pablo; observaciones e ideas de la ronda (sin IDs); HU-33, HU-31, HU-21 y HU-23 siguen en Pruebas hasta la auditoría §11 y el merge del PR #26 |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: HU-33, HU-31, HU-21 y HU-23 implementadas (DS-52); **Ronda 9** (V-96 a V-103) redactada en Pendiente; DT-158; suite 374 OK en SQLite; nota de cierre. Commits por HU con orden de Pablo: `744f062` (HU-33), `8cc4bd4` (HU-31), `eafc49d` (HU-21), `5b6a451` (HU-23) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
 | Última actualización HU-10 · cierre documental para push | 2026-11-13 · Nueve horas humanas y evidencia comprobadas; aclaración idéntica en ambos documentos; push autorizado por Sebas, sin apertura de PR |
@@ -93,6 +101,30 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
 
+### 2026-12-17 · rama `fix/URB-02-04-HU-44-46-correos` (re-auditoría §11 del PR #28 sobre `12f2b99`)
+- **Hecho:** registrado commit `12f2b99` con la nueva captura `evidence/HU-46/html-activacion.png` aprobada por Sebas (`2026-12-16 22:03`). Re-auditoría §11 de Pablo (2026-12-17): **Apto para merge (sin bloqueantes)**. Corregidas las 3 observaciones menores de documentación (esta nota, la fila superior de cabecera y `URBANEX_SEGURIDAD_Y_DEUDA.md`).
+- **Pruebas:** sin cambios de código desde `9db9221` (626 OK en SQLite, `makemigrations --check --dry-run` sin cambios; PostgreSQL No ejecutado `DT-68`, Nivel 1).
+- **Falta:** enviar la captura local `evidence/HU-46/html-activacion.png` a Pablo (no versionada en Git) y hacer el merge del PR #28.
+- **Siguiente paso:** merge del PR #28 hacia `develop` en GitHub.
+
+### 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (correcciones de auditoría §11 del PR #28)
+- **Hecho:** atendidos los 5 puntos de la auditoría §11 sobre `dfb128b`: (#1) fila de `evidence/HU-46/html-activacion.png` cambiada a **Pendiente** con aclaración fechada al no haberse tomado nueva captura; (#2) agregada la fila del `2026-12-16` (integración de `d94fd49` / PR #30, `626 OK` y PostgreSQL No ejecutado `DT-68`) en los 6 documentos de `docs/handoff/` que faltaban; (#3) aclarado en `URBANEX_SEGURIDAD_Y_DEUDA.md` que `send_activation_email` también imprime el enlace en consola solo con proveedor y backend de consola, nunca con Resend; (#4 y #5) agregadas 3 pruebas en `backend/apps/users/tests.py` (`test_console_prints_exact_activation_link_on_one_line`, `test_activation_resend_does_not_print_token` y `test_password_reset_does_not_reactivate_deactivated_user`).
+- **Pruebas:** `connection.vendor` = `sqlite`; `manage.py test apps.users.tests apps.documents.tests apps.appraisals.tests apps.opportunities.tests apps.visits.tests --verbosity 1` → `Ran 626 tests in 314.513s`, `OK`, exit 0; `makemigrations --check --dry-run` → `No changes detected`, exit 0; PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Falta:** cuando Sebas repita la captura real de activación con el botón HTML visible en `evidence/HU-46/`, podrá registrarse en la tabla; merge del PR #28 en GitHub.
+- **Siguiente paso:** revisar y hacer merge del PR #28 hacia `develop`.
+
+### 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (integración de `origin/develop` con PR #30)
+- **Hecho:** se integró `origin/develop` (`d94fd49`, que incluye el PR #30) en `fix/URB-02-04-HU-44-46-correos` (`c6dc743`). `backend/apps/users/serializers.py` y `backend/.env.example` se fusionaron automáticamente sin conflictos; los conflictos en `backend/apps/users/tests.py`, `Project_Progress.md` y los 7 archivos de `docs/handoff/` se resolvieron conservando ambas partes (`AGENTS.md` §4).
+- **Pruebas:** `connection.vendor` = `sqlite`; `manage.py test apps.users.tests apps.documents.tests apps.appraisals.tests apps.opportunities.tests apps.visits.tests --verbosity 1` → `Ran 623 tests in 262.097s`, `OK`, exit 0; `makemigrations --check --dry-run` → `No changes detected`, exit 0; PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Falta:** auditoría de solo lectura (`AGENTS.md` §11) si corresponde antes del merge, y el merge del PR #28 en GitHub.
+- **Siguiente paso:** revisar y fusionar el PR #28 hacia `develop`.
+
+### 2026-12-15 · Sebas (con Antigravity) · rama `fix/URB-02-04-DT-125-ver-contrasena` (DT-125)
+- **Hecho:** actualizada `develop` local a `origin/develop` (`ba1edaa`) y creada la rama `fix/URB-02-04-DT-125-ver-contrasena`. Creado `frontend/components/PasswordInput.tsx` con botón accesible (`type="button"`, `aria-label`, `aria-pressed`, `pr-10` para no superponer texto) e integrado en `frontend/app/(auth)/login/page.tsx`, `frontend/app/activate/page.tsx` y `frontend/app/(auth)/reset-password/page.tsx`. Sin cambios de backend ni dependencias. Actualizados `URBANEX_DEUDA_TECNICA.md` (DT-125 Resuelto con `V-49`), `URBANEX_GPS_ARCHIVOS.md`, `URBANEX_ESTANDARES_DOD.md` (§4) y este archivo (`V-49` completada por Sebas). El 2026-12-16 se integró `origin/fix/URB-02-04-HU-44-46-correos` (`dfb128b`, con PR #30 ya integrado) para apilar este PR sobre el PR #28 sin conflictos documentales.
+- **Verificación:** backend SQLite 623/623 OK tras la integración (`makemigrations --check --dry-run` sin cambios); frontend `npm test` 77/77 OK, `npx tsc --noEmit -p .` exit 0, `npx eslint .` exit 0, `npm run build` OK. PostgreSQL: No ejecutado (DT-68, Nivel 1).
+- **Falta:** cambiar la rama base de este PR en GitHub a `fix/URB-02-04-HU-44-46-correos` y fusionar después de PR #28.
+- **Siguiente paso:** push de la integración y cambio de base del PR en GitHub.
+
 ### 2026-12-16 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · correcciones de auditoría §11 (PR #30)
 - **Hecho:** resueltos los 5 puntos de la auditoría §11 sobre `050ef22`: (1) `backend/.env.example` actualizado con `MEDIA_PROVIDER=local` y `CLOUDINARY_*`/`SQLITE_DB_PATH` comentados para evitar errores de arranque por variables vacías; (2) restaurada la fila original `D-05` en `docs/handoff/URBANEX_MASTER_CONTEXT.md` §14 manteniendo la resolución como adenda debajo de la tabla; (3) actualizado `PropertyImageViewSet.destroy` (`backend/apps/users/views.py`) para usar `transaction.on_commit(...)` en almacenamiento local (y registrado **DT-130** en `URBANEX_DEUDA_TECNICA.md` para el borrado previo al `COMMIT` en Cloudinary necesario para revertir BD ante error 503), junto con `test_rollback_after_db_delete_preserves_local_file` en `backend/apps/users/tests.py`; (4) aclaración explícita de claves Jira: **HU-11 = URB-15** (la rama `feat/URB-14-HU-11-ficha-detalle` conserva el prefijo histórico) y **HU-53 = URB-13**; (5) confirmadas localmente las **12 capturas** de **V-47** (`01`–`05`) y **V-48** (`v48-a`–`v48-g`) en `evidence/HU-11/` (no se suben a Git por `.gitignore` y §6).
 - **Evidencia:** backend SQLite `Ran 612 tests in 268.301s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend sin cambios en esta corrección ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
@@ -104,6 +136,12 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - **Evidencia:** backend SQLite `Ran 611 tests in 268.608s` (`OK`, `SUITE_EXIT=0`), `makemigrations --check --dry-run` `No changes detected` (`MIGRATIONS_EXIT=0`); frontend `npm test` `77/77`, `eslint` `0`, `npm run build` (16 rutas) `0`, `tsc` `0` ([URBANEX_ESTANDARES_DOD.md](docs/handoff/URBANEX_ESTANDARES_DOD.md) §4). PostgreSQL: **No ejecutado** (`DT-68`, Nivel 1).
 - **Falta:** tomar/enviar a Pablo las capturas locales de **V-47** y **V-48** en `evidence/HU-11/` (carpeta local vacía en este equipo; no se sube a Git) y ejecutar la auditoría §11 en un chat nuevo de solo lectura.
 - **Siguiente paso:** entregar capturas de V-47/V-48 a Pablo y pasar auditoría §11 para merge del PR #30.
+
+### 2026-12-15 · rama `fix/URB-02-04-HU-44-46-correos` (integración de `origin/develop` para PR #28)
+- **Hecho:** se integró `origin/develop` (`ba1edaa`) en `fix/URB-02-04-HU-44-46-correos` (`9f77ea3`, que ya había restaurado `backend/.env.example`), resolviendo los conflictos en `backend/apps/users/tests.py` (imports combinados), `Project_Progress.md` y los 7 documentos de `docs/handoff/` conservando las filas de ambos lados (`AGENTS.md` §4).
+- **Pruebas:** `connection.vendor` = `sqlite`; `manage.py test apps.users.tests apps.documents.tests apps.appraisals.tests apps.opportunities.tests apps.visits.tests --verbosity 1` → `Ran 542 tests in 237.886s`, `OK`, exit 0; `makemigrations --check --dry-run` → `No changes detected`, exit 0; PostgreSQL No ejecutado (Nivel 1, DT-68).
+- **Falta:** auditoría de solo lectura (`AGENTS.md` §11) si corresponde antes del merge, y el merge del PR #28 por parte del equipo.
+- **Siguiente paso:** revisar el PR #28 en GitHub y proceder con el merge hacia `develop`.
 
 ### 2026-12-15 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle` · integración de `origin/develop` (`ba1edaa`) para PR #30
 - **Hecho:** integrado `origin/develop` (`ba1edaa`, incluye PR #31 y PR #32) en `feat/URB-14-HU-11-ficha-detalle`. Resueltos los 7 conflictos: `backend/apps/users/tests.py` (imports combinados de `DS-56` y almacenamiento), `frontend/app/dashboard/opportunities/page.tsx` (`PageLayout`/`PageHeader` de `DS-42` integrando el botón `"Cola de cierre"` de `isAdmin` del PR #31), y los 5 documentos (`Project_Progress.md`, `URBANEX_AVANCE_EPICAS.md`, `URBANEX_DEUDA_TECNICA.md`, `URBANEX_ESTADO_PROCESOS.md`, `URBANEX_GPS_ARCHIVOS.md`) conservando las entradas de ambas ramas sin reescribir las de Pablo. Ajustada `EngineFewComparablesTests.test_three_to_five_give_the_same_snapshot_as_develop` en `backend/apps/appraisals/tests.py` para excluir `'operation_type'` de `subject`, `comparables` y `outliers` al comparar contra las huellas históricas de `a13e8ab`.
@@ -649,6 +687,41 @@ Validación: **Pendiente**. Evidencia en `evidence/`, una por criterio definitiv
 - **Falta:** datos de demo y Ronda 9 (V-96 a V-103); auditoría §11 del PR.
 - **Siguiente paso:** Ronda 9 de Pablo; luego la auditoría §11.
 
+
+### 2026-11-16 · Codex con Sebas · Fix HU-44/HU-46: publicación solicitada por Sebas
+
+- **Hecho:** Sebas pidió publicar sin volver a inspeccionar imágenes. Se comprobó que existen evidence/HU-46/html-activacion.png y evidence/HU-46/html-recuperacion.png. Las aprobaciones y horarios de la tabla son declaraciones de Sebas; no una aprobación del agente.
+- **Limitación y siguiente paso:** la inspección anterior encontró que la captura de activación mostraba el correo anterior sin el botón HTML descrito en la tabla. Esa discrepancia no se considera resuelta por comprobar la existencia del archivo; queda Pendiente antes del merge. No se volvieron a abrir las imágenes. El push publica el trabajo para PR, sin acreditar el cierre de esa validación. Se conserva fuera del commit el borrado local de backend/.env.example.
+
+### 2026-11-16 · Codex con Sebas · Fix HU-44/HU-46: revisión de evidencia antes del push · rama `fix/URB-02-04-HU-44-46-correos`
+
+- **Hecho:** Sebas añadió dos filas Aprobado de HTML con fecha/hora y pidió revisar antes de publicar. Se añadieron encabezado/separador de tabla y atribución, conservando exactamente las filas, horarios y resultados escritos por él.
+- **Comprobación:** las rutas evidence/HU-46/html-activacion.png y html-recuperacion.png no existen al revisar; las capturas automáticas de previews ficticias no se usan como sustitución de correo recibido. No se cambian código, .env, datos o el borrado previo de .env.example.
+- **Falta y siguiente paso:** localizar o guardar las dos capturas reales con las rutas registradas, comprobar el registro, crear el commit documental y hacer el push autorizado condicionado a que la revisión esté completa. Sin commit ni push en este paso. La revisión técnica previa reportada por Sebas fue Apto para PR sobre b69b9c1; no se emite una aprobación nueva del agente.
+
+### 2026-11-16 · Codex con Sebas · Fix HU-44/HU-46: cierre documental e integración · rama `fix/URB-02-04-HU-44-46-correos`
+
+- **Hecho:** Sebas autorizó los pasos 1 y 2: registrar el fix compartido posterior al merge y comprobar develop. Renombrado conservando commits; excepción puntual de nombre y alcance atribuida a Sebas, sin cambiar AGENTS. HU-44 corresponde a activación; HU-46 a recuperación y regresiones de autenticación. No se reabren estados ni se suman puntos.
+- **Comprobación:** fetch y pull --ff-only origin develop → Already up to date; develop 6e0caca incluido, exit 0, HEAD sin cambios. Suite previa del mismo código: 383 OK, check sin cambios; no se repite por documentación. Diff y preservación de cambios locales comprobados antes de guardar el cierre. PostgreSQL No ejecutado (DT-68).
+- **Falta y siguiente paso:** auditoría de solo lectura en chat nuevo contra origin/develop; después autorización de push y PR hacia develop abierto por la persona. Documentación guardada en commits separados, Trazabilidad en el suyo. Sin push ni PR en este paso. Borrado intencional local de backend/.env.example excluido del fix; no se modifica .env o la base habitual.
+
+### 2026-11-16 · Codex con Sebas · HU-46: commits del fix y correos HTML · rama `feat/URB-04-HU-46-correo-consola`
+
+- **Hecho:** Sebas informó que todo funciona y autorizó crear commits. Plantillas dff0eb6; envío/serializers compartido a9e0d1e; pruebas 3984e79. Documentación separada, con Trazabilidad en commit propio por ser compartida. La rama mantiene el prefijo feat conforme a AGENTS; los cambios de corrección usan fix(URB-04).
+- **Comprobación:** sin cambios de código desde la suite final de 383 OK (293.867s), check sin cambios y diff --check exit 0; no se repiten las pruebas por crear commits. Frontend N/A; PostgreSQL No ejecutado (DT-68). El reporte de funcionamiento es de Sebas (2026-11-16); no se inventan hora de ejecución, cliente de correo o evidencia humana ni se modifica una V-xx por inferencia.
+- **Falta y siguiente paso:** integrar develop si cambia antes del PR, auditoría de solo lectura en chat nuevo, autorización de push y PR abierto por la persona. Sin push, merge o PR en esta sesión. Borrado previo intencional de backend/.env.example conservado localmente y excluido de estos commits. .env, base habitual y cuentas sin modificar.
+
+### 2026-11-16 · Codex con Sebas · HU-46: correos HTML de activación y recuperación · rama `feat/URB-04-HU-46-correo-consola`
+
+- **Hecho:** ok explícito para tres plantillas HTML con base reutilizable Urbanex, texto alternativo y botones; envío Resend/Django conectado sin cambiar enlaces o tokens. Consola conserva línea copiable en activación y recuperación. Dos pruebas nuevas y aserciones HTML/URL en las dos rutas Resend. Datos y .env intactos; borrado previo de .env.example conservado aparte.
+- **Comprobación:** 48 focalizadas OK (29.739s); suite final 383 OK (293.867s), exit 0; check de migraciones sin cambios, exit 0. Previews de datos ficticios y cuatro capturas locales; Edge a 720/375 px sin desbordamiento, dos enlaces exactos y sin scripts, exit 0. Activación en consola comprobada con creación de token simulada y hash coincidente, sin escritura de base ni envío externo. Navegador cerrado y perfil temporal propio retirado. Registro en Estándares §4. No se confunde vista de navegador con recepción en cliente de correo.
+- **Falta y siguiente paso:** Sebas prueba correo HTML real en Resend y registra observaciones propias. Según Sebas, el texto anterior ya llegó; no acredita el HTML nuevo. Sin commit, push o PR. Políticas de reemisión y JWT conservadas; PostgreSQL No ejecutado (DT-68).
+
+### 2026-11-16 · Codex con Sebas · HU-46: fix de enlace legible en consola · rama `feat/URB-04-HU-46-correo-consola`
+
+- **Hecho:** rama desde develop 6e0caca. Línea de URL legible después del correo MIME solo en proveedor/backend de consola; Resend mantiene envío original sin imprimir token. Dos archivos de código dentro del alcance, sin nuevo backend ni settings compartidos. Nueve pruebas nuevas de correo, enlaces y JWT; política de reemisión conservada, sin cambios de views/modelos.
+- **Pruebas:** línea base 372 OK (150.042s), check sin cambios. Regresiones previas al fix: 4 pruebas, 1 fallo y 1 error al faltar línea legible, exit 1. Tras fix: 21 focalizadas OK (7.149s); ampliadas a 23 OK (7.536s); suite completa final 381 OK (150.056s), exit 0. Check sin cambios, exit 0; diff --check exit 0 tras corregir espacios documentales. Registro completo en Estándares §4. PostgreSQL No ejecutado (DT-68).
+- **Falta y siguiente paso:** Sebas prueba consola y luego Resend con su configuración; comprobación humana/entrega real Pendiente. Sin edición de .env, cuentas o base habitual. Se preserva borrado previo intencional de backend/.env.example. Sin commit, push o PR; no se alteran validaciones previas ni estados HU.
 
 ### 2026-11-13 · Codex con Sebas · HU-10: publicación de correcciones documentales PR #27 · rama `feat/URB-16-HU-10-catalogo-filtros`
 
@@ -2615,6 +2688,20 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 |---|---|---|---|
 | Pablo (`asesor.demo`; transcrito por Claude Code) | 2026-12-13, ~~~19:55–20:00 (nota de Pablo; la base registra la última modificación de #1 a las 21:05)~~ **~21:00–21:05** (corregida el 2026-12-13 tras la auditoría §11: la captura de V-131, de las 21:00, todavía muestra #1 en captación, y la base registra la última modificación de #1 a las 21:05) | #1 Cumbayá no tiene la etiqueta "Sin avalúo aprobado"; en Expediente el avalúo aprobado está; el diálogo no muestra el aviso ámbar; tras publicar, el aviso verde ("lista para publicar… se publicó y está disponible en el catálogo") no menciona el avalúo y pasa a Disponible. #4 Tumbaco: el modal "No se puede publicar todavía" lista solo la fotografía y el contrato de corretaje, sin el avalúo ni "Ir al avalúo", y sigue En captación. Base (solo lectura, Claude Code): #1 **Disponible** a $285.000 (su avalúo aprobado vigente es el manual de V-130); #4 En captación a $90.000, sin avalúos. La captura de V-131 (21:00) también muestra #1 en captación sin la etiqueta y #2 y #4 con ella. Evidencia: sin captura (Nivel 1); validación de Pablo registrada con fecha y hora. | **Aprobado** |
 
+### V-49 · DT-125 — Botón accesible de mostrar/ocultar contraseña en `/login`, `/activate` y `/reset-password`
+
+**Pasos:**
+1. Abrir `/login`, escribir una contraseña y pulsar el botón del ojito. Verificar que el texto se muestre y vuelva a ocultarse al pulsar de nuevo, y que pulsar Enter o el botón de enviar no se vea afectado por el ojito (`type="button"`).
+2. Abrir `/activate` y `/reset-password`, escribir en **Nueva contraseña** y **Confirma la contraseña**, y comprobar que cada campo alterna su visibilidad de forma independiente, que el texto no queda tapado por el ícono (`pr-10`) y que el lector de pantalla/teclado identifica `Mostrar contraseña` / `Ocultar contraseña`.
+
+**Resultado esperado:** los 5 campos de contraseña (1 en `/login`, 2 en `/activate`, 2 en `/reset-password`) alternan entre oculto y visible sin enviar el formulario ni superponer el texto con el botón.
+
+| Quién | Cuándo | Qué vi | Evidencia | Resultado |
+|---|---|---|---|---|
+| Sebas | 2026-12-15, 02:35 (Ecuador) | `/login`: se escribió una contraseña, el botón del ojito alternó entre oculto (`type="password"`, `Mostrar contraseña`) y visible (`type="text"`, `Ocultar contraseña`) sin enviar el formulario y sin tapar el texto con el ícono. | `evidence/DT-125/V-49-login.png` | **Aprobado** |
+| Sebas | 2026-12-15, 02:41 (Ecuador) | `/activate`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente con `aria-pressed` y sin superposición de texto. | `evidence/DT-125/V-49-activate.png` | **Aprobado** |
+| Sebas | 2026-12-15, 02:46 (Ecuador) | `/reset-password`: ambos campos (*Nueva contraseña* y *Confirma la contraseña*) alternaron su visibilidad de forma independiente, accesibles por teclado y sin enviar el formulario. | `evidence/DT-125/V-49-reset-password.png` | **Aprobado** |
+
 
 ### Ronda 12 — Lote 9: HU-37 (validar un documento), HU-39 (alertas documentales), DT-164 y DT-172 (rama `feat/URB-41-43-HU-37-39-documentos-lote9`)
 
@@ -3206,6 +3293,48 @@ La respuesta documental a los hallazgos de horas y referencia de aceptación que
 **Decisión de Pablo, 2026-11-13, auditoría §11 del PR #27:** para HU-10 se acepta como referencia de criterios el backlog del contexto maestro (filtros combinados, paginación, estados visibles y SEO), DS-16 y las ampliaciones aprobadas; el cotejo con el Anexo 2 queda **POR CONFIRMAR**, como en el lote 2. Esta decisión prevalece sobre las aclaraciones anteriores que lo descartaban como pendiente; no se crea un DS aquí, pues Pablo lo registra en su PR.
 
 Se registran DT-121 (renderizado Reservado), DT-122 (SEO/canonical del catálogo) y DT-123 (tamaño de página duplicado). HU-10 permanece Pruebas, sin sumar puntos; el cierre de la primera parte no equivale a pasar la HU a Listo. Reservado humano se comprueba con HU-35. El PR continúa con sus cambios de código originales; esta preparación no los modifica. Borrador de descripción en evidence/HU-10/pr-27.md, sin publicar.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+El correo de consola es MIME quoted-printable: = aparece como =3D y la URL puede partirse. El fix en users/serializers.py añade Enlace de recuperación: <URL original> después de send_mail solo con proveedor console y backend console de Django. Resend mantiene el texto original y no imprime el enlace. Se ejecutan nueve regresiones nuevas y las existentes de recuperación/JWT; resultados en Estándares §4. No se modifica generación de tokens, modelos, settings ni views; tampoco frontend, .env o datos reales. Sin commit/push/PR. Rama desde develop 6e0caca; borrado previo de .env.example de Sebas conservado fuera del fix.
+
+La política actual se conserva: pedir otro enlace no invalida los anteriores aún vigentes; completar el cambio invalida enlaces pendientes y JWT anteriores. Permitir solo el último enlace requeriría confirmar esa regla y ampliar alcance a views.py; no se implementó por inferencia. Comprobación humana del ajuste y envío Resend real Pendiente. No se alteran aprobaciones previas ni estados/puntos de HU.
+
+**Comprobación humana del fix de consola — Pendiente:** iniciar Django con SQLite, EMAIL_PROVIDER=console y el backend de consola; pedir recuperación desde /forgot-password para una cuenta activa existente. Copiar la línea Enlace de recuperación completa y abrirla, cambiar la contraseña y verificar acceso con la nueva; reutilizar el enlace debe fallar. No quitar = ni juntar manualmente líneas MIME. Validar cierre de una sesión anterior al cambio. Registrar persona, fecha, hora, observación y evidencia local solo después de probar. No hay aprobación del agente.
+
+**Prueba Resend posterior — Pendiente:** Sebas configura en su entorno EMAIL_PROVIDER=resend, clave válida y remitente permitido; reinicia Django y comprueba que settings.EMAIL_PROVIDER indique resend sin mostrar claves. El destinatario debe ser real y permitido por su cuenta/dominio. Se probará el enlace desde el correo; este fix conserva esa ruta y sus simulaciones pasan, pero no acredita entrega real. No se enviará correo sin destinatario y autorización concretos.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+Sebas autorizó ampliar la misma rama con tres plantillas: users/emails/base.html, activation.html y password_reset.html. La base comparte marca Urbanex, botón azul, aviso de uso único, vencimiento y enlace alternativo. Activación indica 24 horas y recuperación 60 minutos, sin cambiar su política. users/serializers.py renderiza con autoescape de Django, envía text+html a Resend y html_message a send_mail; conserva texto y enlaces copiables de consola para ambos casos. No cambia tokens, JWT, modelos, settings, frontend o dependencias. No se lee ni edita .env.
+
+Según Sebas (2026-11-16), el envío real anterior con Resend y texto funcionó; no se atribuye esa observación al HTML nuevo. Se generaron vistas con Andrea y TOKEN-FICTICIO en evidence/HU-46/email-activation-preview.html y email-password_reset-preview.html, y capturas a 720/375 px con sufijo 20261116. Edge automático: ancho de documento igual al viewport, dos enlaces ficticios correctos y sin scripts en ambos correos/tamaños, EMAIL_BROWSER_QA_EXIT=0. Es revisión en navegador, no evidencia de recepción ni renderizado en Gmail/Outlook.
+
+**Prueba humana de HTML:** reiniciar Django y solicitar recuperación con Resend; comprobar marca, botón, texto, vencimiento y apertura del enlace. Probar activación mediante la creación o reinvitación autorizada de una cuenta de prueba. El acceso de prueba debe conservar uso único y caducidad. No se enviaron correos reales por el agente ni se crean cuentas habituales en esta ampliación. Las versiones de texto y consola se conservan.
+
+**Registro humano incorporado por Sebas (2026-11-16):** las filas siguientes documentan su aprobación de la presentación HTML y apertura de ambos botones. Ambas rutas locales existen. La comprobación de existencia no resuelve la discrepancia detectada previamente en la captura de activación, registrada en la nota de cierre de esta sesión; no se sustituyen por vistas ficticias del agente.
+
+| Quién | Fecha | Hora (Guayaquil) | Qué vio exactamente | Evidencia local | Resultado |
+|---|---|---|---|---|---|
+| Sebas | 2026-12-16 | 22:03 | Recibí el correo HTML de activación con estilo Urbanex y el botón «Activar mi cuenta» visible; al abrirlo cargó la página de activación correctamente. | evidence/HU-46/html-activacion.png | Aprobado |
+| Sebas | 2026-11-16 | 03:17 | Recibí el correo HTML de recuperación con estilo Urbanex. El botón «Restablecer contraseña» abrió el formulario correctamente. | evidence/HU-46/html-recuperacion.png | Aprobado |
+
+**Resolución de discrepancia (2026-12-16, 22:03):** Sebas repitió la captura del correo HTML de activación con el botón «Activar mi cuenta» visible en `evidence/HU-46/html-activacion.png`. La discrepancia previa queda resuelta.
+
+**Reporte humano del ajuste (2026-11-16):** Sebas confirmó en la conversación que todo funciona y pidió crear los commits. Se registra su confirmación sin atribuir al agente una aprobación ni completar por inferencia horarios, casos específicos o rutas de evidencia. Las validaciones anteriores se conservan. La preparación de commits no sustituye la auditoría de solo lectura del PR.
+
+
+### Fix compartido HU-44/HU-46 — cierre de nombre e integración (2026-11-16)
+
+**Decisión específica de Sebas (2026-11-16):** este trabajo se presenta como corrección posterior al merge del componente de correos de cuenta, con alcance compartido HU-44/URB-02 (activación) y HU-46/URB-04 (recuperación, consola y regresiones JWT). No se vuelven a implementar ni se reabren automáticamente las historias originales. Sebas autorizó renombrar la rama local de feat/URB-04-HU-46-correo-consola a **fix/URB-02-04-HU-44-46-correos**, como excepción puntual al nombre feat y a una historia por rama de AGENTS.md §5. No se modifica AGENTS.md ni se establece una excepción general para otros trabajos.
+
+**Criterio de flujo:** se usa fix/ por la naturaleza correctiva de este ajuste sobre funcionalidades ya integradas, no porque Gitflow prohíba crear otra rama de desarrollo después de un merge. El [modelo original de Gitflow](https://nvie.com/posts/a-successful-git-branching-model/) permite nombres de ramas de trabajo distintos de los reservados; hotfix corresponde a reparaciones urgentes desde master/producción. Este trabajo nace de develop y su PR debe volver a develop; no es un hotfix de producción. Los nombres de rama antiguos en registros de ejecución/commits se conservan como historial. Los cinco commits originales se mantuvieron sin reescritura ni force push.
+
+**Integración comprobada:** git fetch origin confirmó origin/develop en 6e0caca; comparación previa HEAD...origin/develop → 5 0. git pull --ff-only origin develop desde la rama fix → Already up to date, exit 0; HEAD_SIN_CAMBIOS=True; git merge-base --is-ancestor origin/develop HEAD → exit 0. No se incorporó código nuevo; se conserva la suite previa del mismo código de 383 OK (293.867s), check sin cambios, registrados en Estándares §4. Solo se actualiza documentación; no se repite la suite. Sin cambios de frontend, .env, migraciones o base habitual.
+
+
 ### V-47 · HU-11 — Ficha de detalle de propiedad pública y catálogo compatible
 
 **Aprobado por Sebas el 2026-11-22 a las 13:48.** ID en rango asignado a Sebas (V-33..59). Sebas completó la tabla personalmente con fecha, hora, observación y evidencia local; el agente no aprueba esta validación.

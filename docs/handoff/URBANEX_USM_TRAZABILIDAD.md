@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización fix HU-44/HU-46 · auditoría §11 PR #28 | 2026-12-16 · rama `fix/URB-02-04-HU-44-46-correos` (PR #28): integración de `d94fd49` (PR #30) y correcciones de auditoría §11 (#1–#5): 626 OK en SQLite, `makemigrations --check` sin cambios; PostgreSQL No ejecutado (`DT-68`) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 6 de 6 **Aprobado** (V-133 a V-138, Pablo, 2026-12-15); PROC-06 pasos 3 y 5 siguen en Pruebas hasta la auditoría §11 y el merge |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: PROC-06 pasos 3 (HU-37) y 5 (HU-39, URB-43) con su código; en Pruebas (DS-57); Ronda 12 (V-133 a V-138) Pendiente |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
@@ -14,6 +15,10 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Última actualización lote 7 · Ronda 10 parcial | 2026-12-02 · Pablo (con Claude Code) · PROC-06 paso 2 (HU-36): la descarga de versiones reemplazadas corregida (V-107). HU-35 y HU-36 siguen en Pruebas (Ronda 10: 7 de 9) |
 | Última actualización lote 7 | 2026-11-28 · Pablo (con Claude Code) · rama `feat/URB-39-40-HU-35-HU-36-reserva-documentos-lote7`: PROC-06 pasos 1 (HU-35) y 2 (HU-36) con su código; en Pruebas (DS-53); paso 2 en I-06A (I-13 queda para HU-38) |
 | Última actualización lotes 5 y 6 · Ronda 9 | 2026-11-25 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: notas aditivas en PROC-04 (pasos 5 y 6) y PROC-05 (pasos 2 y 5) con la validación visual aprobada (V-96 a V-103); corrección C-4 de la auditoría §11 del PR #26 |
+| Última actualización fix HU-44/HU-46 · nombre e integración | 2026-11-16 · fix/URB-02-04-HU-44-46-correos por decisión de Sebas; develop 6e0caca incluido sin cambios; cierre documental previo a auditoría |
+| Última actualización HU-46 · commits del fix | 2026-11-16 · Sebas informó funcionamiento y autorizó commits; código guardado por grupos, 383 pruebas previas OK; sin push |
+| Última actualización HU-46 · correos HTML | 2026-11-16 · Plantilla compartida de Urbanex para activación/recuperación, alternativa de texto y enlaces originales; prueba humana de HTML Pendiente |
+| Última actualización HU-46 · enlace legible en consola | 2026-11-16 · Fix acotado al correo de recuperación; URL íntegra en consola, Resend conservado y regresiones de enlaces/JWT; comprobación humana Pendiente |
 | Última actualización · HU-09 Listo | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-01 paso 10 (HU-09) en **Listo** (nota aditiva) |
 | Última actualización lotes 5 y 6 | 2026-11-13 · Pablo (con Claude Code) · rama `feat/URB-33-32-25-26-HU-33-HU-31-HU-21-HU-23-lote5-6`: PROC-04 pasos 5 y 6 (HU-21, HU-23) y PROC-05 pasos 2 y 5 (HU-33, HU-31) con su código; en Pruebas (DS-52) |
 | Última actualización HU-10 · correcciones PR #27 | 2026-11-13 · Decisión de Pablo: Anexo 2 POR CONFIRMAR; DT-121..123; HU-10 en Pruebas sin sumar puntos; correcciones solo documentales sobre 43b1e18 |
@@ -430,6 +435,23 @@ La SQLite de trabajo no se migró: showmigrations devuelve pendientes documents.
 ### HU-10 — correcciones documentales PR #27 (2026-11-13)
 
 PROC-02 / HU-10 conserva implementación y endpoints anteriores. Esta corrección solo documenta la primera parte de HU-10 y no incorpora HU-35 ni cambia el corte del 60 %. Estado Pruebas, sin puntos completados nuevos. Contexto maestro/DS-16/ampliaciones aceptados por Pablo para este PR; cotejo Anexo 2 POR CONFIRMAR. DT-121..123 y comprobación humana de Reservado con HU-35 permanecen abiertos.
+
+
+### HU-46 — corrección de enlace de recuperación en consola (2026-11-16)
+
+PROC-08 / HU-46 conserva endpoints y reglas existentes. La corrección añade una representación copiable del enlace de recuperación solo en consola; Resend permanece sin cambios. No incorpora otra HU ni cambia RF, corte o puntos. Pruebas de enlaces/JWT en users/tests.py; resultados en Estándares §4. Comprobación humana de este ajuste y envío real Pendiente.
+
+
+### HU-46 — plantillas HTML de activación y recuperación (2026-11-16)
+
+PROC-08 / HU-46 conserva flujo y endpoints. Se añade presentación HTML en activación y recuperación usando templates/users/emails/{base,activation,password_reset}.html; el envío mantiene texto alternativo y URL/token originales. No incorpora más procesos ni modifica el corte. Prueba humana del nuevo correo Pendiente; resultados técnicos en Estándares §4.
+
+
+### Fix HU-44/HU-46 — cierre documental e integración (2026-11-16)
+
+PROC-08 vincula este fix posterior al merge con HU-44/URB-02 (correo de activación) y HU-46/URB-04 (recuperación de contraseña y pruebas JWT), sin nuevas historias o procesos. Rama fix/URB-02-04-HU-44-46-correos, excepción puntual autorizada por Sebas; PR previsto hacia develop. No cambia el corte, puntos ni estados globales. Alcance detallado y decisión en Progress/Estado.
+
+
 # Actualización aditiva HU-11 — 2026-11-16
 
 Última actualización HU-11: 2026-11-16. PROC-02, paso 2: la ficha existente se amplía en `frontend/app/properties/[id]/page.tsx` y `frontend/components/PropertyGallery.tsx` (galería, datos, estado y precio referencial). Endpoint sin cambios: `GET /api/auth/properties/<id>/`. Regresiones en `backend/apps/users/tests.py`. Estado en [HU-11](URBANEX_ESTADO_PROCESOS.md#hu-11); evidencia pendiente en Project_Progress. Criterios literales Anexo 2 **POR CONFIRMAR**. No cambia el corte del 60 % ni otros procesos.
