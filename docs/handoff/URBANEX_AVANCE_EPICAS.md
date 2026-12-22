@@ -5,6 +5,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Campo | Valor |
 |---|---|
 | Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama, con `develop` `d94fd49` integrado (`0177b01`): nueva §5J (EP-3, HU-13 y HU-14; DS-59): **4/4 criterios implementados y verificados** en SQLite, 0/4 validados (V-146 a V-149 Pendiente); **0/2 HU · 0/5 pts** en Pruebas |
+| Última actualización lote 10 · Ronda 13 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5I, HU-32 con la Ronda 13 Aprobada por Pablo el 2026-12-22 (V-139 a V-145; V-144 con observación, ya registrada en DT-156 y en el hallazgo V-108 (c)): **2/2 criterios validados**; sigue en **Pruebas** (0/1 HU · 0/5 pts) hasta la Ronda 14 y la auditoría §11 |
 | Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nota en las filas de HU-32 de EP-5 y nueva §5I (HU-32; DS-58): **2/2 criterios implementados y verificados** en SQLite, 0/2 validados (V-139 a V-145 Pendiente); **0/1 HU · 0/5 pts** hasta la Ronda 13, la auditoría §11 y el merge |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
@@ -280,8 +281,8 @@ Composición: contexto maestro §9.1 y §10 (9 HU, 32 pts, sprints 5 y 6). Crite
 | HU-30 | El historial no es editable retroactivamente | ✔ | ✔ | ~~✗~~ ✔ | No iniciado. **(2026-11-09, lote 4, nota añadida)** sin edición ni borrado (modelo, QuerySet y admin); `OpportunityInteractionModelTests`. V-95 Pendiente · **(2026-11-12)** V-95 aprobada (Pablo) |
 | HU-31 | Exige un motivo | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | El campo `loss_or_reversion_reason` existe, sin uso. **(2026-11-13, lotes 5 y 6, nota añadida)** `mark_lost()` con motivo de lista cerrada y observación opcional (DS-52); `MarkLostApiTests`. V-98 Pendiente · **(2026-11-25)** V-98 aprobada (Pablo) |
 | HU-31 | Puede hacerse desde cualquier estado | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | No iniciado. **(2026-11-13, lotes 5 y 6, nota añadida)** Cualquier estado activo (DS-28, DS-52); `test_can_be_marked_from_every_active_status`. V-99 Pendiente; con reserva: DT-158 · **(2026-11-25)** V-99 aprobada (Pablo; Contacto inicial y Pendiente de cierre por la prueba automática) |
-| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✗ | ✗ | ✗ | No iniciado (`Reminder`, D-06) **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (DS-58; ver §5I). V-139, V-140 y V-143 Pendiente |
-| HU-32 | No se duplican para la misma oportunidad | ✗ | ✗ | ✗ | No iniciado **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (restricción parcial y comando idempotente; ver §5I). V-139 y V-141 Pendiente |
+| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✗ | ✗ | ✗ | No iniciado (`Reminder`, D-06) **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (DS-58; ver §5I). V-139, V-140 y V-143 Pendiente **(2026-12-22)** Validado: Ronda 13 Aprobada por Pablo (ver §5I) |
+| HU-32 | No se duplican para la misma oportunidad | ✗ | ✗ | ✗ | No iniciado **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (restricción parcial y comando idempotente; ver §5I). V-139 y V-141 Pendiente **(2026-12-22)** Validado: Ronda 13 Aprobada por Pablo (ver §5I) |
 | HU-33 | Muestra estado, interacciones y documentos vinculados | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | Sin I-06A; los documentos dependen de DT-31. **(2026-11-13, lotes 5 y 6, nota añadida)** I-06A (lote 4) + documentos **de la propiedad** en la línea de tiempo, sin enlace (DS-52; DT-31 sigue abierta para HU-36); `OpportunityFollowUpApiTests`. V-96 Pendiente · **(2026-11-25)** V-96 aprobada (Pablo) |
 | HU-33 | El historial se presenta en orden cronológico | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | El modelo ya ordena por fecha, pero no hay pantalla que lo muestre. **(2026-11-13, lotes 5 y 6, nota añadida)** `buildTimeline` con estados, interacciones y documentos; `test_history_and_interactions_are_chronological` y `npm test`. V-97 Pendiente · **(2026-11-25)** V-97 aprobada (Pablo) |
 | HU-34 | Los filtros se combinan | ✔ | ✔ | ✔ | (2026-10-30) Asesor, propiedad, estado y fechas en hora de Ecuador. `test_filters_combine`, `test_date_range_is_read_in_ecuador_time`. Validación visual aprobada 2026-11-01 (V-30, Pablo); **(2026-11-04)** repetida con hora y captura el 2026-11-03 |
@@ -429,13 +430,13 @@ Composición (contexto maestro §10): HU-32 (5 pts, **URB-36** según Jira; el c
 
 | HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
 |---|---|:-:|:-:|:-:|---|
-| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✔ | ✔ (SQLite) | ✗ | `GenerateRemindersTests` (15), `AssignmentReminderTests` (6), `ReminderPrecisionTests` (13), `ReminderApiTests` (11), `RemindersEndToEndTests` (1); V-139, V-140 y V-142 a V-145 Pendiente |
-| HU-32 | No se duplican para la misma oportunidad | ✔ | ✔ (SQLite) | ✗ | `ReminderModelTests` (5), `test_two_runs_do_not_duplicate`, `test_q8_*`; V-139 y V-141 Pendiente |
+| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `GenerateRemindersTests` (15), `AssignmentReminderTests` (6), `ReminderPrecisionTests` (13), `ReminderApiTests` (11), `RemindersEndToEndTests` (1); ~~V-139, V-140 y V-142 a V-145 Pendiente~~ **Aprobado** por Pablo el 2026-12-22 (V-144 con observación, DT-156) |
+| HU-32 | No se duplican para la misma oportunidad | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReminderModelTests` (5), `test_two_runs_do_not_duplicate`, `test_q8_*`; ~~V-139 y V-141 Pendiente~~ **Aprobado** por Pablo el 2026-12-22 |
 
 | Métrica | Valor |
 |---|---|
-| Criterios del lote 10 (EP-5) | 2/2 implementados y verificados; 0/2 validados (Ronda 13 Pendiente) |
-| HU completas / puntos del lote | **0/1 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 13, la auditoría §11 y el merge |
+| Criterios del lote 10 (EP-5) | 2/2 implementados y verificados; ~~0/2 validados (Ronda 13 Pendiente)~~ **2/2 validados** (Ronda 13, Pablo, 2026-12-22) |
+| HU completas / puntos del lote | **0/1 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 13, la auditoría §11 y el merge **(2026-12-22)** Ronda 13 hecha; sigue en Pruebas hasta la Ronda 14, la auditoría §11 y el merge |
 | Relacionados | D-06 resuelto en parte (comando manual, DT-230); DT-195 a DT-197 y DT-231 abiertos; C-14 para la empresa |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 

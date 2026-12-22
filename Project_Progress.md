@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 · Ronda 13 | 2026-12-22 · Pablo (con Claude Code) · misma rama: **Ronda 13 completa, 7 de 7 Aprobado** (V-144 con observación, ya registrada en DT-156 y V-108 (c)), hecha por Pablo con la base del worktree rehecha ese día; HU-32 sigue en **Pruebas** hasta la Ronda 14 y la auditoría §11 |
 | Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama `feat/URB-36-HU-32-recordatorios-lote10`, con `develop` `d94fd49` integrado (`0177b01`): HU-13 (URB-17) y HU-14 (URB-18) implementadas (DS-59), en **Pruebas**; **Ronda 14** (V-146 a V-149) redactada en Pendiente; guía de la Ronda 13 con fechas relativas al día de la ronda; DT-232 a DT-236; suite completa 697 OK; commits por capa, sin push |
 | Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): HU-32 implementada (DS-58) con D-06 resuelto en parte (comando manual, DT-230); **Ronda 13** (V-139 a V-145) redactada en Pendiente; DT-195 a DT-197, DT-230 y DT-231; C-14 para Marco; pruebas por app (sin la suite completa ni el build, por indicación de Pablo); commits por capa, sin push |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
@@ -94,6 +95,13 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 ---
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
+
+### 2026-12-22 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (Ronda 13; worktree `Urbanex-lote10`)
+
+- **Base:** rehecha por Claude Code con el "ok" de Pablo, siguiendo la guía de la Ronda 13. La anterior quedó apartada sin borrar como `backend/db.sqlite3.antes-ronda13`, que no está en `.gitignore` y aparece sin seguir en `git status`. `migrate` y los 8 comandos de datos terminaron con exit 0, con los mismos ids que la guía (D = 22/12/2026). `generate_reminders` lo corrió Claude Code solo sobre una copia en el scratchpad (1ª corrida 1, 1, 3; 2ª en 0), que luego borró, para no gastar la 1ª corrida de V-139.
+- **Ronda 13:** la hizo Pablo, de ~17:51 a ~18:25: **7 de 7 Aprobado**. En V-144 hubo una observación: I-06A no dice "no encontrada" ante una oportunidad ajena; el 404 llega bien y no se filtra ningún dato. Ya estaba registrada como DT-156 y como el hallazgo V-108 (c), y la propuesta de Claude Code espera el ok de Pablo. Capturas en `evidencias\lote10\` (12 archivos).
+- **Falta:** la Ronda 14 (`setup_interest_list_demo` sobre esta misma base), el push cuando Pablo lo ordene y la auditoría §11. HU-13, HU-14 y HU-32 siguen en **Pruebas**.
+- **Siguiente paso:** Ronda 14.
 
 ### 2026-12-21 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (lote 10 ampliación: HU-13 y HU-14; worktree `Urbanex-lote10`)
 
@@ -2786,7 +2794,9 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 ### Ronda 13 — Lote 10: HU-32 (recibir y atender recordatorios) y D-06 (rama `feat/URB-36-HU-32-recordatorios-lote10`)
 
-> **Estado (2026-12-16): las 7 Pendiente.** Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (sugerido: `evidencias\lote10\`), fuera del repo. Hay una por criterio (DS-35). Reglas: DS-58. Video o GIF del flujo completo (Nivel 2): pendiente.
+> **Estado (2026-12-22): Completa: 7 de 7 Aprobado (con observación en V-144).** Ronda hecha por Pablo el 2026-12-22, de ~17:51 a ~18:25 (hora de Ecuador; horas aproximadas, según sus notas), en el worktree `Urbanex-lote10` con la base rehecha ese día (D = 22/12/2026), y dictada a Claude Code ese mismo día. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote10\` (12 archivos, revisados por Claude Code el 2026-12-22); lo que no tiene captura dice "observado por Pablo, sin captura". La observación de V-144 ya estaba registrada (DT-156 y el hallazgo V-108 (c)). HU-32 sigue en **Pruebas** hasta la Ronda 14 y la auditoría §11.
+>
+> *Texto original (2026-12-16):* las 7 Pendiente. Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (sugerido: `evidencias\lote10\`), fuera del repo. Hay una por criterio (DS-35). Reglas: DS-58. Video o GIF del flujo completo (Nivel 2): pendiente.
 >
 > **Preparación** (corregida el 2026-12-21: los datos del 2026-12-16 solo valían ese día). Las fechas de la guía son relativas al **día D**, el día en que haces la ronda (de 00:00 a 23:59 de Ecuador). Hay que **rehacer la base del worktree el mismo día D**, antes de empezar; la misma base sirve después para la Ronda 14.
 > - `backend/.env` del worktree con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
@@ -2836,7 +2846,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~17:51 (horas aproximadas, según sus notas) | Desde `backend/` del worktree, en PowerShell. 1ª corrida de `generate_reminders`: "Recordatorios creados: Inactividad 1, Visita mañana 1, Documento por vencer 3. Actualizados: 0. Cerrados automáticamente: 0." (`evidencias\lote10\V-139-corrida2.png`, 17:51). 2ª corrida: todo en 0 (`evidencias\lote10\V-139-corrida1.png`, 17:53). **Nota:** los nombres de los dos archivos están cruzados respecto al orden de las corridas; se citan por lo que muestran. #22 y #23 sin recordatorios: se ve en V-142 | Aprobado |
 
 ### V-140 · HU-32 — El panel del asesor (I-03) muestra los recordatorios con su tipo, fecha, enlace y contador
 
@@ -2854,7 +2864,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~17:55; captura 18:01 | Como asesor.demo en `/dashboard`: "Recordatorios 6", "6 recordatorios pendientes" y el botón Actualizar. Tipos en palabras (Inactividad, Visita mañana, Documento por vencer, Nueva asignación), creados el 22 dic 2026 a las 5:51 p. m., hora de Ecuador (el de #21, de `setup_reminders_demo`, a las 5:14 p. m.). Mensajes con fechas, nunca "en N días": gravámenes "venció el 21/12/2026", predial "vence el 01/01/2027", visita "el 23/12/2026 a las 10:00", Andrea "Sin actividad desde el 12/12/2026". Solo los de documentos traen "Ver alertas de documentos". El enlace de #18 abre I-06A. Ningún texto con códigos de HU ni RF (`evidencias\lote10\V-140.png`; el enlace de #18 y la ausencia de códigos, observados por Pablo) | Aprobado |
 
 ### V-141 · HU-32 — Atender: desaparece, baja el contador y no vuelve al correr el comando
 
@@ -2870,7 +2880,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~18:00; captura 18:05 | "Atender" en el de #20 (Camila, predial): desaparece y el contador baja a 5. Sigue en 5 con Actualizar, con Ctrl+R y después de correr el comando otra vez (todo en 0) (`evidencias\lote10\V-141.png`: panel con 5, sin el de #20, y la terminal con las corridas en 0) | Aprobado |
 
 ### V-142 · HU-32 — I-06A muestra los recordatorios de esa oportunidad; Cierre y Perdida no tienen
 
@@ -2886,7 +2896,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~18:05; captura 18:09 | #19 (Bernardo): solo "Visita mañana", "1 recordatorio pendiente en esta oportunidad" y el botón Atender. #22 (Cierre) y #23 (Perdida): "Esta oportunidad no tiene recordatorios pendientes." Como admin, #19 muestra el mismo recordatorio (no se pulsó Atender). Captura de #23 (`evidencias\lote10\V-142.png`); #19, #22 y la vista del admin, observados por Pablo, sin captura | Aprobado |
 
 ### V-143 · HU-32 — "Nueva asignación" al momento, salvo que el asesor la abra para sí mismo
 
@@ -2901,7 +2911,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~18:18; capturas 18:19 y 18:21 | El admin abrió #24 (contacto "PRUEBA RECORDATORIO", inmueble "[CAT-HU10] Ejemplo 01") para asesor.demo; el asesor ve al momento "Nueva asignación" con "…abierta por admin.demo, el 22/12/2026.", el enlace a #24 y el contador en 6 (`evidencias\lote10\V-143-admin.png`). Luego el asesor abrió #25 ("PRUEBA DOS", "[CAT-HU10] Ejemplo 02") para sí mismo: no se creó aviso y el contador siguió en 6 (`evidencias\lote10\V-143- propia.png`: cartera con #25; el contador, observado por Pablo) | Aprobado |
 
 ### V-144 · HU-32 — Cada uno ve lo suyo; lo ajeno no se ve (dos capas)
 
@@ -2918,7 +2928,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~18:12; captura 18:16 | El admin no tiene recordatorios en su panel. asesor.captador.demo ve "No tienes recordatorios pendientes" y no tiene oportunidades ("No hay oportunidades con estos filtros."). Al abrir `/dashboard/opportunities/18`, el backend responde 404 (`GET /api/opportunities/18/` → 404, más un "Broken pipe" del navegador al redirigir) (`evidencias\lote10\V-144.png`: cartera vacía del captador y la consola del `runserver`; los paneles de recordatorios, observados por Pablo, sin captura). **Observación:** la pantalla no dice "no encontrada": va en blanco, pasa por el login y termina en el panel. El dato no se filtra. Ya registrado como **DT-156** y como el hallazgo sin ID **V-108 (c)** (Deuda técnica); propuesta de Claude Code pendiente del ok de Pablo | Aprobado (con observación) |
 
 ### V-145 · HU-32 — Con actividad nueva, la Inactividad se cierra sola
 
@@ -2933,7 +2943,7 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
-| | | | Pendiente |
+| Pablo | 2026-12-22, ~18:25; capturas 18:24 y 18:25 | Nota "Llamé a la clienta" en #18 (Andrea). `generate_reminders`: "Inactividad 0, Visita mañana 0, Documento por vencer 0. Actualizados: 0. Cerrados automáticamente: 1." (`evidencias\lote10\V-145C (2).png`). El de #18 desaparece y el contador baja a 5 (`evidencias\lote10\V-145.png` y `evidencias\lote10\V-145C.png`, misma pantalla). 2ª corrida: todo en 0 (`evidencias\lote10\V-145B.png`), y sigue en 5 al recargar | Aprobado |
 
 ### Ronda 14 — Lote 10, ampliación: HU-13 (interés en un inmueble Reservado) y HU-14 (aviso de disponibilidad) (rama `feat/URB-36-HU-32-recordatorios-lote10`)
 
