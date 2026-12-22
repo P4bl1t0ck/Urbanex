@@ -1162,13 +1162,94 @@ def return_to_agent(*, opportunity_id, user, reason):
 REVERSION_VISIT_NOTE = 'Cancelada automáticamente: se revirtió la reserva.'
 
 
-def notify_interest_list(property_id):
+RELEASED_FROM_LIST_REASON = ('Inmueble liberado: se revirtió la reserva y sale de la Lista de '
+                             'interesados.')
+RELEASE_NOTICE_SUBJECT = 'Urbanex: el inmueble que te interesa está disponible otra vez'
+
+
+def release_interest_list(property_obj, *, user):
     '''
-    Enganche del aviso a la Lista de interesados al liberar el inmueble (RF-07, HU-14). La
-    reversion de la reserva lo llama en on_commit; HU-13/HU-14 todavia no existen, asi que no
-    hace nada (DS-54 punto 6).
+    HU-14 (RF-07, DS-59 D6). Dentro de la transaccion de la reversion, con el inmueble ya
+    bloqueado: cada oportunidad del inmueble en LISTA_INTERESADOS pasa a CONTACTO_INICIAL con su
+    fila del historial (a nombre del admin) y deja al asesor la Nueva asignacion que dice a
+    quien llamar (decision 3b de Pablo). Devuelve las oportunidades movidas.
     '''
-    return None
+    from .reminders import on_interest_list_released
+    released = list(Opportunity.objects.select_for_update().select_related('contact', 'property')
+                    .filter(property=property_obj, status=Opportunity.Status.LISTA_INTERESADOS)
+                    .order_by('pk'))
+    for opportunity in released:
+        change_status(opportunity, Opportunity.Status.CONTACTO_INICIAL, changed_by=user,
+                      reason=RELEASED_FROM_LIST_REASON)
+        on_interest_list_released(opportunity)
+    return released
+
+
+def release_notice_recipients(property_obj):
+    '''
+    Ids de las oportunidades activas del inmueble que pidieron el aviso y aun no lo recibieron:
+    las de la Lista y tambien las congeladas que marcaron la casilla (decision 2a de Pablo).
+    Se calculan en la transaccion de la reversion, antes de que cambie nada mas (D7).
+    '''
+    return list(Opportunity.objects.active()
+                .filter(property=property_obj, release_notified_at__isnull=True)
+                .exclude(release_notice_email='').order_by('pk').values_list('pk', flat=True))
+
+
+def notify_interest_list(property_id, opportunity_ids=()):
+    '''
+    Aviso a la Lista de interesados al liberar el inmueble (RF-07, HU-14, DS-59 D7). La
+    reversion de la reserva lo llama en on_commit con los ids que calculo en su transaccion, asi
+    que sabe a quien avisar aunque el estado ya haya cambiado. Un correo por oportunidad, cada
+    uno por separado: un fallo solo se loguea y no frena a los demas ni revierte la reserva.
+    Si el inmueble ya no esta Disponible (se volvio a reservar), no avisa. Devuelve cuantos
+    salieron. Reabrir un cierre no lo llama (RF-07, D8).
+    '''
+    property_obj = Property.objects.filter(pk=property_id).first()
+    if property_obj is None or property_obj.status != AVAILABLE_PROPERTY_STATUS:
+        return 0
+    return sum(1 for opportunity_id in opportunity_ids
+               if send_release_notice(opportunity_id, property_obj))
+
+
+def send_release_notice(opportunity_id, property_obj):
+    '''
+    Un aviso. Se marca release_notified_at antes de enviar con un UPDATE condicional (no se
+    avisa dos veces, aunque haya dos llamadas a la vez); si el envio falla, se vuelve a vaciar
+    para que la ficha no diga que se aviso. Sin datos del asesor en el correo.
+    '''
+    try:
+        now = timezone.now()
+        claimed = (Opportunity.objects.active()
+                   .filter(pk=opportunity_id, property_id=property_obj.pk,
+                           release_notified_at__isnull=True)
+                   .exclude(release_notice_email='')
+                   .update(release_notified_at=now))
+        if not claimed:
+            return False
+        opportunity = Opportunity.objects.select_related('contact').get(pk=opportunity_id)
+        link = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/properties/{property_obj.pk}"
+        body = (
+            f'Hola {opportunity.contact.full_name}:\n\n'
+            f'El inmueble "{property_obj.title}" ({property_obj.location}) que seguías en Urbanex '
+            'vuelve a estar disponible.\n\n'
+            f'Puedes verlo y agendar una visita aquí: {link}\n\n'
+            'Un asesor se comunicará contigo.\n\n'
+            'Recibes este correo porque pediste que te avisáramos si el inmueble se liberaba.\n\n'
+            'Urbanex'
+        )
+        try:
+            send_mail(RELEASE_NOTICE_SUBJECT, body, settings.DEFAULT_FROM_EMAIL,
+                      [opportunity.release_notice_email])
+        except Exception:
+            Opportunity.objects.filter(pk=opportunity_id, release_notified_at=now).update(
+                release_notified_at=None)
+            raise
+        return True
+    except Exception:  # pylint: disable=broad-except
+        logger.exception('No se pudo enviar el aviso de disponibilidad de la oportunidad #%s.',
+                         opportunity_id)
+        return False
 
 
 def revert_reservation(*, opportunity_id, user, reason, now=None):
@@ -1179,7 +1260,9 @@ def revert_reservation(*, opportunity_id, user, reason, now=None):
     - motivo obligatorio; la oportunidad pasa a PERDIDA y sus visitas Programadas se cancelan;
     - el abono vigente queda is_current=False, sin borrarlo;
     - el inmueble vuelve a Disponible: las demas oportunidades se descongelan solas (calculado);
-    - despues del commit se llama al enganche de la Lista de interesados (HU-14).
+    - HU-14 (DS-59 D6): las de la Lista de interesados pasan a Contacto inicial, con historial;
+    - despues del commit se avisa por correo a quienes lo pidieron (HU-14, D7), con los ids
+      calculados aqui.
     Errores: PermissionDenied; ValidationError (400); PropertyStateConflict (409).
     '''
     reason = clean_admin_reason(reason, message='Indica el motivo de la reversión.')
@@ -1207,8 +1290,10 @@ def revert_reservation(*, opportunity_id, user, reason, now=None):
         cancel_scheduled_visits(opportunity, user=user, now=now, note=REVERSION_VISIT_NOTE)
         property_obj.status = AVAILABLE_PROPERTY_STATUS
         property_obj.save(update_fields=['status', 'updated_at'])
+        release_interest_list(property_obj, user=user)
+        recipients = release_notice_recipients(property_obj)
         property_pk = property_obj.pk
-        transaction.on_commit(lambda: notify_interest_list(property_pk))
+        transaction.on_commit(lambda: notify_interest_list(property_pk, recipients))
     return opportunity
 
 

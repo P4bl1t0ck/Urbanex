@@ -5,7 +5,8 @@ Cuatro tipos in-app al asesor de la oportunidad:
 - Inactividad, Visita mañana y Documento por vencer: los crea, actualiza y cierra el comando
   generate_reminders (D-06: por ahora se corre a mano; el programador se decide en enero).
 - Nueva asignacion: se crea al momento, en los tres puntos que abren oportunidades
-  (open_manual_opportunity, register_web_interest y request_visit).
+  (open_manual_opportunity, register_web_interest y request_visit), y al revertir una reserva
+  para cada oportunidad que sale de la Lista de interesados (DS-59, decision 3b).
 
 Reglas (DS-58):
 - Estados evaluados: Contacto inicial, Visita programada, En negociacion, Reservada, Evaluacion
@@ -120,6 +121,36 @@ def create_assignment_reminder(opportunity, *, assigned_by=None, origin='manual'
             )
     except IntegrityError:
         return None  # Ya hay uno activo (no deberia pasar en una oportunidad nueva)
+
+
+def on_interest_list_released(opportunity):
+    '''
+    HU-14 (DS-59, decision 3b de Pablo). Al revertir la reserva, cada oportunidad que sale de la
+    Lista de interesados deja al asesor una Nueva asignacion que dice a quien llamar. Si ya tiene
+    una activa (la de su entrada en la Lista), se actualiza esa misma: un solo activo por tipo.
+    Se llama dentro de la transaccion de la reversion. Devuelve el recordatorio o None.
+    '''
+    how = ('pidió aviso por correo' if opportunity.release_notice_email
+           else 'no dejó correo para el aviso: llámalo')
+    message = (f'Se liberó el inmueble: {opportunity_label(opportunity)} estaba en la Lista de '
+               f'interesados y {how}. Pasó a Contacto inicial el '
+               f'{timezone.now().astimezone(ECUADOR_TZ):%d/%m/%Y}.')
+    reminder = (Reminder.objects.select_for_update().active()
+                .filter(opportunity=opportunity, reminder_type=Type.NUEVA_ASIGNACION).first())
+    if reminder is not None:
+        reminder.message = message
+        reminder.agent_id = opportunity.assigned_agent_id
+        reminder.save(update_fields=['message', 'agent'])
+        return reminder
+    try:
+        with transaction.atomic():
+            return Reminder.objects.create(
+                opportunity=opportunity, agent=opportunity.assigned_agent,
+                reminder_type=Type.NUEVA_ASIGNACION, message=message,
+                trigger_key=f'asignacion:{opportunity.assigned_agent_id}',
+            )
+    except IntegrityError:
+        return None
 
 
 def on_opportunity_reassigned(opportunity, *, previous_agent, changed_by):
