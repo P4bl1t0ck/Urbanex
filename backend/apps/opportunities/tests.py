@@ -4277,3 +4277,66 @@ class InterestListEndToEndTests(ReservationTestMixin, TestCase):
         self.assertEqual(detail['release_notice_email'], 'rosa@correo.ec')
         self.assertIsNotNone(detail['release_notified_at'])
         self.assertEqual(detail['next_status'], Opportunity.Status.VISITA_PROGRAMADA)
+
+
+class SetupInterestListDemoCommandTests(SetupClosingDemoCommandTests):
+    '''Lote 10, ampliacion (DS-59): inmueble Reservado con su Lista, SQLite local e idempotente.'''
+
+    def run_command(self, **kwargs):
+        output = StringIO()
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('setup_interest_list_demo', stdout=output, **kwargs)
+        return output.getvalue()
+
+    # Las heredadas de los lotes 7 y 8 no aplican a este comando.
+    test_creates_the_closing_scenarios_and_is_idempotent = None
+    test_without_the_second_agent_it_needs_demo_password = None
+
+    def test_creates_the_reserved_property_and_its_list_and_is_idempotent(self):
+        from .management.commands.setup_interest_list_demo import PREVIOUS_EMAIL
+
+        users_before = list(User.objects.order_by('pk').values())
+        other_data = Property.objects.create(
+            agent=self.agent, title='Otra demo', description='No se toca',
+            property_type='casa', price=1, area_m2=1, location='X', status='disponible')
+        self.assertIn('Oportunidades creadas: 4', self.run_command(agent_id=self.agent.pk))
+        demo = Property.objects.get(title__startswith='[DEMO-L10B]')
+        self.assertEqual(demo.status, 'reservador')
+        rows = {o.contact.full_name: o for o in Opportunity.objects.select_related('contact')}
+        self.assertEqual(rows['Demo Lista Titular'].status, Opportunity.Status.RESERVADA)
+        for name, email in (('Demo Lista Con Aviso', 'demo.lista.aviso@example.com'),
+                            ('Demo Lista Sin Aviso', ''),
+                            ('Demo Lista Contacto Previo', 'demo.previo.nuevo@example.com')):
+            with self.subTest(name=name):
+                self.assertEqual(rows[name].status, Opportunity.Status.LISTA_INTERESADOS)
+                self.assertEqual(rows[name].origin_channel, OriginChannel.INTERES_RESERVADA)
+                self.assertEqual(rows[name].release_notice_email, email)
+        self.assertEqual(rows['Demo Lista Contacto Previo'].contact.email, PREVIOUS_EMAIL)
+
+        self.assertIn('Oportunidades creadas: 0', self.run_command(agent_id=self.agent.pk))
+        self.assertEqual(Opportunity.objects.count(), 4)
+        other_data.refresh_from_db()
+        self.assertEqual(other_data.status, 'disponible')
+        self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
+
+    def test_refuses_to_reuse_a_property_already_released(self):
+        from django.core.management.base import CommandError
+
+        self.run_command(agent_id=self.agent.pk)
+        Property.objects.filter(title__startswith='[DEMO-L10B]').update(status='disponible')
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+
+    def test_only_runs_in_debug_with_sqlite_and_an_existing_agent(self):
+        from django.core.management.base import CommandError
+
+        with override_settings(DEBUG=False), self.assertRaises(CommandError):
+            self.run_command(agent_id=self.agent.pk)
+        with mock.patch('apps.opportunities.management.commands.setup_interest_list_demo'
+                        '.connection') as db:
+            db.vendor = 'postgresql'
+            with self.assertRaises(CommandError):
+                self.run_command(agent_id=self.agent.pk)
+        with self.assertRaises(CommandError):
+            self.run_command(agent_id=999999)
+        self.assertFalse(Opportunity.objects.exists())
