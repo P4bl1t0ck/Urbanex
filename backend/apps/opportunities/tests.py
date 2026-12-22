@@ -3853,3 +3853,193 @@ class RemindersEndToEndTests(OpportunityApiMixin, TestCase):
                          format='json')
         call_command('generate_reminders', stdout=StringIO())
         self.assertFalse(Reminder.objects.active().exists())
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 10, ampliacion (DS-59): HU-13 interes en un inmueble Reservado (Lista de interesados)
+# ---------------------------------------------------------------------------------------------
+
+from .services import (  # noqa: E402
+    RESERVED_EMPTY_NOTE,
+    RESERVED_LIST_OPENING_REASON,
+    RESERVED_NOTE_PREFIX,
+)
+from .views import RESERVED_INTEREST_OK_MESSAGE  # noqa: E402
+
+
+class ReservedInterestMixin(PublicP07Mixin):
+    NEW_PHONE = '0981112233'
+
+    def setUp(self):
+        super().setUp()
+        self.property.status = 'reservador'
+        self.property.save(update_fields=['status'])
+
+    def payload(self, **overrides):
+        data = {'full_name': 'Rosa Lista', 'phone': self.NEW_PHONE, 'email': 'rosa@correo.ec',
+                'message': 'Si se libera, me interesa.', 'privacy_accepted': True,
+                'release_notice': True}
+        data.update(overrides)
+        return data
+
+    def post(self, data, property_id=None):
+        return self.client.post(interest_url(property_id or self.property.pk), data,
+                                format='json')
+
+
+class ReservedInterestApiTests(ReservedInterestMixin, TestCase):
+    '''HU-13 (RF-03, DS-59): canal exclusivo con el inmueble Reservado.'''
+
+    def test_reserved_property_opens_the_opportunity_in_the_interest_list(self):
+        response = self.post(self.payload())
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data, {'detail': RESERVED_INTEREST_OK_MESSAGE})
+
+        contact = Contact.objects.get(phone='+593981112233')
+        self.assertEqual(contact.origin_channel, OriginChannel.INTERES_RESERVADA)
+        self.assertEqual((contact.email, contact.email_opt_in), ('rosa@correo.ec', False))
+        self.assertIsNotNone(contact.privacy_accepted_at)
+
+        opportunity = Opportunity.objects.get(contact=contact)
+        self.assertEqual(opportunity.status, Opportunity.Status.LISTA_INTERESADOS)
+        self.assertEqual(opportunity.origin_channel, OriginChannel.INTERES_RESERVADA)
+        self.assertEqual(opportunity.assigned_agent, self.agent)
+        self.assertEqual(opportunity.release_notice_email, 'rosa@correo.ec')
+        self.assertIsNone(opportunity.release_notified_at)
+
+        opening = opportunity.status_history.get()
+        self.assertEqual((opening.previous_status, opening.new_status, opening.changed_by),
+                         ('', Opportunity.Status.LISTA_INTERESADOS, None))
+        self.assertEqual(opening.reason, RESERVED_LIST_OPENING_REASON)
+        self.assertEqual(opportunity.interactions.get().notes,
+                         f'{RESERVED_NOTE_PREFIX}Si se libera, me interesa.')
+        # La entrada en la Lista es una Nueva asignacion para el captador (DS-58).
+        reminder = Reminder.objects.active().get(opportunity=opportunity)
+        self.assertEqual(reminder.reminder_type, Reminder.Type.NUEVA_ASIGNACION)
+        self.assertIn('Lista de interesados', reminder.message)
+
+    def test_without_the_notice_box_the_person_stays_on_the_list_without_email(self):
+        self.post(self.payload(release_notice=False, message=''))
+        opportunity = Opportunity.objects.get(contact__phone='+593981112233')
+        self.assertEqual(opportunity.status, Opportunity.Status.LISTA_INTERESADOS)
+        self.assertEqual(opportunity.release_notice_email, '')
+        self.assertEqual(opportunity.interactions.get().notes, RESERVED_EMPTY_NOTE)
+
+    def test_notice_box_requires_an_email(self):
+        response = self.post(self.payload(email=''))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', response.data)
+        self.assertFalse(Contact.objects.filter(phone='+593981112233').exists())
+
+    def test_privacy_policy_is_required(self):
+        response = self.post(self.payload(privacy_accepted=False))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('privacy_accepted', response.data)
+        self.assertFalse(Opportunity.objects.filter(contact__phone='+593981112233').exists())
+
+    def test_news_opt_in_does_not_apply_to_the_reserved_form(self):
+        self.post(self.payload(email_opt_in=True))
+        self.assertFalse(Contact.objects.get(phone='+593981112233').email_opt_in)
+
+    def test_available_property_behaves_like_the_web_form_and_ignores_the_notice(self):
+        response = self.post(self.payload(), self.other_property.pk)
+        self.assertEqual(response.data, {'detail': INTEREST_OK_MESSAGE})
+        opportunity = Opportunity.objects.get(contact__phone='+593981112233')
+        self.assertEqual(opportunity.property, self.other_property)
+        self.assertEqual(opportunity.status, Opportunity.Status.CONTACTO_INICIAL)
+        self.assertEqual(opportunity.origin_channel, OriginChannel.CATALOGO_WEB)
+        self.assertEqual(opportunity.release_notice_email, '')
+        self.assertEqual(opportunity.status_history.get().reason, WEB_FORM_OPENING_REASON)
+
+    def test_other_property_states_return_404_and_save_nothing(self):
+        for value in ('captacion', 'vendido', 'arrendado', 'no_disponible'):
+            with self.subTest(status=value):
+                cache.clear()  # Cada intento cuenta para el limite por IP
+                self.property.status = value
+                self.property.save(update_fields=['status'])
+                self.assertEqual(self.post(self.payload()).status_code,
+                                 status.HTTP_404_NOT_FOUND)
+        self.assertFalse(Contact.objects.filter(phone='+593981112233').exists())
+
+    def test_inactive_agent_returns_404(self):
+        self.agent.is_active = False
+        self.agent.save(update_fields=['is_active'])
+        self.assertEqual(self.post(self.payload()).status_code, status.HTTP_404_NOT_FOUND)
+        self.assertFalse(Opportunity.objects.exists())
+
+    def test_whatsapp_stays_blocked_on_a_reserved_property(self):
+        self.assertEqual(self.client.get(whatsapp_url(self.property.pk)).status_code,
+                         status.HTTP_404_NOT_FOUND)
+
+    def test_a_second_request_does_not_duplicate_the_list_entry(self):
+        self.post(self.payload(release_notice=False))
+        self.post(self.payload(message='Sigo interesada.'))
+        opportunity = Opportunity.objects.get(contact__phone='+593981112233')
+        self.assertEqual(opportunity.status, Opportunity.Status.LISTA_INTERESADOS)
+        self.assertEqual(opportunity.interactions.count(), 2)
+        self.assertEqual(opportunity.status_history.count(), 1)
+        # La segunda solicitud marco la casilla: ahora tiene correo para el aviso.
+        self.assertEqual(opportunity.release_notice_email, 'rosa@correo.ec')
+
+    def test_existing_frozen_opportunity_keeps_its_state_and_agent(self):
+        other_agent = User.objects.create_user(
+            username='asesor.otro', email='asesor.otro@urbanex.ec', password='Password123!',
+            role='asesor')
+        existing = self.opportunity(status=Opportunity.Status.EN_NEGOCIACION)
+        existing.assigned_agent = other_agent
+        existing.release_notified_at = timezone.now()
+        existing.save(update_fields=['assigned_agent', 'release_notified_at'])
+
+        response = self.post(self.payload(phone='0991234567', email='ana@correo.ec'))
+        self.assertEqual(response.data, {'detail': RESERVED_INTEREST_OK_MESSAGE})
+        existing.refresh_from_db()
+        self.assertEqual(existing.status, Opportunity.Status.EN_NEGOCIACION)
+        self.assertEqual(existing.assigned_agent, other_agent)
+        self.assertEqual(Opportunity.objects.filter(contact=self.contact).count(), 1)
+        # Decision 2a: tambien se le avisara; la nueva solicitud vuelve a habilitar el aviso.
+        self.assertEqual(existing.release_notice_email, 'ana@correo.ec')
+        self.assertIsNone(existing.release_notified_at)
+        self.assertEqual(existing.interactions.count(), 1)
+
+    def test_existing_contact_keeps_its_data_but_the_notice_email_is_stored(self):
+        self.contact.email = 'viejo@correo.ec'
+        self.contact.save(update_fields=['email'])
+        self.post(self.payload(phone='0991234567', full_name='Otro Nombre',
+                               email='nuevo@correo.ec'))
+        self.contact.refresh_from_db()
+        self.assertEqual((self.contact.full_name, self.contact.email),
+                         ('Ana Interesada', 'viejo@correo.ec'))
+        self.assertEqual(self.contact.origin_channel, OriginChannel.MANUAL)
+        opportunity = Opportunity.objects.get(contact=self.contact)
+        self.assertEqual(opportunity.status, Opportunity.Status.LISTA_INTERESADOS)
+        self.assertEqual(opportunity.release_notice_email, 'nuevo@correo.ec')
+
+    def test_the_reservation_holder_cannot_join_the_list(self):
+        holder = self.opportunity(status=Opportunity.Status.RESERVADA)
+        response = self.post(self.payload(phone='0991234567', email='ana@correo.ec'))
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data, {'detail': RESERVED_INTEREST_OK_MESSAGE})
+        holder.refresh_from_db()
+        self.assertEqual(holder.status, Opportunity.Status.RESERVADA)
+        self.assertEqual(holder.release_notice_email, '')
+        self.assertEqual(Opportunity.objects.filter(contact=self.contact).count(), 1)
+        self.assertFalse(Opportunity.objects.filter(
+            status=Opportunity.Status.LISTA_INTERESADOS).exists())
+        # Decision 4 de Pablo: la interaccion si queda en su oportunidad.
+        self.assertEqual(holder.interactions.count(), 1)
+
+    def test_response_is_the_same_and_reveals_no_data(self):
+        self.opportunity(status=Opportunity.Status.RESERVADA)
+        bodies = [
+            self.post(self.payload()).data,                        # nueva
+            self.post(self.payload()).data,                        # ya en la Lista
+            self.post(self.payload(phone='0991234567')).data,      # tiene la reserva
+        ]
+        for body in bodies:
+            self.assertEqual(body, {'detail': RESERVED_INTEREST_OK_MESSAGE})
+
+    def test_requests_are_limited_per_ip(self):
+        codes = [self.post(self.payload(phone=f'09811122{i:02d}')).status_code
+                 for i in range(4)]
+        self.assertEqual(codes[:3], [status.HTTP_201_CREATED] * 3)
+        self.assertEqual(codes[3], status.HTTP_429_TOO_MANY_REQUESTS)
