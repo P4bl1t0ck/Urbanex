@@ -23,6 +23,8 @@
 // "Aprobar" y "Rechazar" (con motivo); el asesor ve el estado y el motivo. El servidor responde
 // 403 si un asesor lo intenta. Enlace a la página de alertas de documentos.
 // Lote 10 (DS-58): sección "Recordatorios" con los activos de esta oportunidad y "Atender".
+// Lote 10, ampliación (DS-59): en Lista de interesados, un texto propio en lugar del genérico, y
+// el aviso de disponibilidad: el correo al que se avisa, cuándo salió o que hay que llamarlo (D5).
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -63,6 +65,7 @@ import {
   isPositiveAmount,
   pipelineSteps,
 } from "@/lib/opportunityPipeline";
+import { INTEREST_LIST_STATUS_TEXT, releaseNoticeSummary } from "@/lib/reservedInterest";
 import {
   LOSS_REASONS,
   RESERVATION_METHODS,
@@ -607,11 +610,24 @@ export default function OpportunityDetailPage() {
                   Arrendado. Solo el administrador puede reabrirla.
                 </p>
               )}
-              {!progress.inPipeline && !["PERDIDA", "PENDIENTE_COMISION", "CIERRE"].includes(data.status) && (
+              {data.status === "LISTA_INTERESADOS" && (
+                <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                  {INTEREST_LIST_STATUS_TEXT}
+                </p>
+              )}
+              {!progress.inPipeline && !["PERDIDA", "PENDIENTE_COMISION", "CIERRE", "LISTA_INTERESADOS"].includes(data.status) && (
                 <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
                   &quot;{data.status_display}&quot; está fuera de la secuencia de seguimiento; no se avanza desde aquí.
                 </p>
               )}
+              {(() => {
+                const notice = data.status === "PERDIDA" || data.status === "CIERRE" ? null : releaseNoticeSummary(data, formatDateTime);
+                return notice && (
+                  <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+                    <span className="font-semibold">Aviso de disponibilidad.</span> {notice}
+                  </p>
+                );
+              })()}
               {data.agreed_final_price && (
                 <p className="mt-4 text-sm text-slate-700">
                   Precio final acordado: <span className="font-semibold">{formatMoney(data.agreed_final_price)}</span>
