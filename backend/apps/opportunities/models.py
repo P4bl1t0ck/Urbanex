@@ -98,6 +98,15 @@ class Opportunity(models.Model):
     price_adjustment_reason = models.TextField(blank=True, default='')
     loss_or_reversion_reason = models.TextField(blank=True, default='')
 
+    # Aviso de disponibilidad (HU-13 y HU-14, RF-03 y RF-07, DS-59). Correo al que se avisa si
+    # el inmueble Reservado se libera: solo si el visitante marco "Avisame por correo si se
+    # libera" (consentimiento propio, como Visit.confirmation_email en DS-39); vacio si no la
+    # marco. Va en la oportunidad y no en el contacto porque get_or_create_contact() no cambia
+    # el correo de un contacto existente (DS-28). release_notified_at: cuando salio el aviso;
+    # evita avisar dos veces. Una nueva solicitud con la casilla lo vuelve a vaciar.
+    release_notice_email = models.EmailField(blank=True, default='')
+    release_notified_at = models.DateTimeField(null=True, blank=True)
+
     # Ultimo cambio de estado o interaccion; lo usara el recordatorio de inactividad (RF-16).
     last_activity_at = models.DateTimeField(default=timezone.now)
     closed_at = models.DateTimeField(null=True, blank=True)
