@@ -92,6 +92,8 @@ def opportunity_label(opportunity):
 ASSIGNMENT_ORIGINS = {
     'manual': 'abierta por {by}',
     'web': 'desde el formulario de la ficha pública',
+    'reserved_web': ('en la Lista de interesados, desde la ficha pública del inmueble '
+                     'reservado'),
     'portal_visit': 'desde una solicitud de visita del portal',
     'coordinated_visit': 'con una visita coordinada por {by}',
 }

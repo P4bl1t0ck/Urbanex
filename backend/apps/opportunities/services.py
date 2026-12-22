@@ -219,8 +219,13 @@ def agent_whatsapp_number(property_obj):
         return None
 
 
-def validate_web_interest(*, full_name, phone, email, email_opt_in, message, privacy_accepted):
-    '''Valida y normaliza el formulario de HU-16. Devuelve (nombre, celular, correo, mensaje).'''
+def validate_web_interest(*, full_name, phone, email, email_opt_in, message, privacy_accepted,
+                          release_notice=False):
+    '''
+    Valida y normaliza el formulario de HU-16 y el de HU-13 (inmueble Reservado, con la casilla
+    de aviso release_notice en lugar de la de novedades). Devuelve (nombre, celular, correo,
+    mensaje).
+    '''
     errors = {}
     full_name = (full_name or '').strip()
     if not full_name:
@@ -237,6 +242,8 @@ def validate_web_interest(*, full_name, phone, email, email_opt_in, message, pri
             validate_email(email)
         except ValidationError:
             errors['email'] = 'Ingresa un correo válido.'
+    elif release_notice:
+        errors['email'] = 'Para recibir el aviso por correo, indica tu correo.'
     elif email_opt_in:
         errors['email'] = 'Para recibir novedades por correo, indica tu correo.'
     message = (message or '').strip()
@@ -249,35 +256,68 @@ def validate_web_interest(*, full_name, phone, email, email_opt_in, message, pri
     return full_name, phone, email, message
 
 
-def register_web_interest(*, property_obj, full_name, phone, email='', email_opt_in=False,
-                          message='', privacy_accepted=False):
-    '''
-    HU-16 (RF-03, DS-50): interes del visitante sin cuenta desde la ficha publica.
-    Devuelve (oportunidad, creada).
+# HU-13 (RF-03, DS-59): el mismo formulario con el inmueble Reservado. Textos visibles sin
+# codigos de HU ni RF (DT-168).
+RESERVED_LIST_OPENING_REASON = ('Interés desde la ficha web con el inmueble reservado: entra en '
+                                'la Lista de interesados.')
+RESERVED_NOTE_PREFIX = 'Interés en el inmueble reservado, desde el formulario web: '
+RESERVED_EMPTY_NOTE = 'Interés en el inmueble reservado registrado desde el formulario web (sin mensaje)'
 
-    - La propiedad debe estar Disponible (la vista responde 404 si no lo esta) y tener un
-      asesor captador activo; si no, InterestNotAccepted.
-    - Contacto por telefono, canal CATALOGO_WEB: uno existente no cambia sus datos, pero la
-      nueva aceptacion de la politica de privacidad reemplaza la fecha y hora (DS-50).
-    - Oportunidad: la activa del contacto sobre el inmueble (conserva su estado y su asesor), o
-      una nueva en CONTACTO_INICIAL con el asesor captador. Nunca se duplica (RF-03).
+
+def interest_properties():
+    '''Inmuebles que reciben el formulario publico: Disponible (HU-16) o Reservado (HU-13).'''
+    return Property.objects.filter(
+        status__in=(*OPENABLE_PROPERTY_STATUSES, RESERVED_PROPERTY_STATUS))
+
+
+def register_web_interest(*, property_obj, full_name, phone, email='', email_opt_in=False,
+                          message='', privacy_accepted=False, release_notice=False):
+    '''
+    HU-16 (RF-03, DS-50) y HU-13 (RF-03, DS-59): interes del visitante sin cuenta desde la
+    ficha publica. Devuelve (oportunidad, creada).
+
+    - La propiedad debe estar Disponible o Reservada (la vista responde 404 en otro estado) y
+      tener un asesor captador activo; si no, InterestNotAccepted. El estado se relee con el
+      inmueble bloqueado: una reversion simultanea no deja una entrada nueva en la Lista.
+    - Contacto por telefono: uno existente no cambia sus datos, pero la nueva aceptacion de la
+      politica de privacidad reemplaza la fecha y hora (DS-50). Uno nuevo nace con el canal
+      CATALOGO_WEB (Disponible) o INTERES_RESERVADA (Reservado).
+    - Oportunidad: la activa del contacto sobre el inmueble (conserva su estado y su asesor, D3),
+      o una nueva con el asesor captador: CONTACTO_INICIAL y CATALOGO_WEB con el inmueble
+      Disponible; LISTA_INTERESADOS e INTERES_RESERVADA con el inmueble Reservado. Nunca se
+      duplica (RF-03).
+    - Solo con el inmueble Reservado, release_notice (casilla "Avisame por correo si se libera")
+      exige correo y lo guarda en release_notice_email, salvo en la oportunidad que tiene la
+      reserva (D3, decision 4 de Pablo). La casilla de novedades no aplica (decision 5). Con el
+      inmueble Disponible, release_notice se ignora.
     - Siempre deja una interaccion SISTEMA sin autor con el mensaje, o el texto por defecto si
       vino vacio, y actualiza la ultima actividad de la oportunidad.
     '''
+    reserved = property_obj.status == RESERVED_PROPERTY_STATUS
     full_name, phone, email, message = validate_web_interest(
-        full_name=full_name, phone=phone, email=email, email_opt_in=email_opt_in,
-        message=message, privacy_accepted=privacy_accepted,
+        full_name=full_name, phone=phone, email=email,
+        email_opt_in=email_opt_in and not reserved, message=message,
+        privacy_accepted=privacy_accepted, release_notice=release_notice and reserved,
     )
-    agent = property_obj.agent
-    if property_obj.status not in OPENABLE_PROPERTY_STATUSES or not is_contactable_agent(agent):
-        raise InterestNotAccepted()
 
     now = timezone.now()
     with transaction.atomic():
+        property_obj = (Property.objects.select_for_update().select_related('agent')
+                        .filter(pk=property_obj.pk).first())
+        if property_obj is None:
+            raise InterestNotAccepted()
+        agent = property_obj.agent
+        reserved = property_obj.status == RESERVED_PROPERTY_STATUS
+        if ((property_obj.status not in OPENABLE_PROPERTY_STATUSES and not reserved)
+                or not is_contactable_agent(agent)):
+            raise InterestNotAccepted()
+        notice_email = email if (reserved and release_notice) else ''
+        channel = OriginChannel.INTERES_RESERVADA if reserved else OriginChannel.CATALOGO_WEB
+
         contact, _ = get_or_create_contact(
-            phone=phone, full_name=full_name, email=email,
-            origin_channel=OriginChannel.CATALOGO_WEB, privacy_accepted_at=now,
-            email_opt_in=email_opt_in, refresh_privacy=True,
+            phone=phone, full_name=full_name, email=email, origin_channel=channel,
+            privacy_accepted_at=now, email_opt_in=email_opt_in and not reserved,
+            refresh_privacy=True,
         )
         created = False
         opportunity = (Opportunity.objects.select_for_update().active()
@@ -287,7 +327,10 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
                 with transaction.atomic():
                     opportunity = Opportunity.objects.create(
                         contact=contact, property=property_obj, assigned_agent=agent,
-                        origin_channel=OriginChannel.CATALOGO_WEB, last_activity_at=now,
+                        origin_channel=channel, last_activity_at=now,
+                        status=(Opportunity.Status.LISTA_INTERESADOS if reserved
+                                else Opportunity.Status.CONTACTO_INICIAL),
+                        release_notice_email=notice_email,
                     )
             except IntegrityError:
                 # Otra solicitud simultanea abrio la misma oportunidad: se reutiliza.
@@ -297,16 +340,28 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
                 created = True
                 OpportunityStatusHistory.objects.create(
                     opportunity=opportunity, previous_status='', new_status=opportunity.status,
-                    changed_by=None, reason=WEB_FORM_OPENING_REASON,
+                    changed_by=None,
+                    reason=RESERVED_LIST_OPENING_REASON if reserved else WEB_FORM_OPENING_REASON,
                 )
                 # HU-32 (DS-58): Nueva asignacion al asesor captador (sin usuario que la abra).
                 from .reminders import create_assignment_reminder
-                create_assignment_reminder(opportunity, origin='web')
+                create_assignment_reminder(opportunity,
+                                           origin='reserved_web' if reserved else 'web')
+        if (not created and notice_email
+                and opportunity.status not in RESERVATION_HOLDING_STATUSES):
+            # Decision 2a de Pablo: tambien la oportunidad previa (congelada o ya en la Lista)
+            # recibe el aviso; la nueva solicitud lo vuelve a habilitar.
+            opportunity.release_notice_email = notice_email
+            opportunity.release_notified_at = None
+            opportunity.save(update_fields=['release_notice_email', 'release_notified_at'])
 
+        if reserved:
+            notes = f'{RESERVED_NOTE_PREFIX}{message}' if message else RESERVED_EMPTY_NOTE
+        else:
+            notes = f'{WEB_FORM_NOTE_PREFIX}{message}' if message else WEB_FORM_EMPTY_NOTE
         interaction = OpportunityInteraction(
             opportunity=opportunity, author=None,
-            interaction_type=OpportunityInteraction.Type.SISTEMA,
-            notes=f'{WEB_FORM_NOTE_PREFIX}{message}' if message else WEB_FORM_EMPTY_NOTE,
+            interaction_type=OpportunityInteraction.Type.SISTEMA, notes=notes,
         )
         interaction.full_clean()
         interaction.save()

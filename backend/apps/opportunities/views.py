@@ -39,6 +39,7 @@ from .services import (
     OpportunityConflict,
     PropertyReserved,
     PropertyStateConflict,
+    RESERVED_PROPERTY_STATUS,
     add_interaction,
     advance_status,
     agent_whatsapp_number,
@@ -46,6 +47,7 @@ from .services import (
     confirm_closing,
     document_alerts,
     eligible_properties,
+    interest_properties,
     is_admin,
     is_internal_user,
     mark_lost,
@@ -508,36 +510,51 @@ class PropertyWhatsAppView(APIView):
 
 # Mismo texto exista o no el contacto u oportunidad: no revela datos de otros clientes.
 INTEREST_OK_MESSAGE = 'Tu interés quedó registrado. Un asesor se comunicará contigo.'
+# HU-13 (DS-59): igual para todos con el inmueble Reservado, tambien para quien ya tiene una
+# oportunidad o la reserva (D3).
+RESERVED_INTEREST_OK_MESSAGE = ('Tu interés quedó registrado en la lista de este inmueble. Si '
+                                'vuelve a estar disponible, un asesor se comunicará contigo.')
 
 
 class PropertyInterestView(APIView):
     '''
-    HU-16 (P-07, RF-03, DS-50): el visitante sin cuenta registra su interes.
+    HU-16 (P-07, RF-03, DS-50) y HU-13 (RF-03, DS-59): el visitante sin cuenta registra su
+    interes. Con el inmueble Reservado entra en la Lista de interesados (canal exclusivo).
 
     POST /api/opportunities/public/properties/<id>/interest/   (publico; 3/min y 10/dia por IP)
-    {"full_name", "phone", "email", "email_opt_in", "message", "privacy_accepted"}
-    -> 201 {"detail"}: siempre el mismo, sin ids ni datos del asesor o de otros clientes.
-    -> 400 datos invalidos (celular DS-28, LOPDP, correo, largo del mensaje).
-    -> 404 propiedad inexistente, no Disponible o sin asesor captador activo.
+    {"full_name", "phone", "email", "email_opt_in", "message", "privacy_accepted",
+     "release_notice"}   (release_notice solo cuenta con el inmueble Reservado)
+    -> 201 {"detail"}: un texto fijo por estado del inmueble, sin ids ni datos del asesor o de
+       otros clientes.
+    -> 400 datos invalidos (celular DS-28, LOPDP, correo, largo del mensaje, aviso sin correo).
+    -> 404 propiedad inexistente, ni Disponible ni Reservada, o sin asesor captador activo.
+    El WhatsApp (HU-15) sigue solo para Disponible: contacto directo bloqueado en Reservado.
     '''
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
     throttle_classes = [WebInterestBurstThrottle, WebInterestDailyThrottle]
 
     def post(self, request, property_id):
-        property_obj = public_property_or_404(property_id)
+        property_obj = (interest_properties().select_related('agent')
+                        .filter(pk=property_id).first())
+        if property_obj is None:
+            raise Http404
         serializer = WebInterestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         try:
-            register_web_interest(
+            opportunity, _ = register_web_interest(
                 property_obj=property_obj, full_name=data.get('full_name'),
                 phone=data.get('phone'), email=data.get('email'),
                 email_opt_in=data['email_opt_in'], message=data.get('message'),
                 privacy_accepted=data['privacy_accepted'],
+                release_notice=data['release_notice'],
             )
         except DjangoValidationError as error:
             raise to_drf_error(error)
         except InterestNotAccepted:
             raise Http404
-        return Response({'detail': INTEREST_OK_MESSAGE}, status=status.HTTP_201_CREATED)
+        # El servicio relee el estado con el inmueble bloqueado: se usa ese, no el de la consulta.
+        reserved = opportunity.property.status == RESERVED_PROPERTY_STATUS
+        detail = RESERVED_INTEREST_OK_MESSAGE if reserved else INTEREST_OK_MESSAGE
+        return Response({'detail': detail}, status=status.HTTP_201_CREATED)

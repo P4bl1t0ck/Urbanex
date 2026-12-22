@@ -110,7 +110,7 @@ class EligiblePropertySerializer(serializers.Serializer):
 
 class WebInterestSerializer(serializers.Serializer):  # pylint: disable=abstract-method
     '''
-    Entrada de HU-16 (P-07). Solo forma: las reglas (celular DS-28, LOPDP, correo, largo del
+    Entrada de HU-16 y HU-13 (P-07). Solo forma: las reglas (celular DS-28, LOPDP, correo, largo del
     mensaje) las aplica services.validate_web_interest().
     '''
     full_name = serializers.CharField(required=False, allow_blank=True, max_length=300)
@@ -119,6 +119,9 @@ class WebInterestSerializer(serializers.Serializer):  # pylint: disable=abstract
     email_opt_in = serializers.BooleanField(required=False, default=False)
     message = serializers.CharField(required=False, allow_blank=True, max_length=2000)
     privacy_accepted = serializers.BooleanField(required=False, default=False)
+    # HU-13 (DS-59): casilla "Avisame por correo si se libera"; solo cuenta con el inmueble
+    # Reservado.
+    release_notice = serializers.BooleanField(required=False, default=False)
 
 
 def user_summary(user):
@@ -204,6 +207,8 @@ class OpportunityDetailSerializer(OpportunitySerializer):
     llega null. El historial del cierre lo ven los dos.
     Lote 9 (DS-57): `closing_documents` (los 5 documentos de la venta y que falta, para los dos
     roles) y `can_validate_documents` (solo el admin ve los botones de aprobar y rechazar).
+    HU-13 y HU-14 (DS-59): `release_notice_email` (correo para el aviso de disponibilidad o "")
+    y `release_notified_at` (cuando salio): el asesor ve a quien llamar (D5).
     '''
     next_status = serializers.SerializerMethodField()
     next_status_display = serializers.SerializerMethodField()
@@ -231,7 +236,7 @@ class OpportunityDetailSerializer(OpportunitySerializer):
             'can_mark_lost', 'mark_lost_blocked_reason', 'loss_or_reversion_reason',
             'is_frozen', 'property_status', 'reservation', 'can_register_reservation',
             'accepts_transaction_documents', 'closed_at', 'closing', 'closing_documents',
-            'can_validate_documents',
+            'can_validate_documents', 'release_notice_email', 'release_notified_at',
         ]
         read_only_fields = fields
 
