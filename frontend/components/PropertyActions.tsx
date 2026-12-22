@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import FreeSlotsPicker from "@/components/FreeSlotsPicker";
 import InterestForm from "@/components/InterestForm";
+import ReservedInterestForm from "@/components/ReservedInterestForm";
 import WhatsAppContactButton from "@/components/WhatsAppContactButton";
 import { contactFields, type ContactDraft } from "@/lib/propertyDetail";
 import type { Property } from "@/types/property";
@@ -131,6 +132,7 @@ export default function PropertyActions({ property }: {
           )}
         </div>
       </dialog>
+      {property.status === "reservador" && <ReservedInterestForm propertyId={property.id} />}
     </>
   );
 }
