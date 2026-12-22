@@ -2360,7 +2360,8 @@ class RevertReservationApiTests(ClosingTestMixin, TestCase):
             Property.objects.filter(pk=self.property.pk).update(status='reservador')
             self.set_status(Opportunity.Status.RESERVADA)
             self.revert()
-            hook.assert_called_once_with(self.property.pk)
+            # HU-14 (DS-59 D7): ahora recibe tambien los ids a avisar (ninguno en este caso).
+            hook.assert_called_once_with(self.property.pk, [])
 
 
 class ReopenClosingApiTests(ClosingTestMixin, TestCase):
@@ -4043,3 +4044,236 @@ class ReservedInterestApiTests(ReservedInterestMixin, TestCase):
                  for i in range(4)]
         self.assertEqual(codes[:3], [status.HTTP_201_CREATED] * 3)
         self.assertEqual(codes[3], status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lote 10, ampliacion (DS-59): HU-14 aviso de disponibilidad al revertir la reserva
+# ---------------------------------------------------------------------------------------------
+
+import io  # noqa: E402
+from contextlib import redirect_stdout  # noqa: E402
+
+from .services import (  # noqa: E402
+    RELEASE_NOTICE_SUBJECT,
+    RELEASED_FROM_LIST_REASON,
+    notify_interest_list,
+    register_web_interest,
+)
+
+
+class ReleaseNoticeTests(ClosingTestMixin, TestCase):
+    '''
+    HU-14 (RF-07, DS-59): al revertir la reserva, la Lista pasa a Contacto inicial y se avisa
+    por correo a quien lo pidio. self.opp tiene la reserva (Pendiente de cierre).
+    '''
+
+    def join_list(self, phone, *, email='', notice=False, property_obj=None, name='Rosa Lista'):
+        opportunity, _ = register_web_interest(
+            property_obj=property_obj or self.property, full_name=name, phone=phone,
+            email=email, privacy_accepted=True, release_notice=notice,
+        )
+        return opportunity
+
+    def revert(self, execute=True):
+        return self.post_action('revert-reservation', {'reason': 'El cliente desistió.'},
+                                execute=execute)
+
+    def notices(self):
+        return [m for m in mail.outbox if m.subject == RELEASE_NOTICE_SUBJECT]
+
+    def re_reserve(self):
+        Property.objects.filter(pk=self.property.pk).update(status='reservador')
+        ReservationDeposit.objects.filter(pk=self.deposit.pk).update(is_current=True)
+        self.set_status(Opportunity.Status.RESERVADA)
+
+    def test_notifies_only_who_ticked_the_box_on_that_property(self):
+        with_box = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        without_box = self.join_list('0981110002', email='luis@correo.ec', name='Luis Sin Aviso')
+        other = Property.objects.create(
+            agent=self.agent, title='Casa en Tumbaco', description='Prueba',
+            property_type='casa', price=90000, area_m2=80, location='Tumbaco',
+            status='reservador')
+        elsewhere = self.join_list('0981110003', email='otra@correo.ec', notice=True,
+                                   property_obj=other)
+        mail.outbox.clear()
+
+        self.assertEqual(self.revert().status_code, status.HTTP_200_OK)
+        self.assertEqual([m.to for m in self.notices()], [['rosa@correo.ec']])
+        for opportunity, expected in ((with_box, True), (without_box, False),
+                                      (elsewhere, False)):
+            opportunity.refresh_from_db()
+            self.assertEqual(opportunity.release_notified_at is not None, expected)
+        self.assertEqual(elsewhere.status, Opportunity.Status.LISTA_INTERESADOS)
+
+    def test_list_entries_move_to_initial_contact_with_history(self):
+        entries = [self.join_list('0981110001', email='rosa@correo.ec', notice=True),
+                   self.join_list('0981110002', name='Luis Sin Aviso')]
+        self.revert()
+        for opportunity in entries:
+            opportunity.refresh_from_db()
+            self.assertEqual(opportunity.status, Opportunity.Status.CONTACTO_INICIAL)
+            last = self.last_history(opportunity)
+            self.assertEqual((last.previous_status, last.new_status, last.changed_by,
+                              last.reason),
+                             (Opportunity.Status.LISTA_INTERESADOS,
+                              Opportunity.Status.CONTACTO_INICIAL, self.admin,
+                              RELEASED_FROM_LIST_REASON))
+            self.assertFalse(is_frozen(opportunity))
+
+    def test_the_agent_gets_one_reminder_saying_whom_to_call(self):
+        with_box = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        without_box = self.join_list('0981110002', name='Luis Sin Aviso')
+        self.revert()
+        for opportunity, text in ((with_box, 'pidió aviso por correo'),
+                                  (without_box, 'llámalo')):
+            reminders = Reminder.objects.active().filter(opportunity=opportunity)
+            self.assertEqual(reminders.count(), 1)  # Se actualizo la de su entrada en la Lista
+            reminder = reminders.get()
+            self.assertEqual(reminder.reminder_type, Reminder.Type.NUEVA_ASIGNACION)
+            self.assertIn('Se liberó el inmueble', reminder.message)
+            self.assertIn(text, reminder.message)
+
+    def test_works_with_a_pre_existing_contact(self):
+        Contact.objects.create(full_name='Marta Antigua', phone='+593981110009',
+                               email='viejo@correo.ec', origin_channel=OriginChannel.MANUAL)
+        self.join_list('0981110009', email='nuevo@correo.ec', notice=True)
+        mail.outbox.clear()
+        self.revert()
+        notice = self.notices()[0]
+        self.assertEqual(notice.to, ['nuevo@correo.ec'])
+        self.assertIn('Hola Marta Antigua', notice.body)
+
+    def test_frozen_opportunity_that_ticked_the_box_is_also_notified(self):
+        frozen = self.other_opportunity(phone='+593981110010',
+                                        opp_status=Opportunity.Status.VISITA_PROGRAMADA)
+        self.join_list('0981110010', email='frozen@correo.ec', notice=True)
+        mail.outbox.clear()
+        self.revert()
+        self.assertEqual([m.to for m in self.notices()], [['frozen@correo.ec']])
+        frozen.refresh_from_db()
+        self.assertEqual(frozen.status, Opportunity.Status.VISITA_PROGRAMADA)
+
+    def test_email_is_sent_only_after_the_commit(self):
+        self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        mail.outbox.clear()
+        self.revert(execute=False)
+        self.assertEqual(self.notices(), [])
+
+    def test_email_links_the_property_and_has_no_agent_data(self):
+        self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        self.revert()
+        body = self.notices()[0].body
+        self.assertIn(f"{settings.FRONTEND_BASE_URL.rstrip('/')}/properties/{self.property.pk}",
+                      body)
+        self.assertIn(self.property.title, body)
+        self.assertNotIn(self.agent.email, body)
+        self.assertNotIn(self.agent.username, body)
+
+    def test_a_failing_email_does_not_stop_the_others_nor_the_reversion(self):
+        failing = self.join_list('0981110001', email='falla@correo.ec', notice=True)
+        working = self.join_list('0981110002', email='bien@correo.ec', notice=True)
+        sent = []
+
+        def fake_send(subject, body, sender, recipients):
+            if recipients == ['falla@correo.ec']:
+                raise ConnectionError('SMTP caido')
+            sent.append(recipients)
+            return 1
+
+        with mock.patch('apps.opportunities.services.send_mail', side_effect=fake_send), \
+                self.assertLogs('apps.opportunities.services', level='ERROR') as logs:
+            self.assertEqual(self.revert().status_code, status.HTTP_200_OK)
+        self.assertEqual(sent, [['bien@correo.ec']])
+        self.assertIn(f'#{failing.pk}', logs.output[0])
+        self.reload()
+        self.assertEqual((self.opp.status, self.property.status),
+                         (Opportunity.Status.PERDIDA, 'disponible'))
+        failing.refresh_from_db()
+        working.refresh_from_db()
+        self.assertIsNone(failing.release_notified_at)  # La ficha no dice que se aviso
+        self.assertIsNotNone(working.release_notified_at)
+
+    def test_reverting_twice_does_not_notify_twice(self):
+        self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        mail.outbox.clear()
+        self.revert()
+        self.re_reserve()
+        self.assertEqual(self.revert().status_code, status.HTTP_200_OK)
+        self.assertEqual(len(self.notices()), 1)
+
+    def test_calling_the_notice_twice_sends_one_email(self):
+        entry = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        Property.objects.filter(pk=self.property.pk).update(status='disponible')
+        mail.outbox.clear()
+        self.assertEqual(notify_interest_list(self.property.pk, [entry.pk]), 1)
+        self.assertEqual(notify_interest_list(self.property.pk, [entry.pk]), 0)
+        self.assertEqual(len(self.notices()), 1)
+
+    def test_no_notice_if_the_property_was_reserved_again(self):
+        entry = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        mail.outbox.clear()
+        self.assertEqual(notify_interest_list(self.property.pk, [entry.pk]), 0)  # Sigue Reservado
+        self.assertEqual(self.notices(), [])
+
+    def test_reopening_a_closing_does_not_notify(self):
+        entry = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        self.set_status(Opportunity.Status.CIERRE)
+        Property.objects.filter(pk=self.property.pk).update(status='vendido')
+        mail.outbox.clear()
+        response = self.post_action('reopen', {'reason': 'Error en el cierre.'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(self.notices(), [])
+        entry.refresh_from_db()
+        self.assertEqual(entry.status, Opportunity.Status.LISTA_INTERESADOS)
+        self.assertIsNone(entry.release_notified_at)
+
+    def test_released_entries_are_evaluated_by_the_reminders_command(self):
+        entry = self.join_list('0981110001', name='Luis Sin Aviso')
+        self.revert()
+        Reminder.objects.filter(opportunity=entry).update(
+            is_attended=True, attended_at=timezone.now())
+        generate_reminders(now=timezone.now() + timedelta(days=INACTIVITY_DAYS[
+            Opportunity.Status.CONTACTO_INICIAL] + 1))
+        self.assertTrue(Reminder.objects.active().filter(
+            opportunity=entry, reminder_type=Reminder.Type.INACTIVIDAD).exists())
+
+
+class InterestListEndToEndTests(ReservationTestMixin, TestCase):
+    '''
+    HU-13 y HU-14 de punta a punta, por la API: abono -> interes en la Lista -> reversion ->
+    correo en la consola -> Contacto inicial.
+    '''
+
+    def test_reservation_interest_reversion_notice_and_initial_contact(self):
+        self.assertEqual(self.reserve().status_code, status.HTTP_201_CREATED)
+
+        public = APIClient()
+        cache.clear()
+        response = public.post(interest_url(self.property.pk), {
+            'full_name': 'Rosa Lista', 'phone': '0981110001', 'email': 'rosa@correo.ec',
+            'privacy_accepted': True, 'release_notice': True,
+        }, format='json')
+        self.assertEqual(response.data, {'detail': RESERVED_INTEREST_OK_MESSAGE})
+        entry = Opportunity.objects.get(contact__phone='+593981110001')
+        self.assertEqual(entry.status, Opportunity.Status.LISTA_INTERESADOS)
+
+        self.client.force_authenticate(self.admin)
+        console = io.StringIO()
+        with override_settings(EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend'), \
+                redirect_stdout(console), self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(action_url(self.opp.pk, 'revert-reservation'),
+                                        {'reason': 'El cliente desistió.'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        printed = console.getvalue().replace('=\n', '')  # Saltos suaves de quoted-printable
+        self.assertIn('To: rosa@correo.ec', printed)
+        self.assertIn('Hola Rosa Lista', printed)
+        self.assertIn(f'/properties/{self.property.pk}', printed)
+
+        entry.refresh_from_db()
+        self.assertEqual(entry.status, Opportunity.Status.CONTACTO_INICIAL)
+        self.assertIsNotNone(entry.release_notified_at)
+        self.client.force_authenticate(self.agent)
+        detail = self.client.get(detail_url(entry.pk)).data
+        self.assertEqual(detail['release_notice_email'], 'rosa@correo.ec')
+        self.assertIsNotNone(detail['release_notified_at'])
+        self.assertEqual(detail['next_status'], Opportunity.Status.VISITA_PROGRAMADA)
