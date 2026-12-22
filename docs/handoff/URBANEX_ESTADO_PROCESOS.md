@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama `feat/URB-36-HU-32-recordatorios-lote10`, con `develop` `d94fd49` integrado (`0177b01`): nuevas secciones **HU-13** (URB-17) y **HU-14** (URB-18) en **Pruebas** (DS-59); validación visual Pendiente (V-146 a V-149); nota en el aviso a interesados de HU-42 |
 | Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nueva sección **HU-32** (URB-36) en **Pruebas** (DS-58); validación visual Pendiente (V-139 a V-145) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 completa, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15; V-137 con nota); criterios de HU-37 (venta) y HU-39 **Validados**; las dos siguen en **Pruebas** hasta la auditoría §11 y el merge; observaciones en DT-191 a DT-193 |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas casillas explícitas de `InterestForm` y `VisitRequestForm` como en `develop`; `PageLayout`/`PageHeader` sin enlace redundante `"← Volver al panel"` (`DS-42`, `PLANTILLA_VISTA.md`); **V-48** (`a`–`g`) **Aprobado** por Sebas en `Project_Progress.md`; suite 493 OK en SQLite y frontend 60/60 en verde (Estándares §4); HU-11 sigue en **Pruebas** hasta el merge del PR |
@@ -404,6 +405,32 @@ En la base de desarrollo no hay ningún usuario con rol `admin`, así que esta r
 
 - El comando se corre **a mano** (D-06, DT-230). Vista global del admin: DT-197. Reasignación (HU-28): enganche vacío, DT-231. El asesor de la visita no recibe aviso propio: DT-196.
 - Sin correos ni WhatsApp. Arriendo: sin recordatorio de documentos (igual que el lote 9). PostgreSQL No ejecutado (Nivel 1, DT-68).
+
+## HU-13
+
+**Registrar interés en propiedad reservada** · EP-3 · RF-03 · Pantallas: P-04 y P-06 (formulario en la ficha pública del inmueble Reservado, `/properties/<id>`) e I-06A · **URB-17** según Jira (el contexto maestro §10 dice URB-47; manda Jira, DS-59), lote 10 ampliación · Estado: **Pruebas** (2026-12-21; validación visual Pendiente, V-146 y V-147)
+
+**Proceso (PROC-02, paso 4):** con el inmueble Reservado, el visitante no puede escribir al asesor ni agendar, pero sí dejar sus datos para quedar en la Lista de interesados del asesor captador.
+
+| Criterio (Jira) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| "Canal exclusivo habilitado en propiedades Reservadas." | `interest_properties()` y `register_web_interest()` (`backend/apps/opportunities/services.py:267` y `:273`) aceptan el inmueble Reservado y releen su estado con el inmueble bloqueado; `PropertyInterestView` (`views.py:519`) con `release_notice` y el texto fijo `RESERVED_INTEREST_OK_MESSAGE`; mismos límites por IP; WhatsApp sigue en 404. `ReservedInterestForm.tsx`, mostrado solo con el inmueble Reservado (`PropertyActions.tsx`, una línea) | `ReservedInterestApiTests` (15), `npm test` (`lib/reservedInterest.test.mjs`, 5) | Implementado y Verificado; visual Pendiente (V-146) |
+| "Abre la oportunidad en estado Lista de Interesados." | Oportunidad nueva en `LISTA_INTERESADOS`, canal `INTERES_RESERVADA` y asesor captador, con historial y "Nueva asignación" (DS-58); sin duplicados (D3); el titular de la reserva no entra; correo del aviso en `Opportunity.release_notice_email` (`models.py:107`, migración `0007`). I-06A: texto propio y bloque "Aviso de disponibilidad" (D5) | `test_reserved_property_opens_the_opportunity_in_the_interest_list`, `test_a_second_request_does_not_duplicate_the_list_entry`, `test_the_reservation_holder_cannot_join_the_list`, `test_existing_frozen_opportunity_keeps_its_state_and_agent` | Implementado y Verificado; visual Pendiente (V-147) |
+
+- La apertura manual (HU-27) sigue en 400 con el inmueble Reservado y el aviso de Reservado en la ficha es de Sebas (DT-167). PostgreSQL No ejecutado (Nivel 1, DT-68; orden de bloqueos en DT-235).
+
+## HU-14
+
+**Recibir aviso de disponibilidad** · EP-3 · RF-03 y RF-07 · Pantallas: correo al cliente e I-06A · **URB-18** según Jira (el contexto maestro §10 dice URB-48; manda Jira, DS-59), lote 10 ampliación · Estado: **Pruebas** (2026-12-21; validación visual Pendiente, V-148 y V-149)
+
+**Proceso (PROC-02, paso 5):** cuando el admin revierte la reserva, quienes estaban en la Lista pasan a Contacto inicial para que el asesor los trabaje, y quienes lo pidieron reciben un correo.
+
+| Criterio (Jira) | Implementación | Prueba | Resultado |
+|---|---|---|---|
+| "Notificación automática al liberarse la reserva." | `revert_reservation()` (`services.py:1255`) calcula los ids con `release_notice_recipients()` (`:1188`) y llama en `on_commit` a `notify_interest_list(property_id, ids)` (`:1199`); `send_release_notice()` (`:1215`): un correo por oportunidad, `release_notified_at` con UPDATE condicional, un fallo solo al log; no avisa si el inmueble ya no está Disponible; reabrir un cierre no avisa (D8) | `ReleaseNoticeTests` (13), `InterestListEndToEndTests` (1), `test_interest_list_hook_runs_only_after_the_commit` (ajustada a la firma nueva) | Implementado y Verificado; visual Pendiente (V-148) |
+| "Dirigida a los contactos en la Lista de Interesados." | Solo las oportunidades activas de ese inmueble que marcaron la casilla (más las congeladas con casilla, decisión 2a). `release_interest_list()` (`:1170`) pasa la Lista a Contacto inicial con historial (D6) y `on_interest_list_released()` (`reminders.py:126`) deja la "Nueva asignación" que dice a quién llamar (decisión 3b) | `test_notifies_only_who_ticked_the_box_on_that_property`, `test_list_entries_move_to_initial_contact_with_history`, `test_the_agent_gets_one_reminder_saying_whom_to_call`, `test_frozen_opportunity_that_ticked_the_box_is_also_notified` | Implementado y Verificado; visual Pendiente (V-149) |
+
+- Solo correo, sin WhatsApp. Con `EMAIL_PROVIDER=console`, el correo sale en la consola del backend. La retirada de un inmueble Reservado (HU-09) no libera la Lista (DT-233).
 
 ## HU-39
 
@@ -820,7 +847,7 @@ Reglas: DS-54.
 |---|---|---|---|
 | Motivo obligatorio | `revert_reservation()` y `POST …/revert-reservation/`: motivo de hasta 1000 caracteres; "Reserva revertida. Motivo: …" en `loss_or_reversion_reason` y en el historial | `test_reason_is_required` | Implementado y Verificado; V-119 Pendiente |
 | Liberación coherente | Solo desde Reservada, Evaluación documental, Pendiente de cierre o Pendiente de comisión. Desde Cierre: 400 "primero reabre el cierre". Si el inmueble no está Reservado: 409 | `test_revert_from_every_holding_status`, `test_frozen_opportunities_are_unfrozen`, `test_scheduled_visits_of_the_reverted_opportunity_are_cancelled`, `test_from_closed_is_400_reopen_first`, `test_from_before_the_reservation_is_400`, `test_property_not_reserved_is_409` | Implementado y Verificado; V-119 y V-121 Pendiente |
-| Aviso a interesados | Gancho `notify_interest_list()` sin efecto hasta HU-13/HU-14 (DT-167) | `test_interest_list_hook_runs_only_after_the_commit` | Implementado (gancho); el aviso real llega en el Sprint 8 |
+| Aviso a interesados | Gancho `notify_interest_list()` sin efecto hasta HU-13/HU-14 (DT-167) | `test_interest_list_hook_runs_only_after_the_commit` | Implementado (gancho); el aviso real llega en el Sprint 8 **(2026-12-21, nota añadida, lote 10 ampliación)** El aviso ya existe: ver [HU-14](#hu-14) (DS-59) |
 
 - **Caso DT-166** (inmueble que ya no está Reservado): responde 409 y queda atascado hasta decidir C-11 (DS-54 punto 9).
 - **(2026-12-11, nota añadida, Ronda 11 completa)** V-119 y V-121 **Aprobado** con observación por Pablo (2026-12-11, ~16:10 a 16:25): Perdida con motivo, inmueble Disponible, abono fuera del recuadro y la congelada (Karen, #10) liberada. Observaciones: "Motivo" repetido en el aviso (**DT-179**) y falta un precio de referencia en I-06A (**DT-180**; el precio final vacío de Julia es correcto según DS-53). HU-42 sigue en **Pruebas** hasta la auditoría §11 y el merge.

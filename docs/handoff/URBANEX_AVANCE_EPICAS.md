@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama, con `develop` `d94fd49` integrado (`0177b01`): nueva §5J (EP-3, HU-13 y HU-14; DS-59): **4/4 criterios implementados y verificados** en SQLite, 0/4 validados (V-146 a V-149 Pendiente); **0/2 HU · 0/5 pts** en Pruebas |
 | Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nota en las filas de HU-32 de EP-5 y nueva §5I (HU-32; DS-58): **2/2 criterios implementados y verificados** en SQLite, 0/2 validados (V-139 a V-145 Pendiente); **0/1 HU · 0/5 pts** hasta la Ronda 13, la auditoría §11 y el merge |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
@@ -438,6 +439,24 @@ Composición (contexto maestro §10): HU-32 (5 pts, **URB-36** según Jira; el c
 | Relacionados | D-06 resuelto en parte (comando manual, DT-230); DT-195 a DT-197 y DT-231 abiertos; C-14 para la empresa |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
+
+## 5J. EP-3 — Lista de interesados y aviso de disponibilidad: lote 10 ampliación (2026-12-21)
+
+Composición (contexto maestro §10, EP-3): HU-13 (3 pts, **URB-17** según Jira) y HU-14 (2 pts, **URB-18** según Jira); el contexto maestro dice URB-47 y URB-48 (DS-59). Criterios: los de Jira, literales.
+
+| HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-13 | Canal exclusivo habilitado en propiedades Reservadas | ✔ | ✔ (SQLite) | ✗ | `ReservedInterestApiTests` (15), `npm test` (`lib/reservedInterest.test.mjs`, 5); V-146 Pendiente |
+| HU-13 | Abre la oportunidad en estado Lista de Interesados | ✔ | ✔ (SQLite) | ✗ | `ReservedInterestApiTests`, `InterestListEndToEndTests` (1); V-147 Pendiente |
+| HU-14 | Notificación automática al liberarse la reserva | ✔ | ✔ (SQLite) | ✗ | `ReleaseNoticeTests` (13), `InterestListEndToEndTests`; V-148 Pendiente |
+| HU-14 | Dirigida a los contactos en la Lista de Interesados | ✔ | ✔ (SQLite) | ✗ | `ReleaseNoticeTests`; V-149 Pendiente |
+
+| Métrica | Valor |
+|---|---|
+| Criterios de la ampliación (EP-3) | 4/4 implementados y verificados; 0/4 validados (Ronda 14 Pendiente) |
+| HU completas / puntos | **0/2 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 14, la auditoría §11 y el merge |
+| Relacionados | DT-167 resuelto en parte; DT-233 (retirada de un inmueble Reservado) y DT-235 (bloqueos en PostgreSQL) abiertos |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
 ## 5H. EP-6 — Validar documentos y alertas documentales: lote 9 (2026-12-14)
 
