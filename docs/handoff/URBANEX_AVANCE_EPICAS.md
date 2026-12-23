@@ -4,7 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
-| Última actualización · Lote 2 HU-50 sincronización V-52 | 2026-12-23 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: §5I actualizada con `V-52.1..5` **Aprobado por Sebas** (`57f89e0`; fecha de `V-52.1` `2026-12-21 23:51` por confirmar frente a `DT-131`); **3/3 criterios implementados, verificados y validados**; suite post-merge `d4bc94a` SQLite **707 OK** y frontend **95/95**; `HU-50` sigue en **Pruebas** (`0/1 HU · 0/2 pts`) hasta auditoría §11 y merge en `develop` |
+| Última actualización · Lote 2 HU-50 sincronización V-52 | 2026-12-23 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: §5I actualizada con `V-52.1..5` **Aprobado por Sebas** (`2026-12-22`, confirmado el `2026-12-23`); **3/3 criterios implementados, verificados y validados**; suite post-merge `d4bc94a` SQLite **707 OK** y frontend **95/95**; `HU-50` sigue en **Pruebas** (`0/1 HU · 0/2 pts`) hasta auditoría §11 y merge en `develop` |
 | Última actualización · Lote 2 HU-50 historial de avalúos (A-05) | 2026-12-21 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: nueva §5I (`EP-6`, `HU-50` / `URB-52`, 2 pts; `DS-44`, `FX-30`, `FX-31`): **3/3 criterios implementados y verificados** en SQLite (618 OK) y frontend (`npm test` 82/82), **0/3 validados** (`V-52.1..5` Pendiente); **0/1 HU · 0/2 pts** completas hasta validación humana de Sebas, auditoría §11 y merge |
 | Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama, con `develop` `d94fd49` integrado (`0177b01`): nueva §5J (EP-3, HU-13 y HU-14; DS-59): **4/4 criterios implementados y verificados** en SQLite, 0/4 validados (V-146 a V-149 Pendiente); **0/2 HU · 0/5 pts** en Pruebas |
 | Última actualización lote 10 · revalidación de V-148 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, criterios de la ampliación de nuevo **4/4 validados** (V-148 aprobado en la revalidación, ~23:22); sin cambios en las métricas |
@@ -494,13 +494,13 @@ Decisiones en **DS-44** (`FX-30` y `FX-31`). Criterios tomados de las verificaci
 
 | HU | Criterio (backlog §10 y RF-11) | Impl. | Verif. | Valid. | Evidencia |
 |---|---|:-:|:-:|:-:|---|
-| HU-50 | Consulta exclusiva del Administrador en solo lectura (401 anónimo, 403 asesor, histórico inmutable de `APROBADO`) | ✔ | ✔ (SQLite) | ✔ (`57f89e0`, nota*) | `AppraisalHistoryAdminTests.test_history_and_csv_enforce_admin_only_permissions`; `V-52.1` **Aprobado por Sebas** (`2026-12-21 23:51`, fecha por confirmar frente a `DT-131`) |
-| HU-50 | Comparativa de valor sugerido del motor vs. calibrado aprobado, diferencia USD, varianza %, justificación final, folio, código `INM-0001`, versión `θ` y fecha | ✔ | ✔ (SQLite, `npm test`) | ✔ (`57f89e0`) | `test_history_excludes_drafts_and_returns_audit_fields_and_summary`, `frontend/lib/appraisals.test.mjs`; `V-52.2` y `V-52.4` **Aprobado por Sebas** (`57f89e0`) |
-| HU-50 | Filtros combinables (asesor, tipo, confianza, manual/motor y fechas en `America/Guayaquil`) y exportación CSV segura | ✔ | ✔ (SQLite, `npm test`) | ✔ (`57f89e0`) | `test_history_filters_combinable_and_ecuador_night_boundary`, `test_history_and_csv_reject_invalid_filters_with_400`, `test_history_paginates_twenty_and_csv_exports_all_filtered_with_safe_cells`; `V-52.3` y `V-52.5` **Aprobado por Sebas** (`57f89e0`) |
+| HU-50 | Consulta exclusiva del Administrador en solo lectura (401 anónimo, 403 asesor, histórico inmutable de `APROBADO`) | ✔ | ✔ (SQLite) | ✔ (`2026-12-22`) | `AppraisalHistoryAdminTests.test_history_and_csv_enforce_admin_only_permissions`; `V-52.1` **Aprobado por Sebas** (`2026-12-22 23:51`) |
+| HU-50 | Comparativa de valor sugerido del motor vs. calibrado aprobado, diferencia USD, varianza %, justificación final, folio, código `INM-0001`, versión `θ` y fecha | ✔ | ✔ (SQLite, `npm test`) | ✔ (`2026-12-22`) | `test_history_excludes_drafts_and_returns_audit_fields_and_summary`, `frontend/lib/appraisals.test.mjs`; `V-52.2` y `V-52.4` **Aprobado por Sebas** (`2026-12-22`) |
+| HU-50 | Filtros combinables (asesor, tipo, confianza, manual/motor y fechas en `America/Guayaquil`) y exportación CSV segura | ✔ | ✔ (SQLite, `npm test`) | ✔ (`2026-12-22`) | `test_history_filters_combinable_and_ecuador_night_boundary`, `test_history_and_csv_reject_invalid_filters_with_400`, `test_history_paginates_twenty_and_csv_exports_all_filtered_with_safe_cells`; `V-52.3` y `V-52.5` **Aprobado por Sebas** (`2026-12-22`) |
 
 | Métrica | Valor |
 |---|---|
-| Criterios del lote 2 de Sebas (EP-6) | 3/3 implementados y verificados; ~~0/3 validados (`V-52.1..5` Pendiente)~~ **3/3 validados** (`V-52.1..5` **Aprobado por Sebas**, `57f89e0`; *nota: fecha de `V-52.1` `2026-12-21 23:51` por confirmar frente a `DT-131`) |
+| Criterios del lote 2 de Sebas (EP-6) | 3/3 implementados y verificados; ~~0/3 validados (`V-52.1..5` Pendiente)~~ **3/3 validados** (`V-52.1..5` **Aprobado por Sebas**, `2026-12-22`) |
 | HU completas / puntos del lote | **0/1 HU · 0/2 pts**: `HU-50` permanece en **Pruebas** hasta la auditoría §11 y el merge en `develop` (validación humana `V-52.1..5` completada en `57f89e0`) |
 | PostgreSQL | **No ejecutado** (Nivel 1 `DS-35`, `DT-68`) |
 
