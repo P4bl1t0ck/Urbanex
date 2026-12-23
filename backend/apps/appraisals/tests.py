@@ -790,3 +790,330 @@ class OperationAppraisalTests(TestCase):
         subject = sample(100, '150000', '100')
         result = compute(subject, [], THETA_V1)
         self.assertEqual(result.snapshot['subject']['operation_type'], 'venta')
+
+
+class AppraisalHistoryAdminTests(AppraisalTestMixin, TestCase):
+    '''HU-50 (URB-52, pantalla A-05): historial inmutable de avaluos y exportacion CSV solo Admin.'''
+    history_url = '/api/appraisals/history/'
+    csv_url = '/api/appraisals/export-csv/'
+
+    def _create_motor_approved(
+        self,
+        *,
+        property_obj,
+        agent,
+        suggested='150000.00',
+        calibrated='145500.00',
+        confidence='ALTO',
+        justification='Ajuste por estado de acabados.',
+        approved_at=None,
+    ):
+        theta = EngineParameters.active()
+        appraisal = Appraisal(
+            property=property_obj,
+            agent=agent,
+            suggested_value=Decimal(suggested),
+            confidence_level=confidence,
+            is_manual_fallback=False,
+            engine_parameters=theta,
+            comparables_snapshot={'engine': 'parametrico', 'parameters_version': theta.version if theta else 1, 'comparables': []},
+        )
+        appraisal.save()
+        appraisal.calibrate(calibrated_value=Decimal(calibrated), final_justification=justification)
+        appraisal.approve()
+        if approved_at is not None:
+            # Solo para fijar timestamps historicos en pruebas de filtro horario; el modelo bloquea update() sobre aprobados.
+            models_qs = Appraisal._base_manager
+            models_qs.filter(pk=appraisal.pk).update(approved_at=approved_at)
+            appraisal.refresh_from_db()
+        return appraisal
+
+    def _create_manual_approved(
+        self,
+        *,
+        property_obj,
+        agent,
+        calibrated='92000.00',
+        justification='Terreno sin comparables cercanos en la zona.',
+        approved_at=None,
+    ):
+        appraisal = Appraisal.create_draft(property=property_obj, agent=agent)
+        appraisal.calibrate(calibrated_value=Decimal(calibrated), final_justification=justification)
+        appraisal.approve()
+        if approved_at is not None:
+            Appraisal._base_manager.filter(pk=appraisal.pk).update(approved_at=approved_at)
+            appraisal.refresh_from_db()
+        return appraisal
+
+    def test_helpers_property_code_and_csv_formula_sanitization(self):
+        from .serializers import format_property_code
+        from .views import sanitize_csv_text
+
+        self.assertEqual(format_property_code(1), 'INM-0001')
+        self.assertEqual(format_property_code(42), 'INM-0042')
+        self.assertEqual(format_property_code(12345), 'INM-12345')
+
+        self.assertEqual(sanitize_csv_text("=CMD|' /C calc'!A0"), "'=CMD|' /C calc'!A0")
+        self.assertEqual(sanitize_csv_text('+1+1'), "'+1+1")
+        self.assertEqual(sanitize_csv_text('-HYPERLINK("http://x")'), '\'-HYPERLINK("http://x")')
+        self.assertEqual(sanitize_csv_text('@SUM(A1:A2)'), "'@SUM(A1:A2)")
+        self.assertEqual(sanitize_csv_text('   =1+1'), "'   =1+1")
+        self.assertEqual(sanitize_csv_text('\t=1+1'), "'\t=1+1")
+        self.assertEqual(sanitize_csv_text('Texto normal con tildes y θ v1'), 'Texto normal con tildes y θ v1')
+        self.assertEqual(sanitize_csv_text(None), '')
+
+    def test_history_and_csv_enforce_admin_only_permissions(self):
+        self.approved_appraisal()
+
+        # Anonimo -> 401
+        self.assertEqual(self.client.get(self.history_url).status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(self.client.get(self.csv_url).status_code, status.HTTP_401_UNAUTHORIZED)
+
+        # Asesor dueno -> 403 en A-05, pero conserva 200 en su listado por propiedad (I-12)
+        self.client.force_authenticate(user=self.agent)
+        self.assertEqual(self.client.get(self.history_url).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.get(self.csv_url).status_code, status.HTTP_403_FORBIDDEN)
+        own_list = self.client.get('/api/appraisals/', {'property': self.property.id})
+        self.assertEqual(own_list.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(own_list.data), 1)
+
+        # Otro asesor -> 403
+        self.client.force_authenticate(user=self.other_agent)
+        self.assertEqual(self.client.get(self.history_url).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.get(self.csv_url).status_code, status.HTTP_403_FORBIDDEN)
+
+        # Admin inactivo -> 403
+        inactive_admin = User.objects.create_user(
+            username='admin.inactivo', email='admin.inactivo@urbanex.ec',
+            password='Password123!', role='admin', is_active=False,
+        )
+        self.client.force_authenticate(user=inactive_admin)
+        self.assertEqual(self.client.get(self.history_url).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.get(self.csv_url).status_code, status.HTTP_403_FORBIDDEN)
+
+        # Admin activo -> 200
+        self.client.force_authenticate(user=self.admin)
+        self.assertEqual(self.client.get(self.history_url).status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(self.csv_url).status_code, status.HTTP_200_OK)
+
+    def test_history_excludes_drafts_and_returns_audit_fields_and_summary(self):
+        land = Property.objects.create(
+            agent=self.other_agent, title='Terreno Nayón', description='Lote',
+            property_type='terreno', price=95000, area_m2=300, location='Nayón',
+        )
+        draft_prop = Property.objects.create(
+            agent=self.agent, title='Depto en borrador', description='Prueba',
+            property_type='departamento', price=110000, area_m2=80, location='Quito Tenis',
+        )
+        Appraisal.create_draft(property=draft_prop, agent=self.agent)
+
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        quito = ZoneInfo('America/Guayaquil')
+        older_dt = datetime(2026, 12, 10, 10, 0, tzinfo=quito)
+        newer_dt = datetime(2026, 12, 15, 16, 30, tzinfo=quito)
+
+        manual_item = self._create_manual_approved(
+            property_obj=land,
+            agent=self.other_agent,
+            calibrated='90000.00',
+            justification='Referencia manual directa.',
+            approved_at=older_dt,
+        )
+        motor_item = self._create_motor_approved(
+            property_obj=self.property,
+            agent=self.agent,
+            suggested='143861.35',
+            calibrated='148000.00',
+            confidence='ALTO',
+            justification='Calibración final por vista panorámica.',
+            approved_at=newer_dt,
+        )
+
+        # Desactivar a other_agent: su historial debe seguir filtrable en agents
+        self.other_agent.is_active = False
+        self.other_agent.save(update_fields=['is_active'])
+
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.get(self.history_url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response['Cache-Control'], 'no-store')
+
+        self.assertEqual(response.data['count'], 2)
+        self.assertEqual(response.data['summary'], {
+            'total_count': 2,
+            'motor_count': 1,
+            'manual_count': 1,
+            'avg_abs_variance_pct': '2.88',
+        })
+        agent_ids = {row['id'] for row in response.data['agents']}
+        self.assertIn(self.agent.id, agent_ids)
+        self.assertIn(self.other_agent.id, agent_ids)
+
+        first, second = response.data['results']
+        self.assertEqual(first['id'], str(motor_item.id))
+        self.assertEqual(first['folio'], motor_item.folio)
+        self.assertEqual(first['property_code'], f'INM-{self.property.id:04d}')
+        self.assertEqual(first['property_type'], 'casa')
+        self.assertEqual(first['suggested_value'], '143861.35')
+        self.assertEqual(first['suggested_value_display'], '143900.00')
+        self.assertEqual(first['calibrated_value'], '148000.00')
+        self.assertEqual(first['difference_amount'], '4138.65')
+        self.assertEqual(first['difference_percentage'], '2.88')
+        self.assertEqual(first['engine_parameters_version'], 1)
+        self.assertFalse(first['is_manual_fallback'])
+        self.assertEqual(first['final_justification'], 'Calibración final por vista panorámica.')
+
+        self.assertEqual(second['id'], str(manual_item.id))
+        self.assertEqual(second['property_code'], f'INM-{land.id:04d}')
+        self.assertIsNone(second['suggested_value'])
+        self.assertIsNone(second['difference_amount'])
+        self.assertIsNone(second['difference_percentage'])
+        self.assertIsNone(second['engine_parameters_version'])
+        self.assertTrue(second['is_manual_fallback'])
+
+    def test_history_filters_combinable_and_ecuador_night_boundary(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        quito = ZoneInfo('America/Guayaquil')
+
+        flat = Property.objects.create(
+            agent=self.other_agent, title='Departamento La Carolina', description='Prueba',
+            property_type='departamento', price=130000, area_m2=90, location='La Carolina',
+        )
+        # 2026-12-21 22:30 en Quito equivale a 2026-12-22 03:30 UTC
+        night_quito = datetime(2026, 12, 21, 22, 30, tzinfo=quito)
+        next_day_quito = datetime(2026, 12, 22, 9, 15, tzinfo=quito)
+
+        a_house_motor = self._create_motor_approved(
+            property_obj=self.property,
+            agent=self.agent,
+            suggested='150000.00',
+            calibrated='144000.00',
+            confidence='MEDIO',
+            approved_at=night_quito,
+        )
+        a_flat_manual = self._create_manual_approved(
+            property_obj=flat,
+            agent=self.other_agent,
+            calibrated='128000.00',
+            approved_at=next_day_quito,
+        )
+
+        self.client.force_authenticate(user=self.admin)
+
+        # Filtro por fecha de Quito (21-dic incluye las 22:30 de Quito aunque en UTC sea 22-dic)
+        by_dec_21 = self.client.get(self.history_url, {
+            'date_from': '2026-12-21', 'date_to': '2026-12-21',
+        })
+        self.assertEqual([r['id'] for r in by_dec_21.data['results']], [str(a_house_motor.id)])
+
+        by_dec_22 = self.client.get(self.history_url, {
+            'date_from': '2026-12-22', 'date_to': '2026-12-22',
+        })
+        self.assertEqual([r['id'] for r in by_dec_22.data['results']], [str(a_flat_manual.id)])
+
+        # Filtros combinados
+        combined = self.client.get(self.history_url, {
+            'agent': self.agent.id,
+            'property_type': 'casa',
+            'confidence_level': 'MEDIO',
+            'origin': 'motor',
+            'date_from': '2026-12-21',
+            'date_to': '2026-12-22',
+        })
+        self.assertEqual(combined.status_code, status.HTTP_200_OK)
+        self.assertEqual([r['id'] for r in combined.data['results']], [str(a_house_motor.id)])
+
+        empty = self.client.get(self.history_url, {
+            'agent': self.agent.id,
+            'origin': 'manual',
+        })
+        self.assertEqual(empty.status_code, status.HTTP_200_OK)
+        self.assertEqual(empty.data['count'], 0)
+        self.assertEqual(empty.data['results'], [])
+
+    def test_history_and_csv_reject_invalid_filters_with_400(self):
+        self.client.force_authenticate(user=self.admin)
+        invalid_queries = [
+            {'agent': 'abc'},
+            {'agent': '0'},
+            {'property_type': 'castillo'},
+            {'confidence_level': 'EXTREMO'},
+            {'origin': 'ia'},
+            {'date_from': '21-12-2026-invalida'},
+            {'date_from': '2026-12-25', 'date_to': '2026-12-20'},
+        ]
+        for query in invalid_queries:
+            self.assertEqual(
+                self.client.get(self.history_url, query).status_code,
+                status.HTTP_400_BAD_REQUEST,
+                msg=f'history debio rechazar {query}',
+            )
+            self.assertEqual(
+                self.client.get(self.csv_url, query).status_code,
+                status.HTTP_400_BAD_REQUEST,
+                msg=f'export-csv debio rechazar {query}',
+            )
+
+    def test_history_paginates_twenty_and_csv_exports_all_filtered_with_safe_cells(self):
+        import csv as csv_module
+
+        risky_prop = Property.objects.create(
+            agent=self.agent, title='  +Casa Riesgosa', description='Prueba',
+            property_type='casa', price=160000, area_m2=130, location='@Cumbaya',
+        )
+        # 1 avaluo con diferencia negativa y texto con formula + 21 manuales = 22 aprobados
+        motor_neg = self._create_motor_approved(
+            property_obj=risky_prop,
+            agent=self.agent,
+            suggested='150000.00',
+            calibrated='145000.00',
+            confidence='ALTO',
+            justification="=CMD|' /C calc'!A0",
+        )
+        for idx in range(21):
+            p = Property.objects.create(
+                agent=self.other_agent, title=f'Lote {idx}', description='Prueba',
+                property_type='terreno', price=50000 + idx, area_m2=200, location='Pifo',
+            )
+            self._create_manual_approved(property_obj=p, agent=self.other_agent, calibrated='50000.00')
+
+        self.client.force_authenticate(user=self.admin)
+
+        page_1 = self.client.get(self.history_url)
+        self.assertEqual(page_1.status_code, status.HTTP_200_OK)
+        self.assertEqual(page_1.data['count'], 22)
+        self.assertEqual(len(page_1.data['results']), 20)
+
+        page_2 = self.client.get(self.history_url, {'page': 2})
+        self.assertEqual(page_2.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(page_2.data['results']), 2)
+
+        # CSV completo (sin filtro): cabecera + 22 filas = 23 lineas
+        full_csv = self.client.get(self.csv_url)
+        self.assertEqual(full_csv.status_code, status.HTTP_200_OK)
+        self.assertEqual(full_csv['Cache-Control'], 'no-store')
+        self.assertIn('text/csv', full_csv['Content-Type'])
+        self.assertIn('attachment; filename="historial-avaluos-', full_csv['Content-Disposition'])
+        decoded_full = full_csv.content.decode('utf-8')
+        self.assertTrue(decoded_full.startswith('\ufeff'))
+        rows_full = list(csv_module.reader(StringIO(decoded_full.lstrip('\ufeff'))))
+        self.assertEqual(len(rows_full), 23)
+
+        # CSV filtrado solo motor: cabecera + 1 fila, sanitizando texto pero respetando negativos numericos
+        filtered_csv = self.client.get(self.csv_url, {'origin': 'motor'})
+        rows_filtered = list(csv_module.reader(StringIO(filtered_csv.content.decode('utf-8').lstrip('\ufeff'))))
+        self.assertEqual(len(rows_filtered), 2)
+        header, row = rows_filtered
+        by_col = dict(zip(header, row))
+        self.assertEqual(by_col['Folio'], motor_neg.folio)
+        self.assertEqual(by_col['Código inmueble'], f'INM-{risky_prop.id:04d}')
+        self.assertEqual(by_col['Inmueble'], "'  +Casa Riesgosa")
+        self.assertEqual(by_col['Ubicación'], "'@Cumbaya")
+        self.assertEqual(by_col['Versión θ'], 'v1')
+        self.assertEqual(by_col['Valor sugerido motor (USD)'], '150000.00')
+        self.assertEqual(by_col['Valor calibrado aprobado (USD)'], '145000.00')
+        self.assertEqual(by_col['Diferencia (USD)'], '-5000.00')
+        self.assertEqual(by_col['Varianza (%)'], '-3.33')
+        self.assertEqual(by_col['Justificación final'], "'=CMD|' /C calc'!A0")
