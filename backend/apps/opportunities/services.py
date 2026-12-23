@@ -302,7 +302,9 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
 
     now = timezone.now()
     with transaction.atomic():
-        property_obj = (Property.objects.select_for_update().select_related('agent')
+        # of=('self',): agent acepta nulos (LEFT OUTER JOIN) y PostgreSQL no bloquea ese lado
+        # del JOIN; se bloquea solo la fila del inmueble (DT-237).
+        property_obj = (Property.objects.select_for_update(of=('self',)).select_related('agent')
                         .filter(pk=property_obj.pk).first())
         if property_obj is None:
             raise InterestNotAccepted()
@@ -347,11 +349,15 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
                 from .reminders import create_assignment_reminder
                 create_assignment_reminder(opportunity,
                                            origin='reserved_web' if reserved else 'web')
+        stored_email = opportunity.release_notice_email
         if (not created and notice_email
-                and opportunity.status not in RESERVATION_HOLDING_STATUSES):
+                and opportunity.status not in RESERVATION_HOLDING_STATUSES
+                and (not stored_email or stored_email.lower() == notice_email.lower())):
             # Decision 2a de Pablo: tambien la oportunidad previa (congelada o ya en la Lista)
-            # recibe el aviso; la nueva solicitud lo vuelve a habilitar.
-            opportunity.release_notice_email = notice_email
+            # recibe el aviso; la nueva solicitud lo vuelve a habilitar. Decision de Pablo del
+            # 2026-12-23 (DT-238): un correo ya guardado no se reemplaza por otro; quien envia
+            # el formulario con un celular ajeno no se queda con el aviso del cliente.
+            opportunity.release_notice_email = stored_email or notice_email
             opportunity.release_notified_at = None
             opportunity.save(update_fields=['release_notice_email', 'release_notified_at'])
 
@@ -1175,7 +1181,8 @@ def release_interest_list(property_obj, *, user):
     quien llamar (decision 3b de Pablo). Devuelve las oportunidades movidas.
     '''
     from .reminders import on_interest_list_released
-    released = list(Opportunity.objects.select_for_update().select_related('contact', 'property')
+    released = list(Opportunity.objects.select_for_update(of=('self',))
+                    .select_related('contact', 'property')
                     .filter(property=property_obj, status=Opportunity.Status.LISTA_INTERESADOS)
                     .order_by('pk'))
     for opportunity in released:
@@ -1205,7 +1212,13 @@ def notify_interest_list(property_id, opportunity_ids=()):
     Si el inmueble ya no esta Disponible (se volvio a reservar), no avisa. Devuelve cuantos
     salieron. Reabrir un cierre no lo llama (RF-07, D8).
     '''
-    property_obj = Property.objects.filter(pk=property_id).first()
+    try:
+        property_obj = Property.objects.filter(pk=property_id).first()
+    except Exception:  # pylint: disable=broad-except
+        # Ya se hizo el commit de la reversion: un fallo aqui solo se loguea.
+        logger.exception('No se pudo leer el inmueble #%s para avisar a la Lista de interesados.',
+                         property_id)
+        return 0
     if property_obj is None or property_obj.status != AVAILABLE_PROPERTY_STATUS:
         return 0
     return sum(1 for opportunity_id in opportunity_ids
@@ -1216,7 +1229,8 @@ def send_release_notice(opportunity_id, property_obj):
     '''
     Un aviso. Se marca release_notified_at antes de enviar con un UPDATE condicional (no se
     avisa dos veces, aunque haya dos llamadas a la vez); si el envio falla, se vuelve a vaciar
-    para que la ficha no diga que se aviso. Sin datos del asesor en el correo.
+    para que la ficha no diga que se aviso. Sin datos del asesor en el correo, y sin el nombre
+    del contacto: quien escribio el correo puede no ser el cliente guardado (DT-238).
     '''
     try:
         now = timezone.now()
@@ -1227,10 +1241,10 @@ def send_release_notice(opportunity_id, property_obj):
                    .update(release_notified_at=now))
         if not claimed:
             return False
-        opportunity = Opportunity.objects.select_related('contact').get(pk=opportunity_id)
+        opportunity = Opportunity.objects.get(pk=opportunity_id)
         link = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/properties/{property_obj.pk}"
         body = (
-            f'Hola {opportunity.contact.full_name}:\n\n'
+            'Hola:\n\n'
             f'El inmueble "{property_obj.title}" ({property_obj.location}) que seguías en Urbanex '
             'vuelve a estar disponible.\n\n'
             f'Puedes verlo y agendar una visita aquí: {link}\n\n'

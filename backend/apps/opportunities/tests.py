@@ -4015,6 +4015,51 @@ class ReservedInterestApiTests(ReservedInterestMixin, TestCase):
         self.assertEqual(opportunity.status, Opportunity.Status.LISTA_INTERESADOS)
         self.assertEqual(opportunity.release_notice_email, 'nuevo@correo.ec')
 
+    def test_the_property_lock_names_only_its_own_table(self):
+        # B1 de la auditoria (DT-237): Property.agent acepta nulos y se trae con select_related;
+        # sin of=('self',) PostgreSQL rechaza el FOR UPDATE sobre el LEFT OUTER JOIN. SQLite
+        # ignora el bloqueo, asi que aqui se comprueba como se pide.
+        from django.db.models.query import QuerySet
+
+        original = QuerySet.select_for_update
+        calls = []
+
+        def spy(queryset, *args, **kwargs):
+            calls.append((queryset.model, kwargs.get('of', ())))
+            return original(queryset, *args, **kwargs)
+
+        with mock.patch.object(QuerySet, 'select_for_update', spy):
+            response = self.post(self.payload())
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertEqual([of for model, of in calls if model is Property], [('self',)])
+
+    def test_a_stored_notice_email_is_not_replaced(self):
+        # Decision de Pablo (2026-12-23, DT-238): otro envio con el mismo celular no cambia el
+        # correo del aviso que ya tiene la oportunidad; con el mismo correo, lo vuelve a habilitar.
+        def send(**overrides):
+            cache.clear()  # Cinco envios: sin el limite por IP de esta prueba
+            response = self.post(self.payload(**overrides))
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+
+        send()
+        opportunity = Opportunity.objects.get(contact__phone='+593981112233')
+        self.assertEqual(opportunity.release_notice_email, 'rosa@correo.ec')
+
+        send(email='otra.persona@correo.ec')
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.release_notice_email, 'rosa@correo.ec')
+
+        notified = timezone.now()
+        Opportunity.objects.filter(pk=opportunity.pk).update(release_notified_at=notified)
+        send(email='otra.persona@correo.ec')
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.release_notified_at, notified)  # Otro correo: nada cambia
+        send(email='ROSA@correo.ec')
+        opportunity.refresh_from_db()
+        self.assertEqual(opportunity.release_notice_email, 'rosa@correo.ec')
+        self.assertIsNone(opportunity.release_notified_at)  # Mismo correo: aviso habilitado
+        self.assertEqual(opportunity.interactions.count(), 4)
+
     def test_the_reservation_holder_cannot_join_the_list(self):
         holder = self.opportunity(status=Opportunity.Status.RESERVADA)
         response = self.post(self.payload(phone='0991234567', email='ana@correo.ec'))
@@ -4086,6 +4131,12 @@ class ReleaseNoticeTests(ClosingTestMixin, TestCase):
         ReservationDeposit.objects.filter(pk=self.deposit.pk).update(is_current=True)
         self.set_status(Opportunity.Status.RESERVADA)
 
+    def test_a_failing_property_lookup_is_only_logged(self):
+        entry = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
+        with mock.patch.object(Property.objects, 'filter', side_effect=RuntimeError('BD')), \
+                self.assertLogs('apps.opportunities.services', level='ERROR'):
+            self.assertEqual(notify_interest_list(self.property.pk, [entry.pk]), 0)
+
     def test_notifies_only_who_ticked_the_box_on_that_property(self):
         with_box = self.join_list('0981110001', email='rosa@correo.ec', notice=True)
         without_box = self.join_list('0981110002', email='luis@correo.ec', name='Luis Sin Aviso')
@@ -4141,7 +4192,11 @@ class ReleaseNoticeTests(ClosingTestMixin, TestCase):
         self.revert()
         notice = self.notices()[0]
         self.assertEqual(notice.to, ['nuevo@correo.ec'])
-        self.assertIn('Hola Marta Antigua', notice.body)
+        # B2 de la auditoria (DT-238): quien escribe el correo puede no ser el cliente guardado;
+        # el saludo no lleva el nombre del contacto.
+        self.assertTrue(notice.body.startswith('Hola:\n'))
+        self.assertNotIn('Marta Antigua', notice.body)
+        self.assertNotIn('Rosa Lista', notice.body)
 
     def test_frozen_opportunity_that_ticked_the_box_is_also_notified(self):
         frozen = self.other_opportunity(phone='+593981110010',
@@ -4266,7 +4321,8 @@ class InterestListEndToEndTests(ReservationTestMixin, TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         printed = console.getvalue().replace('=\n', '')  # Saltos suaves de quoted-printable
         self.assertIn('To: rosa@correo.ec', printed)
-        self.assertIn('Hola Rosa Lista', printed)
+        self.assertIn('Hola:', printed)
+        self.assertNotIn('Rosa Lista', printed)
         self.assertIn(f'/properties/{self.property.pk}', printed)
 
         entry.refresh_from_db()
