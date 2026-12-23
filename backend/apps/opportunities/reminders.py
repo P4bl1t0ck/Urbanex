@@ -432,4 +432,3 @@ def attend_reminder(*, reminder_id, user, now=None):
         reminder.attended_by = user
         reminder.save(update_fields=['is_attended', 'attended_at', 'attended_by'])
     return reminder
-
