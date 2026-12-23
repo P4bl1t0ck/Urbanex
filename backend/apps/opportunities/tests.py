@@ -4319,6 +4319,20 @@ class SetupInterestListDemoCommandTests(SetupClosingDemoCommandTests):
         self.assertEqual(other_data.status, 'disponible')
         self.assertEqual(list(User.objects.order_by('pk').values()), users_before)
 
+    def test_the_photo_shows_the_location_of_the_property(self):
+        from apps.users.management.commands.setup_demo_data import Command as DemoDataCommand
+
+        original = DemoDataCommand._build_image  # pylint: disable=protected-access
+        with mock.patch.object(DemoDataCommand, '_build_image', autospec=True,
+                               side_effect=original) as build_image:
+            self.run_command(agent_id=self.agent.pk)
+        demo = Property.objects.get(title__startswith='[DEMO-L10B]')
+        self.assertEqual(demo.location, 'Sector DEMO L10B, Quito')
+        self.assertIn('lote 10', demo.description)
+        build_image.assert_called_once()
+        self.assertEqual(build_image.call_args.args[1]['location'], demo.location)
+        self.assertTrue(demo.images.exists())
+
     def test_refuses_to_reuse_a_property_already_released(self):
         from django.core.management.base import CommandError
 

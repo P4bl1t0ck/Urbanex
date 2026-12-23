@@ -1,14 +1,20 @@
+from copy import deepcopy
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import CommandError
 from django.db import connection, transaction
+from rest_framework.test import APIRequestFactory, force_authenticate
 
 from apps.opportunities.management.commands.setup_closing_demo import (
     Command as ClosingDemoCommand,
 )
 from apps.opportunities.models import Contact, Opportunity, OriginChannel
 from apps.opportunities.services import RESERVED_PROPERTY_STATUS, register_web_interest
+from apps.users.management.commands.setup_demo_data import DEMO_PROPERTIES
+from apps.users.management.commands.setup_demo_data import Command as DemoDataCommand
 from apps.users.models import Property
+from apps.users.views import PropertyPublishView
 
 '''
 Datos de prueba del lote 10, ampliacion (DS-59): Lista de interesados (HU-13) y aviso de
@@ -30,6 +36,8 @@ disponibilidad (HU-14).
 
 PROPERTY_TITLE = '[DEMO-L10B] Casa reservada con lista de interesados'
 PROPERTY_PRICE = 168000
+PROPERTY_LOCATION = 'Sector DEMO L10B, Quito'
+PROPERTY_DESCRIPTION = 'Datos ficticios para la ronda del lote 10 (lista de interesados).'
 HOLDER = ('A', 'Demo Lista Titular', '+593990005001')
 # (clave, nombre, celular, correo enviado en el formulario, casilla de aviso)
 LIST_ENTRIES = (
@@ -44,6 +52,26 @@ DEMO_MESSAGE = 'Datos de prueba del lote 10 (setup_interest_list_demo).'
 class Command(ClosingDemoCommand):
     help = ('Prepara un inmueble Reservado con 3 personas en la Lista de interesados (con aviso, '
             'sin aviso y contacto previo), solo en SQLite local.')
+
+    def published_property(self, title, owner, price):
+        '''Como la del lote 8, pero con la ubicacion y la descripcion del lote 10 desde el inicio:
+        la foto de demostracion lleva escrita la ubicacion al crearse.'''
+        existing = Property.objects.filter(title=title, agent=owner).first()
+        if existing is not None:
+            return existing
+        helper = DemoDataCommand(stdout=self.stdout, stderr=self.stderr)
+        spec = deepcopy(DEMO_PROPERTIES[0])
+        spec.update(title=title, location=PROPERTY_LOCATION, price=price,
+                    description=PROPERTY_DESCRIPTION,
+                    requirements={'image', 'brokerage_contract', 'appraisal'})
+        property_obj = helper._setup_property(spec, owner)  # pylint: disable=protected-access
+        request = APIRequestFactory().post(f'/api/auth/properties/{property_obj.pk}/publish/')
+        force_authenticate(request, user=owner)
+        response = PropertyPublishView.as_view()(request, pk=property_obj.pk)
+        if response.status_code != 200:
+            raise CommandError(f'No se pudo publicar "{title}"; se revierte la transacción.')
+        property_obj.refresh_from_db()
+        return property_obj
 
     def add_arguments(self, parser):
         parser.add_argument('--agent-id', type=int, help='ID de un asesor activo ya existente.')
@@ -61,11 +89,6 @@ class Command(ClosingDemoCommand):
         created = 0
         with transaction.atomic():
             property_obj = self.published_property(PROPERTY_TITLE, agent, PROPERTY_PRICE)
-            Property.objects.filter(pk=property_obj.pk).update(
-                location='Sector DEMO L10B, Quito',
-                description='Datos ficticios para la ronda del lote 10 (lista de interesados).',
-            )
-            property_obj.refresh_from_db()
             _key, name, phone = HOLDER
             holder = Opportunity.objects.filter(contact__phone=phone,
                                                 property=property_obj).first()
