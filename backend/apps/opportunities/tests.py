@@ -4034,7 +4034,7 @@ class ReservedInterestApiTests(ReservedInterestMixin, TestCase):
         self.assertEqual([of for model, of in calls if model is Property], [('self',)])
 
     def test_a_stored_notice_email_is_not_replaced(self):
-        # Decision de Pablo (2026-12-23, DT-238): otro envio con el mismo celular no cambia el
+        # Decision de Pablo (2026-12-22, DT-238): otro envio con el mismo celular no cambia el
         # correo del aviso que ya tiene la oportunidad; con el mismo correo, lo vuelve a habilitar.
         def send(**overrides):
             cache.clear()  # Cinco envios: sin el limite por IP de esta prueba

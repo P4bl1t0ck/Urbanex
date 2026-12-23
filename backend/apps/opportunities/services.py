@@ -355,7 +355,7 @@ def register_web_interest(*, property_obj, full_name, phone, email='', email_opt
                 and (not stored_email or stored_email.lower() == notice_email.lower())):
             # Decision 2a de Pablo: tambien la oportunidad previa (congelada o ya en la Lista)
             # recibe el aviso; la nueva solicitud lo vuelve a habilitar. Decision de Pablo del
-            # 2026-12-23 (DT-238): un correo ya guardado no se reemplaza por otro; quien envia
+            # 2026-12-22 (DT-238): un correo ya guardado no se reemplaza por otro; quien envia
             # el formulario con un celular ajeno no se queda con el aviso del cliente.
             opportunity.release_notice_email = stored_email or notice_email
             opportunity.release_notified_at = None
