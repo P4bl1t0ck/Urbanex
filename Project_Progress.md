@@ -2,6 +2,7 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 · auditoría §11 (Apto) | 2026-12-22 · Pablo (con Claude Code) · misma rama: la auditoría sobre `3fb811e` dio **Apto para PR**; corregidos los menores (tabla índice de Estado de procesos, referencia de V-148, línea en blanco en `reminders.py`); DT-241 registrado sin corregir |
 | Última actualización lote 10 · revalidación de V-148 | 2026-12-22 · Pablo (con Claude Code) · misma rama: V-148 **Aprobado en la revalidación** (Pablo, ~23:22): el correo saluda "Hola:" sin nombre y un correo de aviso guardado no se reemplaza. Ronda 14 de nuevo 4 de 4 Aprobado; sin push |
 | Última actualización lote 10 · auditoría §11 | 2026-12-22 · Pablo (con Claude Code) · misma rama: correcciones B1 y B2 (`f605da2`, DT-237 y DT-238); auditoría con la suite en 701 de 701 OK; **V-148 en ~~Revalidación Pendiente~~** (Aprobado después, 2026-12-22, ~23:22), con base nueva y pasos; DT-239 y DT-240 registrados sin corregir; sin push |
 | Última actualización lote 10 · Ronda 14 | 2026-12-22 · Pablo (con Claude Code) · misma rama: **Ronda 14 completa, 4 de 4 Aprobado**, hecha por Pablo sobre la base de la Ronda 13; nota en DT-156 que absorbe V-108 (c) (decisión de Pablo). HU-32, HU-13 y HU-14 siguen en **Pruebas** hasta la auditoría §11 |
@@ -104,7 +105,7 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 - **Auditoría §11, primera vuelta:** dio No apto, con B1 (el formulario daría 500 en PostgreSQL por el bloqueo con un `LEFT OUTER JOIN`) y B2 (el aviso saludaba con el nombre guardado y reemplazaba el correo del cliente). Ambos se corrigieron en `f605da2`, con pruebas y las decisiones de Pablo: el saludo es "Hola:" y un correo ya guardado no se reemplaza. Quedan registrados como DT-237 y DT-238. También se arregló el menor de `notify_interest_list` y se actualizaron las líneas citadas en los documentos. `1c4d0d1` corrige la fecha de dos comentarios.
 - **Comentario en el PR #37** para Sebas, con los archivos que cruzan con el lote 10, publicado por orden de Pablo.
 - **Auditoría §11, segunda vuelta (sobre `f605da2`):** el código está bien y la suite pasa con 701 de 701 OK, más `makemigrations` sin cambios y el frontend en 0 (Estándares §4). Dio No apto por la documentación sin commit, V-148 desactualizada, los conteos y la fecha. Corregido en esta sesión. Sus 3 observaciones quedan como DT-239 y DT-240, más una nota en DT-238, sin corregir.
-- **V-148: ~~Revalidación Pendiente~~ Aprobado** (Pablo, 2026-12-22, ~23:22; ver la nota siguiente). Claude Code preparó una base nueva y dejó apartada la anterior como `backend/db.sqlite3.antes-revalidacion-v148` (inmueble #5; oportunidades #1 a #4). Los pasos están en V-148.
+- **V-148: ~~Revalidación Pendiente~~ Aprobado** (Pablo, 2026-12-22, ~23:22; ver la sección V-148, "Revalidación"). Claude Code preparó una base nueva y dejó apartada la anterior como `backend/db.sqlite3.antes-revalidacion-v148` (inmueble #5; oportunidades #1 a #4). Los pasos están en V-148.
 - **Falta:** ~~la revalidación de V-148 por Pablo~~ (hecha: Aprobado, ~23:22), el push cuando Pablo lo ordene (GitHub sigue en `0b4e620`) y cerrar la auditoría. HU-32, HU-13 y HU-14 siguen en **Pruebas**. PostgreSQL No ejecutado (DT-68 y DT-237).
 - **Siguiente paso:** ~~revalidar V-148~~ el push cuando Pablo lo ordene y cerrar la auditoría §11.
 
