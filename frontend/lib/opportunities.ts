@@ -18,6 +18,7 @@ import type {
   OpportunityOpenPayload,
   OpportunityOpenResponse,
   OpportunityPage,
+  ReservedInterestPayload,
   ReservationPayload,
   StatusChangePayload,
   TransactionDocType,
@@ -60,8 +61,9 @@ export function getWhatsAppContact(propertyId: number) {
   });
 }
 
-// HU-16 (P-07): público, sin token. 400 datos, 404 no Disponible o sin asesor, 429 por exceso.
-export function registerInterest(propertyId: number, payload: WebInterestPayload) {
+// HU-16 y HU-13 (P-07): público, sin token. 400 datos, 404 ni Disponible ni Reservada o sin
+// asesor, 429 por exceso.
+export function registerInterest(propertyId: number, payload: WebInterestPayload | ReservedInterestPayload) {
   return apiFetch<WebInterestResponse>(`${BASE}public/properties/${propertyId}/interest/`, {
     method: "POST",
     body: JSON.stringify(payload),
