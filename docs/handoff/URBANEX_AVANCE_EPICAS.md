@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · Lote 2 HU-50 historial de avalúos (A-05) | 2026-12-21 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: nueva §5I (`EP-6`, `HU-50` / `URB-52`, 2 pts; `DS-44`, `FX-30`, `FX-31`): **3/3 criterios implementados y verificados** en SQLite (618 OK) y frontend (`npm test` 82/82), **0/3 validados** (`V-52.1..5` Pendiente); **0/1 HU · 0/2 pts** completas hasta validación humana de Sebas, auditoría §11 y merge |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |
@@ -441,6 +442,25 @@ Las decisiones están en DS-57. Criterios: los del Anexo 2 para HU-37 (Estado de
 | HU completas / puntos del lote | **0/2 HU · 0/6 pts**: en **Pruebas** hasta ~~la validación de Pablo,~~ la auditoría §11 y el merge (validación de Pablo hecha el 2026-12-15) |
 | Relacionados (sin puntos nuevos) | ~~DT-164 y DT-172 Resuelto en código (validación Pendiente)~~ DT-164 (venta) y DT-172 **Resuelto** (Ronda 12, 2026-12-16); vigencia de los documentos con el día de Ecuador (DS-57) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
+
+## 5I. EP-6 — Supervisión de historial de avalúos: lote 2 de Sebas (2026-12-21)
+
+Composición (contexto maestro §10; EP-6 tiene 44 pts):
+- HU-50 (2 pts, URB-52, pantalla A-05).
+
+Decisiones en **DS-44** (`FX-30` y `FX-31`). Criterios tomados de las verificaciones del backlog §10 y `RF-11` (Anexo 2 literal **POR CONFIRMAR**). Sin migraciones nuevas.
+
+| HU | Criterio (backlog §10 y RF-11) | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-50 | Consulta exclusiva del Administrador en solo lectura (401 anónimo, 403 asesor, histórico inmutable de `APROBADO`) | ✔ | ✔ (SQLite) | Pendiente | `AppraisalHistoryAdminTests.test_history_and_csv_enforce_admin_only_permissions`; `V-52.1` Pendiente |
+| HU-50 | Comparativa de valor sugerido del motor vs. calibrado aprobado, diferencia USD, varianza %, justificación final, folio, código `INM-0001`, versión `θ` y fecha | ✔ | ✔ (SQLite, `npm test`) | Pendiente | `test_history_excludes_drafts_and_returns_audit_fields_and_summary`, `frontend/lib/appraisals.test.mjs`; `V-52.2` y `V-52.4` Pendiente |
+| HU-50 | Filtros combinables (asesor, tipo, confianza, manual/motor y fechas en `America/Guayaquil`) y exportación CSV segura | ✔ | ✔ (SQLite, `npm test`) | Pendiente | `test_history_filters_combinable_and_ecuador_night_boundary`, `test_history_and_csv_reject_invalid_filters_with_400`, `test_history_paginates_twenty_and_csv_exports_all_filtered_with_safe_cells`; `V-52.3` y `V-52.5` Pendiente |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 2 de Sebas (EP-6) | 3/3 implementados y verificados; **0/3 validados** (`V-52.1..5` Pendiente) |
+| HU completas / puntos del lote | **0/1 HU · 0/2 pts**: `HU-50` permanece en **Pruebas** hasta la validación humana de Sebas (`V-52`), la auditoría §11 y el merge en `develop` |
+| PostgreSQL | **No ejecutado** (Nivel 1 `DS-35`, `DT-68`) |
 
 ## 6. Bloqueos y dependencias que afectan al avance
 

@@ -4,6 +4,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 
 | Campo | Valor |
 |---|---|
+| Última actualización · Lote 2 HU-50 historial de avalúos (A-05) | 2026-12-21 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: fila aditiva en `PROC-08` paso 7 (`HU-50` / `URB-52`, pantalla `A-05`) con endpoints `history/` y `export-csv/` y vista `/dashboard/appraisals`; en Pruebas (`DS-44`, `V-52` Pendiente) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: Ronda 12 6 de 6 **Aprobado** (V-133 a V-138, Pablo, 2026-12-15); PROC-06 pasos 3 y 5 siguen en Pruebas hasta la auditoría §11 y el merge |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: PROC-06 pasos 3 (HU-37) y 5 (HU-39, URB-43) con su código; en Pruebas (DS-57); Ronda 12 (V-133 a V-138) Pendiente |
 | Última actualización · ronda del motor | 2026-12-13 · Pablo (transcrito por Claude Code) · rama `feat/URB-7-9-HU-04-HU-06-motor-c02-dt80` (PR #32): PROC-01 pasos 5, 6, 8 y 9 (HU-04, HU-06, HU-08 y HU-53) con la ronda V-123 a V-132 **completa**, 10 de 10 **Aprobado** (Pablo, 2026-12-13; V-131 con observación). Siguen en Pruebas |
@@ -284,6 +285,7 @@ La columna **Código** la completa Claude Code leyendo el repositorio (archivos 
 | 5 | Consulta asignaciones anteriores | HU-48 | A-02 | No implementado | — |
 | 6 | Consulta la auditoría | HU-49 | A-04 | No implementado | — |
 | 7 | Compara avalúos (motor vs calibrado) | HU-50 | A-05 | No implementado (solo el admin de Django de solo lectura, `appraisals/admin.py`; no es la pantalla A-05) | — |
+| 7 (actualización 2026-12-21, Lote 2) | Compara avalúos aprobados (motor vs calibrado) y exporta CSV | HU-50 | A-05 | **Rama sin fusionar** `feat/URB-52-HU-50-historial-avaluos`: `appraisals/serializers.py` (`AppraisalHistoryFilterSerializer`, `AppraisalHistoryItemSerializer`), `appraisals/views.py` (`IsAdminRole`, `history`, `export_csv`) · `GET appraisals/history/`, `GET appraisals/export-csv/` · `app/dashboard/appraisals/page.tsx`, `lib/appraisals.ts`, `types/appraisal.ts`, enlace admin en `app/dashboard/page.tsx` (`DS-44`, `FX-30`, `FX-31`) | [HU-50](URBANEX_ESTADO_PROCESOS.md#hu-50) |
 | 8 | Ve inventario y carga por asesor | HU-51 | A-06 | No implementado | — |
 | 9 | Analiza cierres y conversión digital | HU-52 | A-06 | No implementado | — |
 
