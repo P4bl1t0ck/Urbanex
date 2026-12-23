@@ -98,6 +98,15 @@ class Opportunity(models.Model):
     price_adjustment_reason = models.TextField(blank=True, default='')
     loss_or_reversion_reason = models.TextField(blank=True, default='')
 
+    # Aviso de disponibilidad (HU-13 y HU-14, RF-03 y RF-07, DS-59). Correo al que se avisa si
+    # el inmueble Reservado se libera: solo si el visitante marco "Avisame por correo si se
+    # libera" (consentimiento propio, como Visit.confirmation_email en DS-39); vacio si no la
+    # marco. Va en la oportunidad y no en el contacto porque get_or_create_contact() no cambia
+    # el correo de un contacto existente (DS-28). release_notified_at: cuando salio el aviso;
+    # evita avisar dos veces. Una nueva solicitud con la casilla lo vuelve a vaciar.
+    release_notice_email = models.EmailField(blank=True, default='')
+    release_notified_at = models.DateTimeField(null=True, blank=True)
+
     # Ultimo cambio de estado o interaccion; lo usara el recordatorio de inactividad (RF-16).
     last_activity_at = models.DateTimeField(default=timezone.now)
     closed_at = models.DateTimeField(null=True, blank=True)
@@ -488,3 +497,72 @@ class CommissionAgreement(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ValidationError('El acuerdo de comisión no se puede eliminar.')
+
+
+class ReminderQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_attended=False)
+
+
+class Reminder(models.Model):
+    '''
+    Recordatorio in-app al asesor (RF-16, HU-32, DS-58). Modelo del Contexto Maestro §7 (que lo
+    ubicaba en apps.governance; queda aqui, Q11) mas dos campos aprobados por Pablo (N3):
+    - trigger_key: a que se refiere el aviso (la ultima actividad, la visita y su fecha o las
+      versiones de los documentos). Evita repetir lo ya atendido (Q8) y detecta el cambio (Q6).
+    - attended_by: quien lo atendio; vacio con is_attended=True = lo cerro el sistema (Q6).
+    Un solo recordatorio activo por oportunidad y tipo (restriccion parcial, RF-16). Uno atendido
+    no vuelve a activo.
+    '''
+
+    class Type(models.TextChoices):
+        INACTIVIDAD = 'INACTIVIDAD', 'Inactividad'
+        VISITA_MANANA = 'VISITA_MANANA', 'Visita mañana'
+        DOC_POR_VENCER = 'DOC_POR_VENCER', 'Documento por vencer'
+        NUEVA_ASIGNACION = 'NUEVA_ASIGNACION', 'Nueva asignación'
+
+    opportunity = models.ForeignKey(Opportunity, on_delete=models.CASCADE,
+                                    related_name='reminders')
+    agent = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                              related_name='reminders')
+    reminder_type = models.CharField(max_length=20, choices=Type.choices)
+    message = models.TextField()
+    trigger_key = models.CharField(max_length=400, blank=True, default='')
+    is_attended = models.BooleanField(default=False)
+    attended_at = models.DateTimeField(null=True, blank=True)
+    attended_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                    null=True, blank=True, related_name='attended_reminders')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ReminderQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = 'recordatorio'
+        verbose_name_plural = 'recordatorios'
+        ordering = ['-created_at', '-id']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['opportunity', 'reminder_type'],
+                condition=Q(is_attended=False),
+                name='reminder_single_active_per_type',
+            ),
+            models.CheckConstraint(
+                condition=(Q(is_attended=False, attended_at__isnull=True,
+                             attended_by__isnull=True)
+                           | Q(is_attended=True, attended_at__isnull=False)),
+                name='reminder_attended_consistent',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['agent', 'is_attended'], name='reminder_agent_active_idx'),
+        ]
+
+    def __str__(self):
+        return f'{self.get_reminder_type_display()} · oportunidad #{self.opportunity_id}'
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding and not self.is_attended:
+            was_attended = (Reminder.objects.filter(pk=self.pk, is_attended=True).exists())
+            if was_attended:
+                raise ValidationError('Un recordatorio atendido no vuelve a estar activo.')
+        super().save(*args, **kwargs)

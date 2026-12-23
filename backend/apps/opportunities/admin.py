@@ -6,6 +6,7 @@ from .models import (
     Opportunity,
     OpportunityInteraction,
     OpportunityStatusHistory,
+    Reminder,
 )
 
 
@@ -52,3 +53,11 @@ class CommissionAgreementAdmin(ReadOnlyAdmin):
     # Lote 8 (DS-54): inmutable; solo se consulta.
     list_display = ('opportunity', 'listing_agent', 'opportunity_agent', 'commission_percent',
                     'commission_amount', 'registered_by', 'created_at')
+
+
+@admin.register(Reminder)
+class ReminderAdmin(ReadOnlyAdmin):
+    # Lote 10 (DS-58): se crean con el comando y se atienden por la API; aqui solo se consultan.
+    list_display = ('opportunity', 'reminder_type', 'agent', 'is_attended', 'attended_by',
+                    'created_at')
+    list_filter = ('reminder_type', 'is_attended')

@@ -130,6 +130,12 @@ export type WebInterestPayload = {
   privacy_accepted: boolean;
 };
 
+// HU-13 (DS-59): el mismo endpoint con el inmueble Reservado. Sin casilla de novedades: solo
+// "Avísame por correo si se libera" (release_notice), que exige correo.
+export type ReservedInterestPayload = Omit<WebInterestPayload, "email_opt_in"> & {
+  release_notice: boolean;
+};
+
 export type WebInterestResponse = { detail: string };
 
 export type UserSummary = { id: number; name: string };
@@ -242,6 +248,9 @@ export type OpportunityDetail = Opportunity & {
   // Lote 9 (DS-57)
   closing_documents: ClosingDocumentsStatus; // Lo ven el asesor y el admin
   can_validate_documents: boolean; // Solo el admin aprueba o rechaza
+  // Lote 10, ampliación (DS-59): aviso de disponibilidad (HU-13 y HU-14)
+  release_notice_email: string; // "" si no marcó la casilla: el asesor lo llama
+  release_notified_at: string | null; // Cuándo salió el aviso por correo
 };
 
 // ---------------------------------------------------------------------------------------------
