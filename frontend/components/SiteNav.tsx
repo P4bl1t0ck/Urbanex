@@ -52,10 +52,10 @@ export default function SiteNav() {
   }
 
   useEffect(() => {
-    if (pathname.startsWith("/dashboard") && !hasSession) {
+    if (sessionSnapshot && pathname.startsWith("/dashboard") && !hasSession) {
       router.replace("/login");
     }
-  }, [hasSession, pathname, router]);
+  }, [hasSession, pathname, router, sessionSnapshot]);
 
   return (
     <nav className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
