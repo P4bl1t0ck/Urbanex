@@ -6,6 +6,7 @@ import PageLayout, { PageHeader } from "@/components/PageLayout";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Dialog from "@/components/Dialog";
+import RemindersPanel from "@/components/RemindersPanel";
 import type { LatLng } from "@/components/MapPicker";
 import { ApiError, authFetch } from "@/lib/api";
 import {
@@ -782,6 +783,8 @@ export default function DashboardPage() {
                 <button onClick={openCreateModal} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
                  + Registrar propiedad
                </button></>} />
+
+           <RemindersPanel />
 
            {notice && (
              <div

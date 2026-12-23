@@ -2,6 +2,13 @@
 
 | Campo | Valor |
 |---|---|
+| Última actualización lote 10 · auditoría §11 (Apto) | 2026-12-22 · Pablo (con Claude Code) · misma rama: la auditoría sobre `3fb811e` dio **Apto para PR**; corregidos los menores (tabla índice de Estado de procesos, referencia de V-148, línea en blanco en `reminders.py`); DT-241 registrado sin corregir |
+| Última actualización lote 10 · revalidación de V-148 | 2026-12-22 · Pablo (con Claude Code) · misma rama: V-148 **Aprobado en la revalidación** (Pablo, ~23:22): el correo saluda "Hola:" sin nombre y un correo de aviso guardado no se reemplaza. Ronda 14 de nuevo 4 de 4 Aprobado; sin push |
+| Última actualización lote 10 · auditoría §11 | 2026-12-22 · Pablo (con Claude Code) · misma rama: correcciones B1 y B2 (`f605da2`, DT-237 y DT-238); auditoría con la suite en 701 de 701 OK; **V-148 en ~~Revalidación Pendiente~~** (Aprobado después, 2026-12-22, ~23:22), con base nueva y pasos; DT-239 y DT-240 registrados sin corregir; sin push |
+| Última actualización lote 10 · Ronda 14 | 2026-12-22 · Pablo (con Claude Code) · misma rama: **Ronda 14 completa, 4 de 4 Aprobado**, hecha por Pablo sobre la base de la Ronda 13; nota en DT-156 que absorbe V-108 (c) (decisión de Pablo). HU-32, HU-13 y HU-14 siguen en **Pruebas** hasta la auditoría §11 |
+| Última actualización lote 10 · Ronda 13 | 2026-12-22 · Pablo (con Claude Code) · misma rama: **Ronda 13 completa, 7 de 7 Aprobado** (V-144 con observación, ya registrada en DT-156 y V-108 (c)), hecha por Pablo con la base del worktree rehecha ese día; HU-32 sigue en **Pruebas** hasta la Ronda 14 y la auditoría §11 |
+| Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama `feat/URB-36-HU-32-recordatorios-lote10`, con `develop` `d94fd49` integrado (`0177b01`): HU-13 (URB-17) y HU-14 (URB-18) implementadas (DS-59), en **Pruebas**; **Ronda 14** (V-146 a V-149) redactada en Pendiente; guía de la Ronda 13 con fechas relativas al día de la ronda; DT-232 a DT-236; suite completa 697 OK; commits por capa, sin push |
+| Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): HU-32 implementada (DS-58) con D-06 resuelto en parte (comando manual, DT-230); **Ronda 13** (V-139 a V-145) redactada en Pendiente; DT-195 a DT-197, DT-230 y DT-231; C-14 para Marco; pruebas por app (sin la suite completa ni el build, por indicación de Pablo); commits por capa, sin push |
 | Última actualización · Lote 2 HU-50 historial de avalúos (A-05) | 2026-12-21 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos` (desde `origin/develop` `d94fd49`): implementada `HU-50` (`URB-52`, 2 pts, pantalla `A-05` `/dashboard/appraisals`) con endpoints solo-admin `GET /api/appraisals/history/` y `GET /api/appraisals/export-csv/` (sin migraciones, aprobado por Pablo; `DS-44`, `FX-30`, `FX-31`); backend SQLite 618 OK (`276.738s`), `makemigrations --check` sin cambios; frontend `npm test` 82/82, `eslint`, `next build` (`17/17`) y `tsc` exit `0`; PostgreSQL No ejecutado (`DT-68`, Nivel 1); ficha **`V-52`** (`V-52.1..5`) redactada en **Pendiente** |
 | Última actualización lote 9 · auditoría §11 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: auditoría §11 del PR #34 sobre `ea47cd6` (**Apto para PR**); sus 5 hallazgos atendidos sin cambiar el código: **DT-194** (P3, Potencial, sin corregir), 4 pruebas nuevas (suite 581 OK en SQLite) y notas en DS-57; PostgreSQL No ejecutado (Nivel 1, DT-68) |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (transcrito por Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: **Ronda 12 completa**, 6 de 6 **Aprobado** por Pablo (V-133 a V-138, 2026-12-15, 23:26–23:55; V-137 con nota); **DT-164** (venta) y **DT-172** **Resuelto**; nuevos **DT-191** a **DT-193** (P3, sin corregir); Nivel 1 (PostgreSQL No ejecutado, DT-68; sin video); push y PR en borrador hacia `develop` por orden de Pablo |
@@ -94,6 +101,59 @@ Urbanex debe reflejar los **procesos de la inmobiliaria** (captación → expedi
 
 ## 📝 Notas de cierre de sesión (la más reciente arriba; regla de `AGENTS.md` §10)
 
+### 2026-12-22 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (auditoría §11 del PR #35 y correcciones; worktree `Urbanex-lote10`)
+
+- **Auditoría §11, primera vuelta:** dio No apto, con B1 (el formulario daría 500 en PostgreSQL por el bloqueo con un `LEFT OUTER JOIN`) y B2 (el aviso saludaba con el nombre guardado y reemplazaba el correo del cliente). Ambos se corrigieron en `f605da2`, con pruebas y las decisiones de Pablo: el saludo es "Hola:" y un correo ya guardado no se reemplaza. Quedan registrados como DT-237 y DT-238. También se arregló el menor de `notify_interest_list` y se actualizaron las líneas citadas en los documentos. `1c4d0d1` corrige la fecha de dos comentarios.
+- **Comentario en el PR #37** para Sebas, con los archivos que cruzan con el lote 10, publicado por orden de Pablo.
+- **Auditoría §11, segunda vuelta (sobre `f605da2`):** el código está bien y la suite pasa con 701 de 701 OK, más `makemigrations` sin cambios y el frontend en 0 (Estándares §4). Dio No apto por la documentación sin commit, V-148 desactualizada, los conteos y la fecha. Corregido en esta sesión. Sus 3 observaciones quedan como DT-239 y DT-240, más una nota en DT-238, sin corregir.
+- **V-148: ~~Revalidación Pendiente~~ Aprobado** (Pablo, 2026-12-22, ~23:22; ver la sección V-148, "Revalidación"). Claude Code preparó una base nueva y dejó apartada la anterior como `backend/db.sqlite3.antes-revalidacion-v148` (inmueble #5; oportunidades #1 a #4). Los pasos están en V-148.
+- **Falta:** ~~la revalidación de V-148 por Pablo~~ (hecha: Aprobado, ~23:22), el push cuando Pablo lo ordene (GitHub sigue en `0b4e620`) y cerrar la auditoría. HU-32, HU-13 y HU-14 siguen en **Pruebas**. PostgreSQL No ejecutado (DT-68 y DT-237).
+- **Siguiente paso:** ~~revalidar V-148~~ el push cuando Pablo lo ordene y cerrar la auditoría §11.
+
+### 2026-12-22 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (Ronda 14; worktree `Urbanex-lote10`)
+
+- **Preparación:** `setup_interest_list_demo --agent-id 2 --admin-id 1`, corrido por Claude Code sobre la base de la Ronda 13, terminó con exit 0: inmueble #66 Reservado, titular #26 y Lista #27 a #29.
+- **Ronda 14:** la hizo Pablo, de ~18:40 a ~19:00: **4 de 4 Aprobado**. En V-146 creó la #30 con un contacto que ya existía, así que quedó probado también ese caso. Claude Code comprobó en la base, solo leyendo, que #26 no guardó correo ni cambió de estado al reenviar y que #30 no se duplicó.
+- **DT-156:** nota con V-144, que absorbe el hallazgo V-108 (c) (Confirmado, sin ID nuevo; decisión de Pablo). La corrección va fuera del lote 10 (`SiteNav.tsx`, compartido con Sebas).
+- **Falta:** el push cuando Pablo lo ordene y la auditoría §11 en un chat nuevo. HU-32, HU-13 y HU-14 siguen en **Pruebas**. Video o GIF del flujo completo (Nivel 2): pendiente.
+- **Siguiente paso:** auditoría §11 del PR #35.
+
+### 2026-12-22 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (Ronda 13; worktree `Urbanex-lote10`)
+
+- **Base:** rehecha por Claude Code con el "ok" de Pablo, siguiendo la guía de la Ronda 13. La anterior quedó apartada sin borrar como `backend/db.sqlite3.antes-ronda13`, que no está en `.gitignore` y aparece sin seguir en `git status`. `migrate` y los 8 comandos de datos terminaron con exit 0, con los mismos ids que la guía (D = 22/12/2026). `generate_reminders` lo corrió Claude Code solo sobre una copia en el scratchpad (1ª corrida 1, 1, 3; 2ª en 0), que luego borró, para no gastar la 1ª corrida de V-139.
+- **Ronda 13:** la hizo Pablo, de ~17:51 a ~18:25: **7 de 7 Aprobado**. En V-144 hubo una observación: I-06A no dice "no encontrada" ante una oportunidad ajena; el 404 llega bien y no se filtra ningún dato. Ya estaba registrada como DT-156 y como el hallazgo V-108 (c), y la propuesta de Claude Code espera el ok de Pablo. Capturas en `evidencias\lote10\` (12 archivos).
+- **Falta:** la Ronda 14 (`setup_interest_list_demo` sobre esta misma base), el push cuando Pablo lo ordene y la auditoría §11. HU-13, HU-14 y HU-32 siguen en **Pruebas**.
+- **Siguiente paso:** Ronda 14.
+
+### 2026-12-21 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (lote 10 ampliación: HU-13 y HU-14; worktree `Urbanex-lote10`)
+
+- **Integración:** `git merge origin/develop` (`d94fd49`, PR #30) en `0177b01`; solo hubo conflicto en este archivo y en Estándares, y se conservaron las filas de las dos ramas. `pipenv sync` para `cloudinary`. Línea base: 665 OK.
+- **HU-13 (URB-17):** con el inmueble Reservado, la ficha pública muestra el formulario de la Lista de interesados; abre la oportunidad en Lista de interesados con el canal "Interés en reservada" y el asesor captador; sin duplicados; el titular de la reserva no entra; casilla "Avísame por correo si se libera" con su correo en la oportunidad (migración `opportunities/0007`). I-06A muestra a quién avisar o llamar. `PropertyActions.tsx` (compartido con el PR #37) en su propio commit, `72951d7`.
+- **HU-14 (URB-18):** al revertir la reserva, la Lista pasa a Contacto inicial con historial y una "Nueva asignación" que dice a quién llamar; después del commit sale un correo por persona que lo pidió (también las congeladas con casilla); un fallo no frena a los demás; reabrir un cierre no avisa.
+- **Datos:** comando `setup_interest_list_demo`. Guía de la Ronda 13 corregida con fechas relativas al día D y pasos para rehacer la base (Pablo la rehace; no se borró ninguna). **Ronda 14** (V-146 a V-149) redactada en Pendiente.
+- **Deuda:** DS-59; nota en DT-167 (resuelto en parte); nuevos DT-232 (`LayoutProps`), DT-233 (retirada de un inmueble Reservado y la Lista), DT-234 (`pipenv` sin `PIPENV_PIPFILE`), DT-235 (orden de bloqueos en PostgreSQL) y DT-236 (prueba de HU-16 con el estado `reservado`).
+- **Pruebas:** suite completa `Ran 697 tests`, OK, exit 0; `makemigrations --check` sin cambios; `npm test` 89/89; `tsc`, `eslint` y `npm run build` en 0. PostgreSQL No ejecutado (DT-68).
+- **Commits locales, sin push** (orden de Pablo): `760fa66` a `21bccd7` y el de documentación. El PR #35 no se tocó; nada se movió en Jira.
+- **Falta:** Ronda 13 (rehaciendo la base el mismo día) y Ronda 14, hechas por Pablo; push cuando Pablo lo ordene; auditoría §11 en un chat nuevo. HU-13, HU-14 y HU-32 siguen en **Pruebas**.
+- **Siguiente paso:** Pablo rehace la base el día D, hace la Ronda 13, corre `setup_interest_list_demo` y hace la Ronda 14.
+### 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (lote 10: HU-32 recordatorios y D-06; desde `develop` `7e2d185`, worktree `Urbanex-lote10`)
+
+**Hecho**
+- Fase 0 y el ok de Pablo con sus decisiones (2026-12-16), registradas como **DS-58** (Q1 a Q12, N1 a N4 y las precisiones 1 a 5). HU-32 = **URB-36** según Jira.
+- Modelo `Reminder` (`opportunities.0006`), servicio `reminders.py` y comando `generate_reminders` (idempotente, cierra solo lo que ya no aplica y actualiza el de documentos). "Nueva asignación" al abrir una oportunidad en los tres puntos de entrada. API para listar y atender. Panel en I-03 y sección en I-06A. `setup_reminders_demo` (6 casos).
+- Commits: `114e5b3` rangos DT · `5f440d4` modelo · `7e99739` servicio y comando · `54f5729` Nueva asignación · `a4ede0d` API y pruebas · `92b99bd` panel e I-06A · `0d6a6dd` I-03 (compartido, aparte) · `3b3e52d` datos de prueba · `bfa588e` punta a punta, más este commit de documentos.
+- Nuevos **DT-195** (umbrales fijos), **DT-196** (el asesor de la visita no recibe aviso propio), **DT-197** (vista global del admin), **DT-230** (sin programador) y **DT-231** (enganche de HU-28, Sebas); **C-14** para Marco; nota en **D-06**; rangos DT-230..259 (Pablo) y DT-200..229 (Sebas) en `AGENTS.md` §4. **Ronda 13** (V-139 a V-145) redactada en Pendiente.
+- Pruebas por app, sin la suite completa ni el build (Pablo necesitaba el equipo a las 18:00): resultados en Estándares §4 (2026-12-16).
+
+**Falta**
+- **Ronda 13:** la hace Pablo, el 2026-12-16 (la visita de #19 es el 17/12).
+- Suite completa y `npm run build`, con el permiso de Pablo. PostgreSQL No ejecutado (Nivel 1, DT-68).
+- Avisar a Sebas: `dashboard/page.tsx` (choque probable con el PR #30), DT-231 y su rango DT-200..229 (según Pablo, él avisa).
+- **Auditoría §11** en un chat nuevo de solo lectura.
+- **Push y PR en borrador hacia `develop`**: por orden de Pablo (2026-12-16, DS-31), con lo hecho hasta aquí. El PR sigue en borrador hasta la Ronda 13, la suite completa, el build y la auditoría; pasarlo a listo o fusionarlo, solo con orden de Pablo.
+
+**Siguiente paso**
+- Pablo hará la Ronda 13 más adelante. Si no es el 2026-12-16, antes hay que rehacer la base del worktree (la visita de #19 deja de ser "mañana"). Después: suite completa, build y auditoría §11.
 ### 2026-12-22 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos` (ajustes V-52, DT-131 y datos demo locales)
 - **Hecho:** (1) corregido **`DT-131`** (`V-108 (c)` / `V-52.1`) en `frontend/components/SiteNav.tsx:55` (esperar `sessionSnapshot` antes de redirigir `/dashboard/...` a `/login`, en commit separado) y snapshot neutro (`""` → `"Verificando acceso..."`) en `frontend/app/dashboard/appraisals/page.tsx` para evitar flash de vista admin o rebote al entrar por URL directa; (2) agregada traducción de errores HTTP a español claro (`formatHistoryErrorMessage` en `frontend/lib/appraisals.ts` + prueba en `appraisals.test.mjs`); (3) rediseño UX/UI de `"Exportar CSV"` como botón secundario con ícono SVG y `whitespace-nowrap` en la barra superior de la tabla (junto al contador de resultados) y rangos `min`/`max` cruzados en fechas; (4) migrada y poblada únicamente la SQLite local de `Urbanex-lote2\backend\db.sqlite3` (ignorada por Git) con 8 avalúos aprobados variados (2 asesores, 4 tipos, motor/manual, confianza `ALTO`/`MEDIO`/`BAJO`, brechas positivas/negativas) y 1 borrador de control; (5) reiniciado `runserver` desde `Urbanex-lote2\backend` en `:8000` (estaba corriendo el de `Urbanex\backend`).
 - **Evidencia:** frontend `npm test` `83/83`, `npx eslint .` `0`, `npm run build` (`17/17`) `0`, `npx tsc --noEmit -p .` `0`; backend sin cambios de código (se conserva `618 OK` en SQLite, `makemigrations --check` sin cambios). PostgreSQL **No ejecutado** (`DT-68`, Nivel 1).
@@ -2765,6 +2825,284 @@ Para tener una visita pasada sin esperar: en el worktree, `pipenv run python man
 | Quién | Cuándo | Qué vi | Resultado |
 |---|---|---|---|
 | Pablo | 2026-12-15; capturas 23:55 | Captador (`asesor.captador.demo`): "No hay documentos con problemas ni por vencer." y todos los filtros en 0 (`evidencias\lote9\V-138_a (1).png`). Admin: "Todas las oportunidades en curso y todos los inmuebles activos.", las mismas 23 (la guía dice 25: ver la nota de V-137) y, en cada una, "Asesor: asesor.demo" (`evidencias\lote9\V-138_B.png`) | Aprobado |
+
+### Ronda 13 — Lote 10: HU-32 (recibir y atender recordatorios) y D-06 (rama `feat/URB-36-HU-32-recordatorios-lote10`)
+
+> **Estado (2026-12-22): Completa: 7 de 7 Aprobado (con observación en V-144).** Ronda hecha por Pablo el 2026-12-22, de ~17:51 a ~18:25 (hora de Ecuador; horas aproximadas, según sus notas), en el worktree `Urbanex-lote10` con la base rehecha ese día (D = 22/12/2026), y dictada a Claude Code ese mismo día. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote10\` (12 archivos, revisados por Claude Code el 2026-12-22); lo que no tiene captura dice "observado por Pablo, sin captura". La observación de V-144 ya estaba registrada (DT-156 y el hallazgo V-108 (c)). HU-32 sigue en **Pruebas** hasta la Ronda 14 y la auditoría §11.
+>
+> *Texto original (2026-12-16):* las 7 Pendiente. Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (sugerido: `evidencias\lote10\`), fuera del repo. Hay una por criterio (DS-35). Reglas: DS-58. Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Preparación** (corregida el 2026-12-21: los datos del 2026-12-16 solo valían ese día). Las fechas de la guía son relativas al **día D**, el día en que haces la ronda (de 00:00 a 23:59 de Ecuador). Hay que **rehacer la base del worktree el mismo día D**, antes de empezar; la misma base sirve después para la Ronda 14.
+> - `backend/.env` del worktree con `DB_ENGINE=sqlite` y sin `EMAIL_PROVIDER` (vale `console`). Nunca Supabase ni Resend.
+> - **Rehacer la base** (la corre Pablo; Claude Code no borra ninguna base sin su "ok"). Cierra antes el `runserver` del worktree. En PowerShell, desde `C:\Users\Pablo\Desktop\Urbanex-lote10\backend`, con `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'`:
+>   1. Aparta la base vieja sin borrarla: `Rename-Item db.sqlite3 db.sqlite3.antes-ronda13` (si ya existe una con ese nombre, usa otro sufijo).
+>   2. `pipenv run python manage.py migrate` (incluye `opportunities.0006_reminder` y `0007_opportunity_release_notice`).
+>   3. `pipenv run python manage.py setup_demo_data` (crea el admin id 1 y el asesor id 2 con la contraseña de `DEMO_PASSWORD`).
+>   4. `pipenv run python manage.py setup_comparables_demo`, luego `setup_catalog_demo --agent-id 2` y `setup_visits_demo`.
+>   5. `pipenv run python manage.py setup_reservation_demo --agent-id 2`, luego `setup_closing_demo --agent-id 2 --admin-id 1` (crea el captador id 3 con `DEMO_PASSWORD`) y `setup_documents_demo --agent-id 2 --admin-id 1`.
+>   6. `pipenv run python manage.py setup_reminders_demo --agent-id 2 --admin-id 1`. El de la Ronda 14 (`setup_interest_list_demo`) va **después** de terminar esta ronda: sus "Nueva asignación" cambiarían los conteos de V-139 y V-140.
+>   7. Anota los ids que imprime cada comando: con la base nueva pueden no coincidir con los de abajo (los del 2026-12-16).
+>   8. **No corras `generate_reminders` todavía:** la primera corrida es la de V-139.
+> - Para arrancar, cierra antes los servidores de los otros worktrees (puertos 8000 y 3000). En PowerShell:
+>   - backend: `cd C:\Users\Pablo\Desktop\Urbanex-lote10\backend`, luego `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'` y `pipenv run python manage.py runserver`;
+>   - el comando, en otra terminal con el mismo `cd` y `$env:PIPENV_PIPFILE`: `pipenv run python manage.py generate_reminders`;
+>   - frontend: `cd C:\Users\Pablo\Desktop\Urbanex-lote10\frontend` y `npm run dev`; abre `http://localhost:3000`.
+>
+> **Usuarios** (contraseña: la de `DEMO_PASSWORD` de tu `.env`; no se escribe aquí):
+> - admin `admin.demo@urbanex.test` (id 1);
+> - asesor `asesor.demo@urbanex.test` (id 2), que lleva todas las oportunidades de la tabla;
+> - captador `asesor.captador.demo@urbanex.test` (id 3), que no lleva ninguna de ellas.
+>
+> **Datos** (contactos ficticios; ids de la base del 2026-12-16, solo de referencia: usa los que imprime `setup_reminders_demo`; D = el día de la ronda):
+>
+> | Oportunidad | Contacto | Inmueble | Situación | Qué debe pasar | Para |
+> |---|---|---|---|---|---|
+> | #18 | Demo Recordatorio Andrea | #60 Casa oportunidad inactiva | Contacto inicial, sin actividad desde D−10 | Inactividad | V-139, V-140, V-145 |
+> | #19 | Demo Recordatorio Bernardo | #61 Departamento visita mañana | Visita programada; visita Programada en D+1 a las 10:00 | Visita mañana | V-139, V-140 |
+> | #20 | Demo Recordatorio Camila | #62 Casa predial por vencer | Evaluación documental; el predial vence en D+10 | Documento por vencer | V-139, V-141 |
+> | #21 | Demo Recordatorio Daniel | #63 Departamento recién asignado | Contacto inicial, abierta por el admin para el asesor | Nueva asignación (ya existe) | V-140 |
+> | #22 | Demo Recordatorio Elisa | #64 Casa ya cerrada | Cierre, sin actividad desde hace 30 días | Nada | V-139, V-142 |
+> | #23 | Demo Recordatorio Fernando | #65 Local oportunidad perdida | Perdida, sin actividad desde hace 30 días | Nada | V-139, V-142 |
+> | #13 y #16 | Ana y Diego (lote 9) | #55 y #58 | Corretaje que vence en D+20; gravámenes vencido en D−1 | Documento por vencer (también aparecen) | V-139 |
+>
+> **Orden sugerido:** V-139 → V-140 → V-141 → V-142 → V-144 → V-143 → V-145.
+
+### V-139 · HU-32 — El comando crea solo lo que aplica y no duplica
+
+**Pasos:**
+1. Con el backend apagado o encendido, corre `pipenv run python manage.py generate_reminders` (preparación).
+2. Córrelo otra vez.
+
+**Resultado esperado:**
+- ¿La primera corrida dice "Recordatorios creados: Inactividad 1, Visita mañana 1, Documento por vencer 3. Actualizados: 0. Cerrados automáticamente: 0."? (Los 3 de documentos son #20, #13 y #16.)
+- ¿La segunda dice "Inactividad 0, Visita mañana 0, Documento por vencer 0" y nada actualizado ni cerrado?
+- ¿#22 (Cierre) y #23 (Perdida) no tienen recordatorios? (se ve en V-142)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~17:51 (horas aproximadas, según sus notas) | Desde `backend/` del worktree, en PowerShell. 1ª corrida de `generate_reminders`: "Recordatorios creados: Inactividad 1, Visita mañana 1, Documento por vencer 3. Actualizados: 0. Cerrados automáticamente: 0." (`evidencias\lote10\V-139-corrida2.png`, 17:51). 2ª corrida: todo en 0 (`evidencias\lote10\V-139-corrida1.png`, 17:53). **Nota:** los nombres de los dos archivos están cruzados respecto al orden de las corridas; se citan por lo que muestran. #22 y #23 sin recordatorios: se ve en V-142 | Aprobado |
+
+### V-140 · HU-32 — El panel del asesor (I-03) muestra los recordatorios con su tipo, fecha, enlace y contador
+
+**Pasos:**
+1. Entra como **asesor** a `http://localhost:3000/dashboard` ("Mis propiedades").
+2. Mira la sección "Recordatorios", arriba de la lista.
+3. Pulsa "Ver oportunidad #18 (Contacto inicial)".
+
+**Resultado esperado:**
+- ¿Ves 6 recordatorios y el contador "6" con "6 recordatorios pendientes"?
+- ¿Cada uno trae el tipo en palabras (Inactividad, Visita mañana, Documento por vencer, Nueva asignación), la fecha y hora de creación en hora de Ecuador y el mensaje con **fechas** ("Sin actividad desde el <D−10>…", "Visita programada el <D+1> a las 10:00…", "…Comprobante del predial vence el <D+10>…", escritas como dd/mm/aaaa), nunca "en N días"?
+- ¿Los de documentos traen además "Ver alertas de documentos"?
+- ¿El enlace abre I-06A de #18?
+- ¿Ningún texto lleva códigos como HU-32 o RF-16?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~17:55; captura 18:01 | Como asesor.demo en `/dashboard`: "Recordatorios 6", "6 recordatorios pendientes" y el botón Actualizar. Tipos en palabras (Inactividad, Visita mañana, Documento por vencer, Nueva asignación), creados el 22 dic 2026 a las 5:51 p. m., hora de Ecuador (el de #21, de `setup_reminders_demo`, a las 5:14 p. m.). Mensajes con fechas, nunca "en N días": gravámenes "venció el 21/12/2026", predial "vence el 01/01/2027", visita "el 23/12/2026 a las 10:00", Andrea "Sin actividad desde el 12/12/2026". Solo los de documentos traen "Ver alertas de documentos". El enlace de #18 abre I-06A. Ningún texto con códigos de HU ni RF (`evidencias\lote10\V-140.png`; el enlace de #18 y la ausencia de códigos, observados por Pablo) | Aprobado |
+
+### V-141 · HU-32 — Atender: desaparece, baja el contador y no vuelve al correr el comando
+
+**Pasos:**
+1. Como **asesor**, en el panel de "Mis propiedades", pulsa **"Atender"** en el recordatorio de **#20 (Camila, Documento por vencer)**.
+2. Recarga la página.
+3. Corre `generate_reminders` otra vez y recarga.
+
+**Resultado esperado:**
+- ¿El recordatorio desaparece y el contador baja a 5?
+- ¿Tras recargar sigue sin aparecer?
+- ¿Tras correr el comando sigue sin aparecer (el predial es la misma versión: no se repite)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:00; captura 18:05 | "Atender" en el de #20 (Camila, predial): desaparece y el contador baja a 5. Sigue en 5 con Actualizar, con Ctrl+R y después de correr el comando otra vez (todo en 0) (`evidencias\lote10\V-141.png`: panel con 5, sin el de #20, y la terminal con las corridas en 0) | Aprobado |
+
+### V-142 · HU-32 — I-06A muestra los recordatorios de esa oportunidad; Cierre y Perdida no tienen
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#19 (Bernardo)**: sección "Recordatorios", debajo de los datos del contacto.
+2. Abre **#22 (Elisa, Cierre)** y **#23 (Fernando, Perdida)**.
+3. Como **admin** abre **#19**.
+
+**Resultado esperado:**
+- ¿En #19 ves solo "Visita mañana", con "1 recordatorio pendiente en esta oportunidad" y el botón "Atender"?
+- ¿En #22 y #23 dice "Esta oportunidad no tiene recordatorios pendientes."?
+- ¿El admin también ve el de #19 en I-06A?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:05; captura 18:09 | #19 (Bernardo): solo "Visita mañana", "1 recordatorio pendiente en esta oportunidad" y el botón Atender. #22 (Cierre) y #23 (Perdida): "Esta oportunidad no tiene recordatorios pendientes." Como admin, #19 muestra el mismo recordatorio (no se pulsó Atender). Captura de #23 (`evidencias\lote10\V-142.png`); #19, #22 y la vista del admin, observados por Pablo, sin captura | Aprobado |
+
+### V-143 · HU-32 — "Nueva asignación" al momento, salvo que el asesor la abra para sí mismo
+
+**Pasos:**
+1. Como **admin**, abre una oportunidad nueva ("+ Abrir oportunidad" en la cartera) con un contacto inventado, sobre un inmueble disponible del asesor demo y con responsable **asesor.demo**.
+2. Cierra sesión y entra como **asesor**: mira el panel de "Mis propiedades".
+3. Como **asesor**, abre otra oportunidad para ti mismo y vuelve al panel.
+
+**Resultado esperado:**
+- ¿Tras el paso 1, el asesor ve al momento (sin correr el comando) un "Nueva asignación" con "…abierta por admin.demo, el <D>." (la fecha de hoy, dd/mm/aaaa)?
+- ¿La que abrió el asesor para sí mismo **no** crea un aviso?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:18; capturas 18:19 y 18:21 | El admin abrió #24 (contacto "PRUEBA RECORDATORIO", inmueble "[CAT-HU10] Ejemplo 01") para asesor.demo; el asesor ve al momento "Nueva asignación" con "…abierta por admin.demo, el 22/12/2026.", el enlace a #24 y el contador en 6 (`evidencias\lote10\V-143-admin.png`). Luego el asesor abrió #25 ("PRUEBA DOS", "[CAT-HU10] Ejemplo 02") para sí mismo: no se creó aviso y el contador siguió en 6 (`evidencias\lote10\V-143- propia.png`: cartera con #25; el contador, observado por Pablo) | Aprobado |
+
+### V-144 · HU-32 — Cada uno ve lo suyo; lo ajeno no se ve (dos capas)
+
+**Pasos:**
+1. Entra como **captador** (`asesor.captador.demo@urbanex.test`) a "Mis propiedades".
+2. Escribe en la barra `http://localhost:3000/dashboard/opportunities/18`.
+3. Entra como **admin** a "Mis propiedades".
+4. La segunda capa (404 si alguien llama a la API por un recordatorio ajeno; 400 si ya está atendido) la cubren `test_foreign_or_missing_reminder_is_404` y `test_attending_twice_is_400` de `ReminderApiTests`. Basta su salida (Estándares §4).
+
+**Resultado esperado:**
+- ¿El captador ve "No tienes recordatorios pendientes." (no ve los del asesor demo)?
+- ¿#18 le sale como no encontrada?
+- ¿El admin, en su panel, ve solo los suyos (ninguno)? La vista de todo el equipo queda para después (DT-197).
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:12; captura 18:16 | El admin no tiene recordatorios en su panel. asesor.captador.demo ve "No tienes recordatorios pendientes" y no tiene oportunidades ("No hay oportunidades con estos filtros."). Al abrir `/dashboard/opportunities/18`, el backend responde 404 (`GET /api/opportunities/18/` → 404, más un "Broken pipe" del navegador al redirigir) (`evidencias\lote10\V-144.png`: cartera vacía del captador y la consola del `runserver`; los paneles de recordatorios, observados por Pablo, sin captura). **Observación:** la pantalla no dice "no encontrada": va en blanco, pasa por el login y termina en el panel. El dato no se filtra. Ya registrado como **DT-156** y como el hallazgo sin ID **V-108 (c)** (Deuda técnica); propuesta de Claude Code pendiente del ok de Pablo | Aprobado (con observación) |
+
+### V-145 · HU-32 — Con actividad nueva, la Inactividad se cierra sola
+
+**Pasos:**
+1. Como **asesor** abre I-06A de **#18 (Andrea)** y registra una nota ("Llamé a la clienta").
+2. Corre `generate_reminders` y recarga el panel de "Mis propiedades".
+3. Córrelo otra vez.
+
+**Resultado esperado:**
+- ¿La corrida del paso 2 dice "Cerrados automáticamente: 1" y el de Inactividad de #18 ya no está en el panel?
+- ¿En el paso 3 no vuelve (la nota es de hoy y el umbral de Contacto inicial es de 3 días)?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:25; capturas 18:24 y 18:25 | Nota "Llamé a la clienta" en #18 (Andrea). `generate_reminders`: "Inactividad 0, Visita mañana 0, Documento por vencer 0. Actualizados: 0. Cerrados automáticamente: 1." (`evidencias\lote10\V-145C (2).png`). El de #18 desaparece y el contador baja a 5 (`evidencias\lote10\V-145.png` y `evidencias\lote10\V-145C.png`, misma pantalla). 2ª corrida: todo en 0 (`evidencias\lote10\V-145B.png`), y sigue en 5 al recargar | Aprobado |
+
+### Ronda 14 — Lote 10, ampliación: HU-13 (interés en un inmueble Reservado) y HU-14 (aviso de disponibilidad) (rama `feat/URB-36-HU-32-recordatorios-lote10`)
+
+> **(2026-12-22, después de la auditoría §11) V-148: ~~Revalidación Pendiente~~ Aprobado en la revalidación** (Pablo, 2026-12-22, ~23:22; Ronda 14 de nuevo 4 de 4 Aprobado). El saludo del correo cambió en `f605da2` ("Hola:", sin nombre) y un correo de aviso ya guardado no se reemplaza (DT-238): hay que repetir solo la reversión y revisar los correos (pasos en V-148). V-146, V-147 y V-149 siguen Aprobado.
+>
+> **Estado (2026-12-22): Completa: 4 de 4 Aprobado.** Ronda hecha por Pablo el 2026-12-22, de ~18:40 a ~19:00 (hora de Ecuador; horas aproximadas, según sus notas), sobre la base de la Ronda 13 después de `setup_interest_list_demo` (inmueble #66; oportunidades #26 a #29, y #30 creada en V-146), y dictada a Claude Code ese mismo día. Capturas en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\lote10\` (12 archivos de esta ronda, revisados por Claude Code el 2026-12-22); lo que no tiene captura dice "observado por Pablo, sin captura". El correo de prueba de Pablo no se escribe en el repo. HU-13 y HU-14 siguen en **Pruebas** hasta la auditoría §11.
+>
+> *Texto original (2026-12-21):* las 4 Pendiente. Las redactó Claude Code y solo Pablo las llena: quién, fecha, hora, qué vio y la ruta de la captura en `C:\Users\Pablo\OneDrive\Documentos\Urbanex\evidencias\` (sugerido: `evidencias\lote10\`), fuera del repo. Hay una por criterio de Jira (DS-35). Reglas: DS-59. Video o GIF del flujo completo (Nivel 2): pendiente.
+>
+> **Preparación** (la hace Pablo; no depende del día):
+> - La base de la Ronda 13 (ver su preparación), **después** de terminarla. Luego, desde `C:\Users\Pablo\Desktop\Urbanex-lote10\backend` con `$env:PIPENV_PIPFILE = 'C:\Users\Pablo\Desktop\Urbanex\backend\Pipfile'`: `pipenv run python manage.py setup_interest_list_demo --agent-id 2 --admin-id 1`. Anota lo que imprime: el id del inmueble "[DEMO-L10B] Casa reservada con lista de interesados" y los de sus 4 oportunidades.
+> - Si haces esta ronda sin la 13, basta una base nueva con los pasos 1 a 3 de su preparación y este comando.
+> - Arranque igual que en la Ronda 13. **Los correos salen en la consola del `runserver`** (`EMAIL_PROVIDER=console`): déjala a la vista.
+>
+> **Usuarios:** los de la Ronda 13 (admin id 1, asesor id 2). La ficha pública se abre **sin sesión** (ventana privada).
+>
+> **Datos** (contactos ficticios, todos sobre el inmueble [DEMO-L10B], que está Reservado):
+>
+> | Clave | Contacto | Celular | Estado | Aviso por correo | Para |
+> |---|---|---|---|---|---|
+> | A | Demo Lista Titular | 0990005001 | Reservada (tiene la reserva) | — | V-147, V-148 |
+> | B | Demo Lista Con Aviso | 0990005002 | Lista de interesados | `demo.lista.aviso@example.com` | V-147, V-148, V-149 |
+> | C | Demo Lista Sin Aviso | 0990005003 | Lista de interesados | sin correo (hay que llamarlo) | V-147, V-149 |
+> | D | Demo Lista Contacto Previo | 0990005004 | Lista de interesados; el contacto ya existía con `demo.previo.viejo@example.com` | `demo.previo.nuevo@example.com` | V-148 |
+>
+> **Orden:** V-146 → V-147 → V-148 → V-149.
+
+### V-146 · HU-13 — Canal exclusivo habilitado en propiedades Reservadas
+
+**Pasos:**
+1. Sin sesión, abre `http://localhost:3000/properties/<id del inmueble [DEMO-L10B]>`.
+2. Abre también la ficha de un inmueble Disponible cualquiera del catálogo.
+3. En la ficha Reservada, marca "Avísame por correo si se libera." sin escribir correo y pulsa "Quiero estar en la lista".
+4. Llena nombre "Prueba Ronda 14", un celular nuevo (por ejemplo `0981234500`), tu correo de prueba, marca el aviso y la política de privacidad, y envía.
+
+**Resultado esperado:**
+- ¿En la Reservada ves "Propiedad reservada. Contacto y visitas no disponibles.", sin los botones "Contactar agente" ni "Agendar visita", y debajo el formulario "Este inmueble está reservado"?
+- ¿El formulario tiene una sola casilla de correo ("Avísame por correo si se libera.") y no la de novedades?
+- ¿En la Disponible ves los botones de siempre y **no** el formulario de la lista?
+- ¿En el paso 3 sale "Para recibir el aviso por correo, indica tu correo." y no se envía?
+- ¿En el paso 4 sale "¡Gracias!" con "Tu interés quedó registrado en la lista de este inmueble. Si vuelve a estar disponible, un asesor se comunicará contigo."?
+- ¿Ningún texto lleva códigos como HU-13 o RF-03?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:40 (horas aproximadas, según sus notas); capturas 18:42 y 18:43 | Sin sesión, en ventana privada, ficha #66: etiqueta "Reservado", "Propiedad reservada. Contacto y visitas no disponibles." (también en la barra fija de abajo), sin "Contactar agente" ni "Agendar visita", y el formulario amarillo "Este inmueble está reservado" con una sola casilla de aviso por correo. Con nombre "Aaron", un celular de prueba, el correo de prueba de Pablo, el aviso y la política marcados: cuadro verde "¡Gracias!" con "Tu interés quedó registrado en la lista de este inmueble. Si vuelve a estar disponible, un asesor se comunicará contigo." y el enlace "Enviar otro mensaje" (`evidencias\lote10\V-146A.png`). Con el aviso marcado y sin correo: "Para recibir el aviso por correo, indica tu correo."; con la política desmarcada: "Debes aceptar la política de privacidad (LOPDP)"; en ninguno de los dos se registró nada (observado por Pablo, sin captura). La ficha #22 ("[CAT-HU10] Ejemplo 01", Disponible) muestra "Contactar agente" y "Agendar visita", también en la barra de abajo, sin el formulario (`evidencias\lote10\V-146B.png`). Ningún texto con códigos. (`V-147C .png` y `V-147D.png` son copias de estas dos.) | Aprobado |
+
+### V-147 · HU-13 — Abre la oportunidad en estado Lista de Interesados
+
+**Pasos:**
+1. Entra como **asesor** a la cartera (`/dashboard/opportunities`) y filtra por estado "Lista de interesados".
+2. Abre la de "Prueba Ronda 14" (I-06A) y luego las de B y C.
+3. Mira el panel "Recordatorios" de "Mis propiedades".
+4. Sin sesión, vuelve a enviar el formulario de la ficha Reservada con el mismo celular de V-146; después, con el celular del titular (`0990005001`).
+5. Como asesor, recarga la cartera y abre la de A.
+
+**Resultado esperado:**
+- ¿La cartera muestra 4 en "Lista de interesados" (B, C, D y Prueba Ronda 14), con canal "Interés en reservada" y el asesor demo como responsable?
+- ¿En I-06A dice "Está en la lista de interesados porque el inmueble está reservado. No avanza desde aquí: cuando se revierta la reserva pasa sola a Contacto inicial." y no el texto genérico "fuera de la secuencia"?
+- ¿El bloque "Aviso de disponibilidad" dice "Pidió aviso por correo si el inmueble se libera: …" en B y en la de V-146, y "No dejó correo para el aviso: llámalo cuando el inmueble se libere." en C?
+- ¿El panel tiene una "Nueva asignación" por cada una, con "…en la Lista de interesados, desde la ficha pública del inmueble reservado…"?
+- ¿En el paso 4 las dos respuestas son el mismo "¡Gracias!" del V-146?
+- ¿Tras el paso 4 sigue habiendo 4 en la lista (no se duplicó) y A sigue "Reservada", con una interacción nueva en su línea de tiempo?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:50; capturas 18:45 a 18:51 | Como asesor.demo, cartera filtrada por "Lista de interesados": 4 oportunidades, #27, #28, #29 y #30, todas con canal "Interés en reservada" (`evidencias\lote10\V-147.png`). #30 sale con el nombre "PRUEBA DOS" porque Pablo usó el celular de la #25 de la Ronda 13: el contacto ya existía y se conservó su nombre (DS-28), así que quedó probado también el caso del contacto previo. En #30: "Nueva asignación" con "…en la Lista de interesados, desde la ficha pública del inmueble reservado", el texto de la lista ("…cuando se revierta la reserva pasa sola a Contacto inicial.") y "Aviso de disponibilidad" con "Pidió aviso por correo si el inmueble se libera" y el correo de prueba de Pablo. En #28: "No dejó correo para el aviso: llámalo cuando el inmueble se libere." (observados por Pablo, sin captura). Reenvió el formulario de #66 con el mismo celular de #30 y después con `0990005001` (el titular, con el nombre "Prueba 3"): las dos veces el mismo "¡Gracias!" (`evidencias\lote10\V-147A.png`, 18:50) y la lista siguió en 4. #26 sigue Reservada, con una interacción nueva de Sistema: "Interés en el inmueble reservado registrado desde el formulario web (sin mensaje)" (`evidencias\lote10\V-147E.png`; `V-147f.png` es la misma pantalla). **Comprobado por Claude Code en la base (2026-12-22, solo lectura):** #26 no guardó correo para el aviso, su contacto sigue sin correo y con el nombre "Demo Lista Titular", y su único cambio de estado después de las 18:32 es Reservada → Perdida a las 18:57 (la reversión de V-148); #30 es la única oportunidad de ese contacto sobre el inmueble #66, con 2 interacciones (18:41 y 18:49) | Aprobado |
+
+### V-148 · HU-14 — Notificación automática al liberarse la reserva
+
+**Pasos:**
+1. Entra como **admin**, abre I-06A de A (el titular), pulsa "Revertir la reserva", escribe el motivo "Prueba Ronda 14" y confirma con "Revertir reserva".
+2. Mira la consola del `runserver`.
+3. Como asesor, abre I-06A de B, de D y de la de V-146.
+
+**Resultado esperado:**
+- ¿La reversión funciona como en la Ronda 11 (A pasa a Perdida y el inmueble a Disponible)?
+- ¿En la consola sale un correo con asunto "Urbanex: el inmueble que te interesa está disponible otra vez" para `demo.lista.aviso@example.com`, otro para `demo.previo.nuevo@example.com` (no para el correo viejo de D) y otro para el de V-146?
+- ¿Cada uno saluda por el nombre, dice el título y el sector del inmueble y trae el enlace `http://localhost:3000/properties/<id>`, sin nombre, correo ni teléfono del asesor?
+- ¿No hay correo para C (no dejó correo) ni para A?
+- ¿En I-06A de B, D y la de V-146 el bloque dice "Se le avisó por correo (…) el <fecha y hora> que el inmueble se liberó."?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~18:57; capturas 18:59 y 19:02 | Como admin, en I-06A de #26: "Revertir la reserva", motivo "Prueba Ronda 14", confirmado con "Revertir reserva". Aviso "Reserva revertida: la oportunidad quedó "Perdida" y el inmueble Disponible." y "Oportunidad perdida (definitiva). Motivo: Reserva revertida. Motivo: Prueba Ronda 14". En la consola del `runserver` salieron 3 correos "Urbanex: el inmueble que te interesa está disponible otra vez": a `demo.lista.aviso@example.com` ("Hola Demo Lista Con Aviso"), a `demo.previo.nuevo@example.com` (no al viejo; "Hola Demo Lista Contacto Previo") y al correo de prueba de Pablo ("Hola PRUEBA DOS:"), cada uno con el título, el sector, el enlace `http://localhost:3000/properties/66` y sin datos del asesor; ninguno para #28 ni para #26; después, `POST /api/opportunities/26/revert-reservation/` → 200 (`evidencias\lote10\V-148.png`: I-06A de #26 y la consola con el correo de #30; los otros dos, observados por Pablo). En #27, #29 y #30, I-06A dice "Se le avisó por correo (…) el 22 dic 2026, 6:57 p. m. que el inmueble se liberó." (`evidencias\lote10\V-148B.png`, #30 como admin; #27 y #29, observados por Pablo). **Nota:** las capturas muestran el correo de prueba de Pablo; no se escribe aquí | Aprobado |
+
+**Revalidación (2026-12-22, DT-238): ~~Pendiente~~ Aprobado** (Pablo, ~23:22). El correo que se aprobó arriba saludaba por el nombre guardado ("Hola PRUEBA DOS:"); desde `f605da2` saluda "Hola:", y un correo de aviso ya guardado no se reemplaza por otro. Se repite solo la reversión y se revisan los correos.
+
+> **Preparación** (hecha por Claude Code el 2026-12-22, con el "ok" de Pablo): base nueva del worktree. La de las Rondas 13 y 14 quedó apartada, sin borrar, como `backend/db.sqlite3.antes-revalidacion-v148`. Comandos: `migrate`, `setup_demo_data` y `setup_interest_list_demo --agent-id 2 --admin-id 1`, todos con exit 0. Ids: inmueble **#5** "[DEMO-L10B] Casa reservada con lista de interesados", Reservado; titular A **#1**; B **#2** (`demo.lista.aviso@example.com`); C **#3** (sin correo); D **#4** (`demo.previo.nuevo@example.com`). Usuarios: admin id 1 y asesor id 2. Arranque igual que en la Ronda 13; deja a la vista la consola del `runserver`.
+
+**Pasos:**
+1. Sin sesión (ventana privada), en `http://localhost:3000/properties/5`, envía el formulario con el celular de B (`0990005002`), el nombre "Otra Persona", el correo `otra.persona@example.com` y las dos casillas marcadas.
+2. Como **asesor**, abre I-06A de **#2** (B) y mira el bloque "Aviso de disponibilidad".
+3. Como **admin**, abre I-06A de **#1** (el titular), pulsa "Revertir la reserva", escribe el motivo "Revalidación V-148" y confirma con "Revertir reserva".
+4. Mira la consola del `runserver`; luego abre I-06A de #2 y de #4.
+
+**Resultado esperado:**
+- ¿En el paso 1 sale el mismo "¡Gracias!" de siempre?
+- ¿En el paso 2 el aviso sigue con `demo.lista.aviso@example.com` (**no** cambió a `otra.persona@example.com`) y el contacto sigue llamándose "Demo Lista Con Aviso"?
+- ¿En el paso 4 salen 2 correos "Urbanex: el inmueble que te interesa está disponible otra vez", uno a `demo.lista.aviso@example.com` y otro a `demo.previo.nuevo@example.com`, y ninguno a `otra.persona@example.com`, a C ni a A?
+- ¿Cada correo empieza con "Hola:" y no lleva ningún nombre ("Demo Lista Con Aviso", "Demo Lista Contacto Previo", "Otra Persona") ni datos del asesor, pero sí el título, "Sector DEMO L10B, Quito" y el enlace `http://localhost:3000/properties/5`?
+- ¿En I-06A de #2 y #4 dice "Se le avisó por correo (…) el <fecha y hora> que el inmueble se liberó."?
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~23:15 (formulario) y ~23:22 (reversión); capturas 23:19 y 23:23 | Antes de revertir, como asesor en I-06A de #2: el contacto sigue "Demo Lista Con Aviso" y el bloque dice "Aviso de disponibilidad. Pidió aviso por correo si el inmueble se libera: demo.lista.aviso@example.com.", no el correo de Otra Persona (`evidencias\lote10\V-149Re.png`). Como admin, en I-06A de #1: reserva revertida con el motivo "Motivo V-148"; aviso "Reserva revertida: la oportunidad quedó "Perdida" y el inmueble Disponible." En la consola salieron dos correos "Urbanex: el inmueble que te interesa está disponible otra vez", que empiezan con "Hola:" sin nombre: uno a `demo.lista.aviso@example.com` y otro a `demo.previo.nuevo@example.com`; ninguno a `otra.persona@example.com`. La captura muestra el de `demo.previo.nuevo@example.com`, con "Sector DEMO L10B, Quito", el enlace `http://localhost:3000/properties/5` y `POST /api/opportunities/1/revert-reservation/` 200 a las 23:22:42 (`evidencias\lote10\V-149Re2.png`); el de `demo.lista.aviso@example.com`, según Pablo. En I-06A de #2 y #4, "Se le avisó por correo" a las 23:22 (según Pablo; sin captura). **Nota:** las dos capturas se llaman `V-149Re*` pero son de V-148; no se renombran. **Comprobación de Claude Code** (2026-12-22, después de la revalidación; consulta de solo lectura a la base del worktree): #2 y #4 con `release_notified_at` 04:22 UTC (23:22 en Ecuador) y su correo de siempre; #1 y #3 sin aviso; inmueble #5 `disponible`; ningún contacto "Otra Persona" | Aprobado |
+
+### V-149 · HU-14 — Dirigida a los contactos en la Lista de Interesados
+
+**Pasos:**
+1. Como **asesor**, en la cartera filtra por "Lista de interesados" y luego por "Contacto inicial".
+2. Abre I-06A de C y mira su historial.
+3. Mira el panel "Recordatorios" de "Mis propiedades".
+4. Sin sesión, recarga la ficha del inmueble [DEMO-L10B].
+
+**Resultado esperado:**
+- ¿"Lista de interesados" queda vacía y B, C, D y la de V-146 aparecen en "Contacto inicial"?
+- ¿El historial de C tiene "Lista de interesados → Contacto inicial", hecho por admin.demo, con "Inmueble liberado: se revirtió la reserva y sale de la Lista de interesados."?
+- ¿La "Nueva asignación" de cada una cambió a "Se liberó el inmueble: … estaba en la Lista de interesados y …", con "pidió aviso por correo" en B y D, y "no dejó correo para el aviso: llámalo" en C, y sigue habiendo una sola por oportunidad?
+- ¿La ficha pública ya muestra "Contactar agente" y "Agendar visita", y no el formulario de la lista?
+- (Que un correo que falla no frena a los demás, que revertir dos veces no avisa dos veces y que reabrir un cierre no avisa lo cubren `ReleaseNoticeTests` e `InterestListEndToEndTests`; basta su salida, Estándares §4.)
+
+| Quién | Cuándo | Qué vi | Resultado |
+|---|---|---|---|
+| Pablo | 2026-12-22, ~19:00; capturas 19:04 y 19:05 | "Lista de interesados" quedó vacía en la cartera del asesor; #27, #28, #29 y #30 en Contacto inicial. Historial de #28: "Lista de interesados → Contacto inicial", 18:57, admin.demo, "Inmueble liberado: se revirtió la reserva y sale de la Lista de interesados." (observado por Pablo, sin captura). Las "Nueva asignación" cambiaron a "Se liberó el inmueble…": "pidió aviso por correo" en #27, #29 y #30, y "no dejó correo para el aviso: llámalo" en #28 (`evidencias\lote10\V-149.png`, #28, que conserva su hora de creación, 6:32 p. m.; #30 en `V-148B.png`). El de #29 también sigue con su hora de creación (18:32) y el texto actualizado. El panel del asesor sigue en 9. La ficha #66, recargada sin sesión, muestra "Disponible" y otra vez "Contactar agente" y "Agendar visita" (`evidencias\lote10\V-149B.png`). Los casos sin pantalla (correo que falla, revertir dos veces, reabrir un cierre) los cubren `ReleaseNoticeTests` e `InterestListEndToEndTests` (suite del 2026-12-21, Estándares §4) | Aprobado |
 
 ## Estado actual (2026-11-02)
 

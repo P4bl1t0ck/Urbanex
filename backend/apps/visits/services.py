@@ -268,6 +268,12 @@ def request_visit(*, property_obj, start, full_name, phone, email='', email_opt_
                     opportunity=opportunity, previous_status='', new_status=opportunity.status,
                     changed_by=registered_by, reason=history_reason,
                 )
+                # HU-32 (DS-58): Nueva asignacion; no si la coordina el mismo asesor (Q10).
+                from apps.opportunities.reminders import create_assignment_reminder
+                create_assignment_reminder(
+                    opportunity, assigned_by=registered_by,
+                    origin='portal_visit' if registered_by is None else 'coordinated_visit',
+                )
         if opportunity.visits.filter(status=Visit.Status.PROGRAMADA).exists():
             raise VisitAlreadyScheduled()
 

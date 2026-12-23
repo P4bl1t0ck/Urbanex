@@ -5,6 +5,12 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Campo | Valor |
 |---|---|
 | Última actualización · Lote 2 HU-50 historial de avalúos (A-05) | 2026-12-21 · Sebas (con Antigravity) · rama `feat/URB-52-HU-50-historial-avaluos`: nueva §5I (`EP-6`, `HU-50` / `URB-52`, 2 pts; `DS-44`, `FX-30`, `FX-31`): **3/3 criterios implementados y verificados** en SQLite (618 OK) y frontend (`npm test` 82/82), **0/3 validados** (`V-52.1..5` Pendiente); **0/1 HU · 0/2 pts** completas hasta validación humana de Sebas, auditoría §11 y merge |
+| Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama, con `develop` `d94fd49` integrado (`0177b01`): nueva §5J (EP-3, HU-13 y HU-14; DS-59): **4/4 criterios implementados y verificados** en SQLite, 0/4 validados (V-146 a V-149 Pendiente); **0/2 HU · 0/5 pts** en Pruebas |
+| Última actualización lote 10 · revalidación de V-148 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, criterios de la ampliación de nuevo **4/4 validados** (V-148 aprobado en la revalidación, ~23:22); sin cambios en las métricas |
+| Última actualización lote 10 · auditoría §11 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, DT-237 y DT-238 (B1 y B2 de la auditoría) Resueltos en código; **V-148 en ~~Revalidación Pendiente~~** (Aprobado después, ~23:22); conteos de pruebas corregidos (17, 14 y 4) |
+| Última actualización lote 10 · Ronda 14 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, HU-13 y HU-14 con la Ronda 14 Aprobada por Pablo el 2026-12-22 (V-146 a V-149): **4/4 criterios validados**; siguen en **Pruebas** (0/2 HU · 0/5 pts) hasta la auditoría §11 |
+| Última actualización lote 10 · Ronda 13 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5I, HU-32 con la Ronda 13 Aprobada por Pablo el 2026-12-22 (V-139 a V-145; V-144 con observación, ya registrada en DT-156 y en el hallazgo V-108 (c)): **2/2 criterios validados**; sigue en **Pruebas** (0/1 HU · 0/5 pts) hasta la Ronda 14 y la auditoría §11 |
+| Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nota en las filas de HU-32 de EP-5 y nueva §5I (HU-32; DS-58): **2/2 criterios implementados y verificados** en SQLite, 0/2 validados (V-139 a V-145 Pendiente); **0/1 HU · 0/5 pts** hasta la Ronda 13, la auditoría §11 y el merge |
 | Última actualización lote 9 · Ronda 12 | 2026-12-16 · Pablo (con Claude Code) · misma rama `feat/URB-41-43-HU-37-39-documentos-lote9`: §5H con la Ronda 12 (V-133 a V-138, 6 de 6 **Aprobado** por Pablo, 2026-12-15): 3/3 criterios validados (venta); HU-37 y HU-39 siguen en **Pruebas** (0/6 pts) hasta la auditoría §11 y el merge; DT-164 (venta) y DT-172 **Resuelto** |
 | Última actualización HU-11 · revisión Pablo y V-48 | 2026-12-14 · Sebas (con Antigravity) · rama `feat/URB-14-HU-11-ficha-detalle`: restauradas filas originales `D-05` (con adenda); validación humana **V-48** (`a`–`g`) **Aprobado** por Sebas; **sin cambio de métricas** hasta el merge del PR y cierre de HU-11 |
 | Última actualización lote 9 | 2026-12-14 · Pablo (con Claude Code) · rama `feat/URB-41-43-HU-37-39-documentos-lote9`: nueva §5H (EP-6, HU-37 y HU-39; DS-57): **3/3 criterios implementados y verificados** en SQLite, 0/3 validados (V-133 a V-138 Pendiente); **0/2 HU · 0/6 pts** hasta la Ronda 12, la auditoría §11 y el merge |
@@ -279,8 +285,8 @@ Composición: contexto maestro §9.1 y §10 (9 HU, 32 pts, sprints 5 y 6). Crite
 | HU-30 | El historial no es editable retroactivamente | ✔ | ✔ | ~~✗~~ ✔ | No iniciado. **(2026-11-09, lote 4, nota añadida)** sin edición ni borrado (modelo, QuerySet y admin); `OpportunityInteractionModelTests`. V-95 Pendiente · **(2026-11-12)** V-95 aprobada (Pablo) |
 | HU-31 | Exige un motivo | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | El campo `loss_or_reversion_reason` existe, sin uso. **(2026-11-13, lotes 5 y 6, nota añadida)** `mark_lost()` con motivo de lista cerrada y observación opcional (DS-52); `MarkLostApiTests`. V-98 Pendiente · **(2026-11-25)** V-98 aprobada (Pablo) |
 | HU-31 | Puede hacerse desde cualquier estado | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | No iniciado. **(2026-11-13, lotes 5 y 6, nota añadida)** Cualquier estado activo (DS-28, DS-52); `test_can_be_marked_from_every_active_status`. V-99 Pendiente; con reserva: DT-158 · **(2026-11-25)** V-99 aprobada (Pablo; Contacto inicial y Pendiente de cierre por la prueba automática) |
-| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✗ | ✗ | ✗ | No iniciado (`Reminder`, D-06) |
-| HU-32 | No se duplican para la misma oportunidad | ✗ | ✗ | ✗ | No iniciado |
+| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✗ | ✗ | ✗ | No iniciado (`Reminder`, D-06) **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (DS-58; ver §5I). V-139, V-140 y V-143 Pendiente **(2026-12-22)** Validado: Ronda 13 Aprobada por Pablo (ver §5I) |
+| HU-32 | No se duplican para la misma oportunidad | ✗ | ✗ | ✗ | No iniciado **(2026-12-16, lote 10, nota añadida)** Implementado y verificado (restricción parcial y comando idempotente; ver §5I). V-139 y V-141 Pendiente **(2026-12-22)** Validado: Ronda 13 Aprobada por Pablo (ver §5I) |
 | HU-33 | Muestra estado, interacciones y documentos vinculados | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | Sin I-06A; los documentos dependen de DT-31. **(2026-11-13, lotes 5 y 6, nota añadida)** I-06A (lote 4) + documentos **de la propiedad** en la línea de tiempo, sin enlace (DS-52; DT-31 sigue abierta para HU-36); `OpportunityFollowUpApiTests`. V-96 Pendiente · **(2026-11-25)** V-96 aprobada (Pablo) |
 | HU-33 | El historial se presenta en orden cronológico | ~~✗~~ ✔ | ~~✗~~ ✔ | ~~✗~~ ✔ | El modelo ya ordena por fecha, pero no hay pantalla que lo muestre. **(2026-11-13, lotes 5 y 6, nota añadida)** `buildTimeline` con estados, interacciones y documentos; `test_history_and_interactions_are_chronological` y `npm test`. V-97 Pendiente · **(2026-11-25)** V-97 aprobada (Pablo) |
 | HU-34 | Los filtros se combinan | ✔ | ✔ | ✔ | (2026-10-30) Asesor, propiedad, estado y fechas en hora de Ecuador. `test_filters_combine`, `test_date_range_is_read_in_ecuador_time`. Validación visual aprobada 2026-11-01 (V-30, Pablo); **(2026-11-04)** repetida con hora y captura el 2026-11-03 |
@@ -420,6 +426,41 @@ HU-04 (URB-7), HU-06 (URB-9) y HU-08 (URB-11) ya estaban implementadas y validad
 | Métrica | Valor |
 |---|---|
 | HU completas / puntos | Sin cambio: HU-04, HU-06 y HU-08 siguen en **Pruebas**, completas **POR CONFIRMAR** |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
+
+## 5I. EP-5 — Recordatorios: lote 10 (2026-12-16)
+
+Composición (contexto maestro §10): HU-32 (5 pts, **URB-36** según Jira; el contexto maestro dice URB-37, DS-58). Decisiones en DS-58. Criterios: el backlog §10 y RF-16 (Anexo 2 **POR CONFIRMAR**).
+
+| HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-32 | Recordatorios por inactividad, visita, documento o asignación | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `GenerateRemindersTests` (15), `AssignmentReminderTests` (6), `ReminderPrecisionTests` (13), `ReminderApiTests` (11), `RemindersEndToEndTests` (1); ~~V-139, V-140 y V-142 a V-145 Pendiente~~ **Aprobado** por Pablo el 2026-12-22 (V-144 con observación, DT-156) |
+| HU-32 | No se duplican para la misma oportunidad | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReminderModelTests` (5), `test_two_runs_do_not_duplicate`, `test_q8_*`; ~~V-139 y V-141 Pendiente~~ **Aprobado** por Pablo el 2026-12-22 |
+
+| Métrica | Valor |
+|---|---|
+| Criterios del lote 10 (EP-5) | 2/2 implementados y verificados; ~~0/2 validados (Ronda 13 Pendiente)~~ **2/2 validados** (Ronda 13, Pablo, 2026-12-22) |
+| HU completas / puntos del lote | **0/1 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 13, la auditoría §11 y el merge **(2026-12-22)** Ronda 13 hecha; sigue en Pruebas hasta la Ronda 14, la auditoría §11 y el merge **(2026-12-22, Ronda 14 hecha)** sigue en Pruebas hasta la auditoría §11 y el merge |
+| Relacionados | D-06 resuelto en parte (comando manual, DT-230); DT-195 a DT-197 y DT-231 abiertos; C-14 para la empresa |
+| PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
+
+
+## 5J. EP-3 — Lista de interesados y aviso de disponibilidad: lote 10 ampliación (2026-12-21)
+
+Composición (contexto maestro §10, EP-3): HU-13 (3 pts, **URB-17** según Jira) y HU-14 (2 pts, **URB-18** según Jira); el contexto maestro dice URB-47 y URB-48 (DS-59). Criterios: los de Jira, literales.
+
+| HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
+|---|---|:-:|:-:|:-:|---|
+| HU-13 | Canal exclusivo habilitado en propiedades Reservadas | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReservedInterestApiTests` (17), `npm test` (`lib/reservedInterest.test.mjs`, 5); ~~V-146 Pendiente~~ V-146 **Aprobado** por Pablo el 2026-12-22 |
+| HU-13 | Abre la oportunidad en estado Lista de Interesados | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReservedInterestApiTests`, `InterestListEndToEndTests` (1); ~~V-147 Pendiente~~ V-147 **Aprobado** por Pablo el 2026-12-22 |
+| HU-14 | Notificación automática al liberarse la reserva | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReleaseNoticeTests` (14), `InterestListEndToEndTests`; ~~V-148 Pendiente~~ V-148 **Aprobado** por Pablo el 2026-12-22 **(2026-12-22) Revalidación:** el saludo del correo cambió en `f605da2` ("Hola:", sin nombre) y un correo de aviso ya guardado no se reemplaza (DT-238). ~~Pendiente~~ **Aprobado en la revalidación** (Pablo, 2026-12-22, ~23:22; DT-238) |
+| HU-14 | Dirigida a los contactos en la Lista de Interesados | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReleaseNoticeTests`; ~~V-149 Pendiente~~ V-149 **Aprobado** por Pablo el 2026-12-22 |
+
+| Métrica | Valor |
+|---|---|
+| Criterios de la ampliación (EP-3) | 4/4 implementados y verificados; ~~0/4 validados (Ronda 14 Pendiente)~~ **4/4 validados** (Ronda 14, Pablo, 2026-12-22) ~~**(2026-12-22)** 3/4 validados y 1 en Revalidación Pendiente (V-148, DT-238)~~ **4/4 validados** (V-148 aprobado en la revalidación, Pablo, 2026-12-22, ~23:22) |
+| HU completas / puntos | **0/2 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 14, la auditoría §11 y el merge **(2026-12-22)** Ronda 14 hecha; siguen en Pruebas hasta la auditoría §11 y el merge |
+| Relacionados | DT-167 resuelto en parte; DT-233 (retirada de un inmueble Reservado) y DT-235 (bloqueos en PostgreSQL) abiertos **(2026-12-22)** DT-237 (B1) y DT-238 (B2) de la auditoría §11, Resueltos en código (`f605da2`) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
 ## 5H. EP-6 — Validar documentos y alertas documentales: lote 9 (2026-12-14)
