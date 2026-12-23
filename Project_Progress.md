@@ -3614,8 +3614,8 @@ Validación: Aprobado por Sebas el 2026-12-14 a las 21:50. Tabla completada por 
 
 | Subíndice | Quién | Fecha | Hora | Qué vio exactamente | Evidencia local | Resultado |
 |---|---|---|---|---|---|---|
-| V-52.1 | | | | | | Pendiente |
-| V-52.2 | | | | | | Pendiente |
-| V-52.3 | | | | | | Pendiente |
-| V-52.4 | | | | | | Pendiente |
-| V-52.5 | | | | | | Pendiente |
+| V-52.1 | Sebas | 2026-12-21 | 23:51 | Como asesor no apareció el botón en /dashboard y al ir a /dashboard/appraisals quedó fija la alerta roja sin rebote | evidence/HU-50/V-52-1-acceso-restringido-asesor.png | Aprobado |
+| V-52.2 | Sebas | 2026-12-21 | 23:53 | Como admin cargaron las 4 tarjetas KPI y solo los 8 avalúos aprobados con INM-xxxx, sin el borrador | evidence/HU-50/V-52-2-tabla-comparativa-admin.png | Aprobado |
+| V-52.3 | Sebas | 2026-12-21 | 23:55 | Filtros combinados por asesor/tipo/confianza/origen/fechas actualizaron KPI y tabla; combinación sin datos mostró estado vacío | evidence/HU-50/V-52-3-filtros-combinados.png | Aprobado |
+| V-52.4 | Sebas | 2026-12-21 | 23:58 | Modal amplio de detalle mostró inmueble, 3 tarjetas de valores, metadatos y justificación; cerró con X/Cerrar/Escape | evidence/HU-50/V-52-4-modal-detalle-justificacion.png | Aprobado |
+| V-52.5 | Sebas | 2026-12-21 | 23:59 | Exportar CSV descargó el archivo con los registros filtrados, tildes y θ correctos en UTF-8 BOM | evidence/HU-50/V-52-5-exportacion-csv.png | Aprobado |
