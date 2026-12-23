@@ -9,6 +9,15 @@ from .engine import round_to_hundreds
 from .models import Appraisal
 
 
+def format_property_code(property_id: int) -> str:
+    '''Codigo comercial de inmueble acordado (Contexto Maestro §9): INM-0001.'''
+    return f'INM-{int(property_id):04d}'
+
+
+def user_display_name(user) -> str:
+    return f'{user.first_name} {user.last_name}'.strip() or user.username or user.email
+
+
 def to_drf_error(error):
     return serializers.ValidationError(
         error.message_dict if hasattr(error, 'error_dict') else error.messages
@@ -43,8 +52,7 @@ class AppraisalSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_agent_name(self, obj):
-        user = obj.agent
-        return f'{user.first_name} {user.last_name}'.strip() or user.username or user.email
+        return user_display_name(obj.agent)
 
     def get_comparables_current_info(self, obj):
         snapshot = obj.comparables_snapshot
@@ -109,3 +117,113 @@ class AppraisalCalibrateSerializer(serializers.Serializer):
 
     def to_representation(self, instance):
         return AppraisalSerializer(instance, context=self.context).data
+
+
+def get_theta_version(appraisal):
+    if appraisal.engine_parameters_id and appraisal.engine_parameters is not None:
+        return appraisal.engine_parameters.version
+    snapshot = appraisal.comparables_snapshot
+    if isinstance(snapshot, dict) and snapshot.get('parameters_version') is not None:
+        return snapshot['parameters_version']
+    return None
+
+
+class AppraisalHistoryFilterSerializer(serializers.Serializer):
+    '''
+    HU-50 (A-05, RF-11): validacion estricta de filtros combinables para historial y CSV.
+    Devuelve HTTP 400 ante tipos, opciones o rangos de fechas invalidos.
+    '''
+    FILTER_KEYS = (
+        'agent',
+        'property_type',
+        'confidence_level',
+        'origin',
+        'date_from',
+        'date_to',
+    )
+    ORIGIN_CHOICES = (
+        ('motor', 'Motor paramétrico'),
+        ('manual', 'Registro manual'),
+    )
+
+    agent = serializers.IntegerField(min_value=1, required=False)
+    property_type = serializers.ChoiceField(choices=Property.PROPERTY_TYPES, required=False)
+    confidence_level = serializers.ChoiceField(
+        choices=Appraisal.ConfidenceLevel.choices,
+        required=False,
+    )
+    origin = serializers.ChoiceField(choices=ORIGIN_CHOICES, required=False)
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        date_from = attrs.get('date_from')
+        date_to = attrs.get('date_to')
+        if date_from and date_to and date_from > date_to:
+            raise serializers.ValidationError({
+                'date_to': 'La fecha final no puede ser anterior a la fecha inicial.',
+            })
+        return attrs
+
+
+class AppraisalHistoryItemSerializer(serializers.ModelSerializer):
+    '''
+    HU-50 (A-05, RF-11): fila de solo lectura del historial inmutable de avaluos aprobados.
+    '''
+    property_code = serializers.SerializerMethodField()
+    property_title = serializers.CharField(source='property.title', read_only=True)
+    property_type = serializers.CharField(source='property.property_type', read_only=True)
+    property_type_display = serializers.CharField(
+        source='property.get_property_type_display',
+        read_only=True,
+    )
+    property_location = serializers.CharField(source='property.location', read_only=True)
+    agent_name = serializers.SerializerMethodField()
+    confidence_level_display = serializers.CharField(
+        source='get_confidence_level_display',
+        read_only=True,
+    )
+    suggested_value_display = serializers.SerializerMethodField()
+    engine_parameters_version = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Appraisal
+        fields = [
+            'id',
+            'folio',
+            'property',
+            'property_code',
+            'property_title',
+            'property_type',
+            'property_type_display',
+            'property_location',
+            'agent',
+            'agent_name',
+            'confidence_level',
+            'confidence_level_display',
+            'is_manual_fallback',
+            'engine_parameters_version',
+            'suggested_value',
+            'suggested_value_display',
+            'calibrated_value',
+            'difference_amount',
+            'difference_percentage',
+            'final_justification',
+            'created_at',
+            'approved_at',
+        ]
+        read_only_fields = fields
+
+    def get_property_code(self, obj) -> str:
+        return format_property_code(obj.property_id)
+
+    def get_agent_name(self, obj) -> str:
+        return user_display_name(obj.agent)
+
+    def get_suggested_value_display(self, obj):
+        if obj.suggested_value is None:
+            return None
+        return f'{round_to_hundreds(obj.suggested_value):.2f}'
+
+    def get_engine_parameters_version(self, obj):
+        return get_theta_version(obj)

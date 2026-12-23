@@ -154,3 +154,66 @@ export type PublicationRequirementsResponse = {
   missing_requirements: MissingRequirement[];
   warnings: PublicationWarning[];
 };
+
+// Supervisión administrativa del historial de avalúos aprobados (pantalla A-05).
+// Coincide con AppraisalHistoryFilterSerializer, AppraisalHistoryItemSerializer y las acciones
+// history/ y export-csv/ en backend/apps/appraisals/.
+export type AppraisalPropertyType = "casa" | "departamento" | "local" | "terreno";
+
+export type AppraisalOriginFilter = "motor" | "manual";
+
+export type AppraisalHistoryFilters = {
+  agent: string;
+  property_type: "" | AppraisalPropertyType;
+  confidence_level: "" | ConfidenceLevel;
+  origin: "" | AppraisalOriginFilter;
+  date_from: string;
+  date_to: string;
+};
+
+export type AppraisalHistoryItem = {
+  id: string;
+  folio: string;
+  property: number;
+  property_code: string; // INM-0001
+  property_title: string;
+  property_type: AppraisalPropertyType;
+  property_type_display: string;
+  property_location: string;
+  agent: number;
+  agent_name: string;
+  confidence_level: ConfidenceLevel;
+  confidence_level_display: string;
+  is_manual_fallback: boolean;
+  engine_parameters_version: number | null;
+  suggested_value: string | null;
+  suggested_value_display: string | null;
+  calibrated_value: string | null;
+  difference_amount: string | null;
+  difference_percentage: string | null;
+  final_justification: string;
+  created_at: string;
+  approved_at: string | null;
+};
+
+export type AppraisalHistorySummary = {
+  total_count: number;
+  motor_count: number;
+  manual_count: number;
+  avg_abs_variance_pct: string | null;
+};
+
+export type AppraisalHistoryAgent = {
+  id: number;
+  name: string;
+  is_active: boolean;
+};
+
+export type AppraisalHistoryResponse = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: AppraisalHistoryItem[];
+  summary: AppraisalHistorySummary;
+  agents: AppraisalHistoryAgent[];
+};
