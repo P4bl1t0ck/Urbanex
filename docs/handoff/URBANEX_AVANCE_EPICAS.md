@@ -5,6 +5,7 @@ Ultima actualizacion de continuidad: 2026-11-18 - respaldo de rama autorizado; H
 | Campo | Valor |
 |---|---|
 | Última actualización lote 10, ampliación | 2026-12-21 · Pablo (con Claude Code) · misma rama, con `develop` `d94fd49` integrado (`0177b01`): nueva §5J (EP-3, HU-13 y HU-14; DS-59): **4/4 criterios implementados y verificados** en SQLite, 0/4 validados (V-146 a V-149 Pendiente); **0/2 HU · 0/5 pts** en Pruebas |
+| Última actualización lote 10 · auditoría §11 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, DT-237 y DT-238 (B1 y B2 de la auditoría) Resueltos en código; **V-148 en Revalidación Pendiente**: 3/4 criterios validados; conteos de pruebas corregidos (17, 14 y 4) |
 | Última actualización lote 10 · Ronda 14 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5J, HU-13 y HU-14 con la Ronda 14 Aprobada por Pablo el 2026-12-22 (V-146 a V-149): **4/4 criterios validados**; siguen en **Pruebas** (0/2 HU · 0/5 pts) hasta la auditoría §11 |
 | Última actualización lote 10 · Ronda 13 | 2026-12-22 · Pablo (con Claude Code) · misma rama: §5I, HU-32 con la Ronda 13 Aprobada por Pablo el 2026-12-22 (V-139 a V-145; V-144 con observación, ya registrada en DT-156 y en el hallazgo V-108 (c)): **2/2 criterios validados**; sigue en **Pruebas** (0/1 HU · 0/5 pts) hasta la Ronda 14 y la auditoría §11 |
 | Última actualización lote 10 | 2026-12-16 · Pablo (con Claude Code) · rama `feat/URB-36-HU-32-recordatorios-lote10` (desde `develop` `7e2d185`): nota en las filas de HU-32 de EP-5 y nueva §5I (HU-32; DS-58): **2/2 criterios implementados y verificados** en SQLite, 0/2 validados (V-139 a V-145 Pendiente); **0/1 HU · 0/5 pts** hasta la Ronda 13, la auditoría §11 y el merge |
@@ -448,16 +449,16 @@ Composición (contexto maestro §10, EP-3): HU-13 (3 pts, **URB-17** según Jira
 
 | HU | Criterio | Impl. | Verif. | Valid. | Evidencia |
 |---|---|:-:|:-:|:-:|---|
-| HU-13 | Canal exclusivo habilitado en propiedades Reservadas | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReservedInterestApiTests` (15), `npm test` (`lib/reservedInterest.test.mjs`, 5); ~~V-146 Pendiente~~ V-146 **Aprobado** por Pablo el 2026-12-22 |
+| HU-13 | Canal exclusivo habilitado en propiedades Reservadas | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReservedInterestApiTests` (17), `npm test` (`lib/reservedInterest.test.mjs`, 5); ~~V-146 Pendiente~~ V-146 **Aprobado** por Pablo el 2026-12-22 |
 | HU-13 | Abre la oportunidad en estado Lista de Interesados | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReservedInterestApiTests`, `InterestListEndToEndTests` (1); ~~V-147 Pendiente~~ V-147 **Aprobado** por Pablo el 2026-12-22 |
-| HU-14 | Notificación automática al liberarse la reserva | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReleaseNoticeTests` (13), `InterestListEndToEndTests`; ~~V-148 Pendiente~~ V-148 **Aprobado** por Pablo el 2026-12-22 |
+| HU-14 | Notificación automática al liberarse la reserva | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReleaseNoticeTests` (14), `InterestListEndToEndTests`; ~~V-148 Pendiente~~ V-148 **Aprobado** por Pablo el 2026-12-22 **(2026-12-22) Revalidación Pendiente:** el saludo del correo cambió en `f605da2` ("Hola:", sin nombre) y un correo de aviso ya guardado no se reemplaza (DT-238) |
 | HU-14 | Dirigida a los contactos en la Lista de Interesados | ✔ | ✔ (SQLite) | ✔ **(2026-12-22)** | `ReleaseNoticeTests`; ~~V-149 Pendiente~~ V-149 **Aprobado** por Pablo el 2026-12-22 |
 
 | Métrica | Valor |
 |---|---|
-| Criterios de la ampliación (EP-3) | 4/4 implementados y verificados; ~~0/4 validados (Ronda 14 Pendiente)~~ **4/4 validados** (Ronda 14, Pablo, 2026-12-22) |
+| Criterios de la ampliación (EP-3) | 4/4 implementados y verificados; ~~0/4 validados (Ronda 14 Pendiente)~~ **4/4 validados** (Ronda 14, Pablo, 2026-12-22) **(2026-12-22)** 3/4 validados y 1 en **Revalidación Pendiente** (V-148, DT-238) |
 | HU completas / puntos | **0/2 HU · 0/5 pts**: en **Pruebas** hasta la Ronda 14, la auditoría §11 y el merge **(2026-12-22)** Ronda 14 hecha; siguen en Pruebas hasta la auditoría §11 y el merge |
-| Relacionados | DT-167 resuelto en parte; DT-233 (retirada de un inmueble Reservado) y DT-235 (bloqueos en PostgreSQL) abiertos |
+| Relacionados | DT-167 resuelto en parte; DT-233 (retirada de un inmueble Reservado) y DT-235 (bloqueos en PostgreSQL) abiertos **(2026-12-22)** DT-237 (B1) y DT-238 (B2) de la auditoría §11, Resueltos en código (`f605da2`) |
 | PostgreSQL | **No ejecutado** (Nivel 1, DT-68) |
 
 ## 5H. EP-6 — Validar documentos y alertas documentales: lote 9 (2026-12-14)
